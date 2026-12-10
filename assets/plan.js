@@ -1,0 +1,344 @@
+/* Hantelbaaron – Trainingsplan-App
+   Jede Person hat eine eigene Seite (/<name>/index.html), die nur window.PLAN festlegt.
+   Dieses Skript baut daraus die komplette App. Einträge bleiben im Browser (localStorage). */
+(() => {
+"use strict";
+const P = window.PLAN;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M16 3v3M14.5 4.5h3M20 8v2M19 9h2"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8M9 17h6v4H9z"/></svg>'
+};
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const RIR = {
+  intro:  {C:[3,3,2], I:[2,2,1]},
+  mid:    {C:[2,1,1], I:[1,1,0]},
+  hard:   {C:[1,1,0], I:[1,0,0]},
+  deload: {C:[3,3,3], I:[3,3,3]}
+};
+const todayStr = () => new Date().toLocaleDateString("sv-SE"); // JJJJ-MM-TT in Ortszeit
+
+/* ---------- Plan-Helfer ---------- */
+const W = P.weeks.length;
+const week = w => P.weeks[w - 1];
+const exs = (w, d) => (P.blocks[week(w).b] || {})[d] || [];
+const nSets = (w, e) => week(w).r === "deload" ? Math.min(e.s, 2) : e.s;
+const tech = (w, e) => week(w).x && e.x ? e.x : "";
+const rirFor = (w, e, n) => { const b = RIR[week(w).r][e.t]; return n < 3 ? b.slice(-n) : b; };
+const restSec = p => { if (!p || p === "0") return 0; const n = p.replace(/[^\d.\-]/g, "").split("-").map(Number); return Math.round(n.reduce((a, b) => a + b, 0) / n.length * 60); };
+const restLabel = p => p === "0" ? "direkt" : p.replace(" min", "′").replace("-", "–");
+const topRep = r => Number(String(r).split("-").pop());
+const dash = s => String(s).replace("-", "–");
+function minutes(w, d) {
+  let t = 5;
+  for (const e of exs(w, d)) t += nSets(w, e) * (restSec(e.p) / 60 + (e.side ? 1.3 : 0.75)) + Number(String(e.wu).split("-").pop()) * 1.1 + 1;
+  return Math.round(t / 5) * 5;
+}
+const sched = P.schedule; // [[Wochentag, Tag-ID|null], …]
+const sessions = []; // chronologische Reihenfolge aller Einheiten
+for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w, d]); });
+
+/* ---------- Speicher ---------- */
+// S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt], …], v:"gewählte Alternative"}
+let S = {}, ui = {w: 1, i: 0, date: ""};
+const k = (w, d) => w + "|" + d;
+function fromV1(old) { // altes Format: Einträge nach Position statt Name (Plan bis Dez. 2026)
+  const out = {};
+  for (const key in old) {
+    const [w, d] = key.split("|"); const list = exs(+w, d);
+    for (const i in old[key]) {
+      const e = list[+i]; if (!e || !Array.isArray(old[key][i])) continue;
+      (out[key] = out[key] || {})[e.n] = {s: old[key][i].map(c => c ? [c[0] || "", c[1] || "", !!c[2]] : ["", "", false])};
+    }
+  }
+  return out;
+}
+try {
+  const raw = localStorage.getItem(P.key);
+  if (raw) { const o = JSON.parse(raw); S = o.S || {}; Object.assign(ui, o.ui || {}); }
+  else if (P.migrateFrom) {
+    const old = localStorage.getItem(P.migrateFrom);
+    if (old) { const o = JSON.parse(old); S = fromV1(o.S || {}); if (o.ui && o.ui.w) ui.w = o.ui.w; }
+  }
+} catch (e) {}
+ui.w = Math.min(Math.max(1, +ui.w || 1), W);
+if (ui.date !== todayStr()) { // neuer Tag → heutigen Wochentag vorwählen
+  const t = sched.findIndex(([wd]) => wd === WD[new Date().getDay()]);
+  if (t >= 0) ui.i = t;
+  ui.date = todayStr();
+}
+ui.i = Math.min(Math.max(0, +ui.i || 0), sched.length - 1);
+
+const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
+const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
+const shown = (w, d, e) => { const en = entry(w, d, e.n); return (en && en.v) || e.n; };
+function progress(w, d) {
+  let tot = 0, ok = 0;
+  exs(w, d).forEach(e => { for (let j = 0; j < nSets(w, e); j++) { tot++; if (cell(w, d, e.n, j)[2]) ok++; } });
+  return [ok, tot];
+}
+function lastTime(w, d, label) { // letzte Einheit davor mit derselben (angezeigten) Übung
+  const pos = sessions.findIndex(([a, b]) => a === w && b === d);
+  for (let x = pos - 1; x >= 0; x--) {
+    const [lw, ld] = sessions[x], day = S[k(lw, ld)];
+    if (!day) continue;
+    for (const name in day) {
+      const en = day[name];
+      if ((en.v || name) !== label) continue;
+      const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
+      if (sets.length) return {w: lw, d: ld, sets};
+    }
+  }
+  return null;
+}
+
+let saveT;
+function save() {
+  try {
+    localStorage.setItem(P.key, JSON.stringify({v: 2, S, ui}));
+    $("status").textContent = "Gespeichert auf diesem Gerät · " + new Date().toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+  } catch (e) { $("status").textContent = "Speichern nicht möglich – bitte Backup kopieren."; }
+}
+const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 300); };
+function setCell(name, j, f, v) {
+  const [, d] = sched[ui.i], key = k(ui.w, d);
+  S[key] = S[key] || {};
+  const en = S[key][name] = S[key][name] || {s: []};
+  const c = (en.s[j] || ["", "", false]).slice(); c[f] = v; en.s[j] = c;
+}
+
+/* ---------- Grundgerüst ---------- */
+const days = P.days;
+document.body.innerHTML = `
+<header class="hd"><div class="wrap">
+  <a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a>
+  <h1>${esc(P.title)}</h1>
+  <ul class="chips">${P.chips.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+  <div class="weeks" id="weeks" role="tablist" aria-label="Woche"></div>
+  <div class="days" id="days" role="tablist" aria-label="Wochentag"></div>
+</div></header>
+<main class="wrap">
+  <div id="view"></div>
+  <details class="info"><summary>Dein Wochenplan</summary>
+    <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t + " – " + days[d].f) : "Pause"}</span>`).join("")}</div>
+    <p>${esc(P.scheduleNote)}</p>
+  </details>
+  <details class="info"><summary>So funktioniert der Plan</summary><ul>${P.howto.map(x => `<li>${x}</li>`).join("")}</ul></details>
+  <details class="info"><summary>Intensitätstechniken</summary><ul>
+    <li>Nur im <b>letzten Satz</b> der Übung und nur, wenn die Karte sie anzeigt.</li>
+    <li><b>Drop-Satz:</b> nach dem letzten Satz sofort ca. 25 % Gewicht runter und nochmal bis kurz vors Versagen.</li>
+    <li><b>Myo-Reps:</b> nach dem Satz 5 tiefe Atemzüge Pause, dann 3–5 Wdh – das 3× wiederholen.</li>
+    <li><b>Teilwiederholungen (gedehnt):</b> wenn keine volle Wdh mehr geht, halbe Wdh im gedehnten Bereich anhängen.</li>
+    <li><b>Statisch halten:</b> nach dem Satz das Gewicht 15–20 Sek in der Dehnung bzw. Mitte halten.</li>
+  </ul></details>
+  <details class="info"><summary>Daten sichern</summary>
+    <p>Alles wird automatisch auf diesem Gerät gespeichert. Für ein Backup oder einen Handywechsel: kopieren, z. B. in eine Notiz einfügen und später hier wieder laden.</p>
+    <button class="btn" id="copy">Backup kopieren</button>
+    <textarea id="imp" placeholder="Backup hier einfügen …" aria-label="Backup einfügen"></textarea>
+    <button class="btn ghost" id="load">Backup laden</button>
+    <button class="btn ghost" id="clear">Diese Einheit leeren</button>
+  </details>
+  <div class="status" id="status">Gespeichert auf diesem Gerät</div>
+  <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
+</main>
+<div id="timer" role="timer" aria-live="polite"><div class="tb"><i id="tbar"></i></div><div class="wrap">
+  <div class="t" id="tt">0:00<small id="tl">Pause</small></div>
+  <button id="tminus" aria-label="15 Sekunden weniger">−15</button><button id="tplus" aria-label="15 Sekunden mehr">+15</button><button id="tstop">Fertig</button>
+</div></div>`;
+
+/* ---------- Ansicht ---------- */
+function renderNav() {
+  $("weeks").innerHTML = P.weeks.map((x, i) => {
+    const w = i + 1, all = sched.every(([, d]) => { if (!d) return true; const [a, b] = progress(w, d); return a === b; });
+    return `<button class="wk${w === ui.w ? " on" : ""}${all ? " done" : ""}${x.r === "deload" ? " dl" : ""}" role="tab" aria-selected="${w === ui.w}" data-w="${w}"><b>${w}</b>${esc(x.l)}</button>`;
+  }).join("");
+  const today = WD[new Date().getDay()];
+  $("days").innerHTML = sched.map(([wd, d], i) => {
+    let bar = "", full = false;
+    if (d) { const [a, b] = progress(ui.w, d); full = a === b; bar = `<span class="bar"><i style="width:${Math.round(a / b * 100)}%"></i></span>`; }
+    return `<button class="day${i === ui.i ? " on" : ""}${d ? "" : " off"}${wd === today ? " today" : ""}${full ? " full" : ""}" role="tab" aria-selected="${i === ui.i}" data-i="${i}" aria-label="${wd} ${d ? esc(days[d].t) : "Pause"}">
+      <span class="wd">${wd}</span><span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span>${bar}</button>`;
+  }).join("");
+  const on = $("weeks").querySelector(".on");
+  if (on) on.scrollIntoView({block: "nearest", inline: "center"});
+}
+
+function renderRest() {
+  const [wd] = sched[ui.i];
+  const next = sched.slice(ui.i + 1).concat(sched.slice(0, ui.i + 1)).find(([, d]) => d);
+  $("view").innerHTML = `
+  <div class="sess"><div class="ey">Woche ${ui.w} · ${wd}</div><h2>Pause</h2></div>
+  <div class="restday">${ICON.moon}<h3>Heute wird regeneriert</h3>
+    <p>Muskeln wachsen in der Pause, nicht im Training. Gönn dir den Tag.</p>
+    <ul>${P.restTips.map(t => `<li>${t}</li>`).join("")}</ul>
+    ${next ? `<button class="btn ghost" data-go="${sched.indexOf(next)}">Nächste Einheit ansehen: ${esc(days[next[1]].t)}</button>` : ""}
+  </div>`;
+}
+
+function renderSession() {
+  const w = ui.w, [wd, d] = sched[ui.i], list = exs(w, d), [ok, tot] = progress(w, d), wk = week(w);
+  const nSetsTot = list.reduce((a, e) => a + nSets(w, e), 0);
+  let h = `<div class="sess"><div class="ey">Woche ${w} · ${wd} · ${esc(wk.l)}</div>
+    <h2>${esc(days[d].t)}</h2>
+    <div class="meta">${esc(days[d].f)} · ${list.length} Übungen · ${nSetsTot} Sätze · ≈ ${minutes(w, d)} Min</div>
+    <div class="pg${ok === tot ? " full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${ok}" aria-label="Erledigte Sätze"><i style="width:${tot ? ok / tot * 100 : 0}%"></i></div></div>`;
+  if (wk.n) h += `<div class="note${wk.r === "deload" ? " gold" : ""}">${wk.n}</div>`;
+  if (ok === tot && tot) h += `<div class="doneb">${ICON.trophy}<span>Einheit geschafft – stark! Eintragen hat sich gelohnt.</span></div>`;
+
+  h += list.map((e, i) => {
+    const n = nSets(w, e), r = rirFor(w, e, n), tq = tech(w, e), label = shown(w, d, e), lt = lastTime(w, d, label);
+    const ss = e.ss ? (list[i + 1] && list[i + 1].ss === e.ss ? 1 : 2) : 0;
+    const rs = restSec(e.p);
+    let fin = true;
+    const rows = Array.from({length: n}, (_, j) => {
+      const c = cell(w, d, e.n, j), prev = lt && lt.sets[j]; if (!c[2]) fin = false;
+      return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
+        <input inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[0] ? esc(prev[0]) : "kg"}" aria-label="${esc(label)}, Satz ${j + 1}, Gewicht in kg" data-e="${esc(e.n)}" data-j="${j}" data-f="0" value="${esc(c[0])}">
+        <input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">
+        <span class="rir" aria-label="RIR ${r[j]}">${r[j]}</span>
+        <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
+    }).join("");
+    const up = lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
+    const tags = [
+      `<span class="tag">${e.t === "C" ? "Grundübung" : "Isolation"}</span>`,
+      ss ? `<span class="tag ss">Supersatz ${ss === 1 ? "· direkt weiter zur nächsten" : "· mit der vorherigen"}</span>` : "",
+      tq ? `<span class="tag x">Letzter Satz: ${esc(tq)}</span>` : "",
+      up && wk.r !== "deload" ? `<span class="tag up">↑ Gewicht steigern</span>` : ""
+    ].join("");
+    return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
+      <div class="top"><span class="num">${i + 1}</span><div class="tt">
+        <h3>${esc(label)}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
+        <div class="tgt"><b>${n} × ${dash(e.r)}</b> Wdh${e.side ? " pro Seite" : ""} · Aufwärmen ${dash(e.wu)}${rs ? " · Pause " + restLabel(e.p) : ""}</div>
+        <div class="tags">${tags}</div></div>
+        ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
+      <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span>✓</span></div>${rows}</div>
+      ${lt ? `<div class="last">${lt.w === w ? days[lt.d].t : "Woche " + lt.w}: <b>${esc(lt.sets.map(c => (c[0] || "–") + " kg × " + (c[1] || "–")).join(" · "))}</b></div>` : ""}
+      <details class="more"><summary>Ausführung &amp; Alternativen</summary>
+        <p>${esc(e.h)}</p>
+        <div class="alts"><span>Gerät besetzt oder passt nicht? Für diese Einheit tauschen:</span>
+          ${[e.n].concat(e.a).map(a => `<button class="alt${a === label ? " on" : ""}" data-e="${esc(e.n)}" data-v="${esc(a)}">${esc(a)}</button>`).join("")}
+        </div></details>
+    </article>`;
+  }).join("");
+  $("view").innerHTML = h;
+}
+
+function render() {
+  renderNav();
+  sched[ui.i][1] ? renderSession() : renderRest();
+}
+
+/* ---------- Bedienung ---------- */
+$("weeks").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-w]"); if (!b) return;
+  ui.w = +b.dataset.w; save(); render();
+});
+$("days").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-i]"); if (!b) return;
+  ui.i = +b.dataset.i; save(); render();
+});
+$("view").addEventListener("input", ev => {
+  const t = ev.target; if (t.dataset.f == null) return;
+  setCell(t.dataset.e, +t.dataset.j, +t.dataset.f, t.value.trim()); saveSoon();
+});
+$("view").addEventListener("keydown", ev => { // „Weiter“ auf der Tastatur springt ins nächste Feld
+  if (ev.key !== "Enter" || ev.target.tagName !== "INPUT") return;
+  ev.preventDefault();
+  const all = [...$("view").querySelectorAll(".set input")], i = all.indexOf(ev.target);
+  if (all[i + 1]) all[i + 1].focus(); else ev.target.blur();
+});
+$("view").addEventListener("click", ev => {
+  const go = ev.target.closest("[data-go]");
+  if (go) { ui.i = +go.dataset.go; save(); render(); window.scrollTo({top: 0}); return; }
+
+  const c = ev.target.closest(".chk");
+  if (c) {
+    const name = c.dataset.e, j = +c.dataset.j, [, d] = sched[ui.i], now = !cell(ui.w, d, name, j)[2];
+    if (now) { // leere Felder mit den Werten vom letzten Mal füllen
+      const row = c.closest(".set"), [kg, rp] = row.querySelectorAll("input");
+      if (!kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
+      if (!rp.value && rp.placeholder !== "Wdh") setCell(name, j, 1, rp.placeholder);
+    }
+    setCell(name, j, 2, now); save();
+    const y = window.scrollY; render(); window.scrollTo({top: y});
+    if (now) {
+      const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
+      const [ok, tot] = progress(ui.w, d);
+      if (r && ok < tot) startTimer(+r.dataset.rest, r.dataset.name);
+    }
+    return;
+  }
+  const alt = ev.target.closest(".alt");
+  if (alt) {
+    const [, d] = sched[ui.i], key = k(ui.w, d), name = alt.dataset.e, v = alt.dataset.v;
+    S[key] = S[key] || {}; const en = S[key][name] = S[key][name] || {s: []};
+    if (v === name) delete en.v; else en.v = v;
+    save(); const y = window.scrollY; render(); window.scrollTo({top: y});
+    return;
+  }
+  const r = ev.target.closest(".rest"); if (r) startTimer(+r.dataset.rest, r.dataset.name);
+});
+
+/* ---------- Pausen-Timer ---------- */
+let tEnd = 0, tLen = 1, tInt, actx;
+function beep() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .28, .56].forEach((t, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = i === 2 ? 1175 : 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001, actx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.25, actx.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + .22);
+      o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .25);
+    });
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function startTimer(sec, name) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} // iPhone: Ton nur nach Antippen erlaubt
+  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = "Pause · " + name;
+  $("timer").className = "show"; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+}
+function tick() {
+  const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
+  $("tt").firstChild.nodeValue = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  $("tbar").style.width = (100 - ms / (tLen * 1000) * 100) + "%";
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter – nächster Satz!"; beep(); }
+}
+function adjust(sec) {
+  if ($("timer").classList.contains("end")) { if (sec < 0) return; tEnd = Date.now(); tLen = sec; $("timer").className = "show"; clearInterval(tInt); tInt = setInterval(tick, 250); }
+  else tLen = Math.max(1, tLen + sec);
+  tEnd += sec * 1000; tick();
+}
+$("tplus").addEventListener("click", () => adjust(15));
+$("tminus").addEventListener("click", () => adjust(-15));
+$("tstop").addEventListener("click", () => { clearInterval(tInt); $("timer").className = ""; });
+
+/* ---------- Backup ---------- */
+$("copy").addEventListener("click", async () => {
+  const txt = JSON.stringify({v: 2, plan: P.id, S});
+  try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Kopiert ✓"; }
+  catch (e) { $("imp").value = txt; $("imp").select(); $("copy").textContent = "Text unten markiert – kopieren"; }
+  setTimeout(() => { $("copy").textContent = "Backup kopieren"; }, 3000);
+});
+$("load").addEventListener("click", () => {
+  try {
+    const o = JSON.parse($("imp").value); if (!o || !o.S) throw 0;
+    S = o.v === 2 ? o.S : fromV1(o.S);
+    save(); render(); $("load").textContent = "Geladen ✓"; $("imp").value = "";
+  } catch (e) { $("load").textContent = "Ungültiges Backup"; }
+  setTimeout(() => { $("load").textContent = "Backup laden"; }, 3000);
+});
+let clr = 0;
+$("clear").addEventListener("click", () => {
+  const [, d] = sched[ui.i]; if (!d) return;
+  if (!clr) { clr = 1; $("clear").textContent = "Wirklich leeren? Nochmal tippen"; setTimeout(() => { clr = 0; $("clear").textContent = "Diese Einheit leeren"; }, 3000); return; }
+  delete S[k(ui.w, d)]; clr = 0; $("clear").textContent = "Diese Einheit leeren"; save(); render();
+});
+
+save(); render();
+})();

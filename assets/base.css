@@ -1,0 +1,30 @@
+/* Hantelbaaron – gemeinsame Grundlage: Schriften (lokal gehostet, keine Google-Server) und Farben */
+@font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-800.woff2) format("woff2")}
+
+:root{
+ --navy:#0d2c6b;--navy-d:#081d4a;--navy-dd:#05132f;--blue:#1f6bff;--sky:#9fb8ec;--pale:#b9c8ea;
+ --gold:#f2c14e;--gold-d:#e3a72f;
+ --bg:#f4f6fa;--card:#fff;--ink:#0b1a36;--mut:#5b6b86;--line:#e1e7f1;--band:#0d2c6b;
+ --acc:#1f6bff;--accs:#e6efff;--inp:#f0f4fb;--ok:#14a06a;
+ --cond:"Barlow Condensed",system-ui,sans-serif;--sans:Barlow,system-ui,sans-serif;
+ color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+ :root{--bg:#07122a;--card:#0e1f44;--ink:#e8eefb;--mut:#97a7c6;--line:#1e3260;--band:#0a1f4d;
+  --acc:#4f8dff;--accs:#15306b;--inp:#132a59;--ok:#2fc488;color-scheme:dark}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wm{font:800 1em/1 var(--cond);letter-spacing:.03em;white-space:nowrap}
+.wm i{font-style:normal;color:var(--sky)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
