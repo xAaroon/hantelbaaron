@@ -1,9 +1,11 @@
 /* Hantelbaaron – Trainingsplan-App
    Jede Person hat eine eigene Seite (/<name>/index.html), die nur window.PLAN festlegt.
    Dieses Skript baut daraus die komplette App. Einträge liegen im Browser (localStorage)
-   und – wenn assets/hb-config.js ausgefüllt ist – zusätzlich online in Supabase. */
-(() => {
+   und – wenn assets/hb-config.js ausgefüllt ist – zusätzlich online in Supabase.
+   Private Pläne (PLAN.remote) stehen nicht im Seitenquelltext, sondern werden mit dem
+   persönlichen Code aus der Datenbank geladen. */
 "use strict";
+function hbMain() {
 const P = window.PLAN;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -28,7 +30,10 @@ const week = w => P.weeks[w - 1];
 const exs = (w, d) => (P.blocks[week(w).b] || {})[d] || [];
 const nSets = (w, e) => week(w).r === "deload" ? Math.min(e.s, 2) : e.s;
 const tech = (w, e) => week(w).x && e.x ? e.x : "";
-const rirFor = (w, e, n) => { const b = RIR[week(w).r][e.t]; return n < 3 ? b.slice(-n) : b; };
+const rirFor = (w, e, n) => {
+  if (Array.isArray(e.q)) return e.q.filter(x => x != null && x !== "").concat(Array(n).fill("–")).slice(0, n); // RIR pro Satz fest vorgegeben
+  const b = RIR[week(w).r][e.t]; return n < 3 ? b.slice(-n) : b;
+};
 const restSec = p => { if (!p || p === "0") return 0; const n = p.replace(/[^\d.\-]/g, "").split("-").map(Number); return Math.round(n.reduce((a, b) => a + b, 0) / n.length * 60); };
 const restLabel = p => p === "0" ? "direkt" : p.replace(" min", "′").replace("-", "–");
 const topRep = r => Number(String(r).split("-").pop());
@@ -73,6 +78,11 @@ if (ui.date !== todayStr()) { // neuer Tag → heutigen Wochentag vorwählen
 }
 ui.i = Math.min(Math.max(0, +ui.i || 0), sched.length - 1);
 
+function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans (S._prev)
+  const en = ((S._prev || {})[k(w, d)] || {})[name];
+  const sets = en && (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
+  return sets && sets.length ? {v: en.v, sets} : null;
+}
 const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
 const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
 const shown = (w, d, e) => { const en = entry(w, d, e.n); return (en && en.v) || e.n; };
@@ -134,7 +144,15 @@ function pull() { // neueren Stand von anderem Gerät holen bzw. eigenen hochlad
   if (!online()) return Promise.resolve();
   return rpc("hb_load", {}).then(r => {
     const d = (r && r.data) || {}, rm = +d.m || 0;
-    if (hasData(d.S) && !dirty && (rm > M || !hasData(S))) { S = d.S; M = rm; writeLocal(); render(); } // anderes Gerät ist neuer
+    if (hasData(d.S) && !dirty && (rm > M || !hasData(S))) { // anderes Gerät ist neuer
+      const fresh = !hasData(S); S = d.S; M = rm;
+      if (fresh) { // erstes Öffnen auf diesem Gerät → bei der aktuellen Woche starten
+        let last = 1;
+        for (let w = 1; w <= W; w++) if (sched.some(([, x]) => x && hasData(S[k(w, x)]))) last = w;
+        ui.w = last < W && sched.every(([, x]) => { if (!x) return true; const [a, b] = progress(last, x); return a === b; }) ? last + 1 : last;
+      }
+      writeLocal(); render();
+    }
     else if (hasData(S) && (dirty || !hasData(d.S) || rm < M)) { if (!M) M = Date.now(); dirty = true; writeLocal(); upload(); return; }
     status("Online gespeichert · " + clock());
   }).catch(e => status(/Zugangscode/.test(e.message) ? "Zugangscode ungültig – Einträge nur auf diesem Gerät." : "Offline – Einträge auf diesem Gerät gespeichert."));
@@ -246,6 +264,7 @@ function renderSession() {
     const ss = e.ss ? (list[i + 1] && list[i + 1].ss === e.ss ? 1 : 2) : 0;
     const rs = restSec(e.p);
     let fin = true;
+    const pv = prevRun(w, d, e.n);
     const rows = Array.from({length: n}, (_, j) => {
       const c = cell(w, d, e.n, j), prev = lt && lt.sets[j]; if (!c[2]) fin = false;
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
@@ -269,6 +288,7 @@ function renderSession() {
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
       <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span>✓</span></div>${rows}</div>
       ${lt ? `<div class="last">${lt.w === w ? days[lt.d].t : "Woche " + lt.w}: <b>${esc(lt.sets.map(c => (c[0] || "–") + " kg × " + (c[1] || "–")).join(" · "))}</b></div>` : ""}
+      ${pv ? `<div class="last prev">${esc(P.prevLabel || "Letzter Durchgang")}${pv.v && pv.v !== label ? " (" + esc(pv.v) + ")" : ""}: <b>${esc(pv.sets.map(c => (c[0] || "–") + " kg × " + (c[1] || "–")).join(" · "))}</b></div>` : ""}
       <details class="more"><summary>Ausführung &amp; Alternativen</summary>
         <p>${esc(e.h)}</p>
         <div class="alts"><span>Gerät besetzt oder passt nicht? Für diese Einheit tauschen:</span>
@@ -401,4 +421,33 @@ $("clear").addEventListener("click", () => {
 });
 
 save(); render(); pull();
+}
+
+/* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
+(() => {
+  const P0 = window.PLAN || {};
+  // Kompaktformat: P.base = Übungen je Tag, P.weeks[i].q / .t = RIR bzw. Technik je Woche
+  const expand = P => {
+    if (!P.base) return P;
+    P.blocks = {};
+    P.weeks.forEach((wk, i) => {
+      const b = "w" + (i + 1); wk.b = b; wk.x = true; P.blocks[b] = {};
+      for (const d in P.base) P.blocks[b][d] = P.base[d].map((e, j) => Object.assign({}, e, {q: ((wk.q || {})[d] || [])[j], x: ((wk.t || {})[d] || {})[j] || ""}));
+    });
+    return P;
+  };
+  if (!P0.remote) { window.PLAN = expand(P0); hbMain(); return; }
+  const CK = "hb-" + P0.id + "-code", PK = "hb-" + P0.id + "-plan", C = window.HB_CONFIG || {};
+  const m = location.hash.match(/[#&]k=([\w-]+)/);
+  if (m) try { localStorage.setItem(CK, m[1]); } catch (e) {}
+  let code = ""; try { code = localStorage.getItem(CK) || ""; } catch (e) {}
+  const cached = () => { try { return JSON.parse(localStorage.getItem(PK) || "null"); } catch (e) { return null; } };
+  const go = plan => { window.PLAN = expand(Object.assign({}, plan, {id: P0.id})); hbMain(); };
+  const msg = t => { document.body.innerHTML = `<main class="wrap" style="padding:48px 18px;text-align:center"><img src="/assets/wappen.svg" alt="" width="48" height="55"><p style="margin-top:16px">${t}</p></main>`; };
+  if (!code || !C.url || !C.key) { const c = cached(); return c ? go(c) : msg("Dieser Plan ist privat. Bitte öffne ihn über deinen persönlichen Link."); }
+  msg("Plan wird geladen …");
+  fetch(C.url.replace(/\/$/, "") + "/rest/v1/rpc/hb_load", {method: "POST", headers: {"apikey": C.key, "Content-Type": "application/json"}, body: JSON.stringify({p_plan: P0.id, p_code: code})})
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(j => { if (!j || !j.plan) throw 0; try { localStorage.setItem(PK, JSON.stringify(j.plan)); } catch (e) {} go(j.plan); })
+    .catch(st => { const c = st === 403 ? null : cached(); c ? go(c) : msg(st === 403 ? "Zugangscode ungültig. Bitte öffne den Plan über deinen persönlichen Link." : "Plan konnte nicht geladen werden – bist du online? Sonst den persönlichen Link nochmal öffnen."); });
 })();
