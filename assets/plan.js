@@ -1,6 +1,7 @@
 /* Hantelbaaron – Trainingsplan-App
    Jede Person hat eine eigene Seite (/<name>/index.html), die nur window.PLAN festlegt.
-   Dieses Skript baut daraus die komplette App. Einträge bleiben im Browser (localStorage). */
+   Dieses Skript baut daraus die komplette App. Einträge liegen im Browser (localStorage)
+   und – wenn assets/hb-config.js ausgefüllt ist – zusätzlich online in Supabase. */
 (() => {
 "use strict";
 const P = window.PLAN;
@@ -95,14 +96,65 @@ function lastTime(w, d, label) { // letzte Einheit davor mit derselben (angezeig
   return null;
 }
 
-let saveT;
-function save() {
-  try {
-    localStorage.setItem(P.key, JSON.stringify({v: 2, S, ui}));
-    $("status").textContent = "Gespeichert auf diesem Gerät · " + new Date().toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
-  } catch (e) { $("status").textContent = "Speichern nicht möglich – bitte Backup kopieren."; }
+/* ---------- Online-Speicherung (Supabase) ----------
+   Persönlicher Link: /<name>/#k=CODE → Code wird auf dem Gerät gemerkt.
+   M = Zeitpunkt der letzten Änderung; beim Laden gewinnt der neuere Stand. */
+const CFG = window.HB_CONFIG || {};
+const CODE_KEY = "hb-" + P.id + "-code";
+let M = 0, dirty = false;
+try { const o = JSON.parse(localStorage.getItem(P.key) || "{}"); M = +o.m || 0; dirty = !!o.dirty; } catch (e) {}
+(() => {
+  const m = location.hash.match(/[#&]k=([\w-]+)/);
+  if (m) { try { localStorage.setItem(CODE_KEY, m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
+})();
+const code = () => { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
+const online = () => !!(CFG.url && CFG.key && code());
+function rpc(fn, body, keepalive) {
+  return fetch(CFG.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {
+    method: "POST", keepalive: !!keepalive,
+    headers: {"apikey": CFG.key, "Content-Type": "application/json"},
+    body: JSON.stringify(Object.assign({p_plan: P.id, p_code: code()}, body))
+  }).then(r => r.ok ? r.json() : r.json().catch(() => ({})).then(j => { throw Object.assign(new Error(j.message || r.status), {status: r.status}); }));
 }
-const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 300); };
+const hasData = o => o && Object.keys(o).length > 0;
+const clock = () => new Date().toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+let upT, upBusy = false, upAgain = false;
+function status(t) { const el = $("status"); if (el) el.textContent = t; }
+function upload(keepalive) {
+  if (!online() || !dirty) return;
+  if (upBusy) { upAgain = true; return; }
+  upBusy = true; const sentM = M;
+  rpc("hb_save", {p_data: {v: 2, m: M, S}}, keepalive)
+    .then(() => { if (M === sentM) { dirty = false; writeLocal(); } status("Online gespeichert · " + clock()); })
+    .catch(e => status(e.status === 400 || /Zugangscode/.test(e.message) ? "Zugangscode ungültig – Einträge nur auf diesem Gerät." : "Offline – auf diesem Gerät gespeichert, wird später hochgeladen."))
+    .finally(() => { upBusy = false; if (upAgain) { upAgain = false; upload(); } });
+}
+const uploadSoon = () => { clearTimeout(upT); upT = setTimeout(upload, 1200); };
+function pull() { // neueren Stand von anderem Gerät holen bzw. eigenen hochladen
+  if (!online()) return Promise.resolve();
+  return rpc("hb_load", {}).then(r => {
+    const d = (r && r.data) || {}, rm = +d.m || 0;
+    if (hasData(d.S) && !dirty && (rm > M || !hasData(S))) { S = d.S; M = rm; writeLocal(); render(); } // anderes Gerät ist neuer
+    else if (hasData(S) && (dirty || !hasData(d.S) || rm < M)) { if (!M) M = Date.now(); dirty = true; writeLocal(); upload(); return; }
+    status("Online gespeichert · " + clock());
+  }).catch(e => status(/Zugangscode/.test(e.message) ? "Zugangscode ungültig – Einträge nur auf diesem Gerät." : "Offline – Einträge auf diesem Gerät gespeichert."));
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { clearTimeout(upT); upload(true); }
+  else pull();
+});
+
+let saveT;
+function writeLocal() {
+  try { localStorage.setItem(P.key, JSON.stringify({v: 2, m: M, dirty, S, ui})); return true; } catch (e) { return false; }
+}
+function save(changed) {
+  if (changed) { M = Date.now(); dirty = true; }
+  if (!writeLocal()) { status("Speichern nicht möglich – bitte Backup kopieren."); return; }
+  if (online()) { if (changed) { status("Speichert …"); uploadSoon(); } }
+  else status("Gespeichert auf diesem Gerät · " + clock());
+}
+const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => save(true), 300); };
 function setCell(name, j, f, v) {
   const [, d] = sched[ui.i], key = k(ui.w, d);
   S[key] = S[key] || {};
@@ -135,7 +187,8 @@ document.body.innerHTML = `
     <li><b>Statisch halten:</b> nach dem Satz das Gewicht 15–20 Sek in der Dehnung bzw. Mitte halten.</li>
   </ul></details>
   <details class="info"><summary>Daten sichern</summary>
-    <p>Alles wird automatisch auf diesem Gerät gespeichert. Für ein Backup oder einen Handywechsel: kopieren, z. B. in eine Notiz einfügen und später hier wieder laden.</p>
+    <p id="syncinfo">${CFG.url && CFG.key ? "Alles wird automatisch online gespeichert – öffne den Plan auf einem neuen Handy oder in einem anderen Browser einfach über deinen persönlichen Link, dann ist alles wieder da." : "Alles wird automatisch auf diesem Gerät gespeichert."} Zusätzlich kannst du ein Backup kopieren, z. B. in eine Notiz, und später hier wieder laden.</p>
+    ${CFG.url && CFG.key ? `<div class="codebox"><input id="codein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode" value="${esc(code())}"><button class="btn ghost" id="codeset">Code speichern</button></div>` : ""}
     <button class="btn" id="copy">Backup kopieren</button>
     <textarea id="imp" placeholder="Backup hier einfügen …" aria-label="Backup einfügen"></textarea>
     <button class="btn ghost" id="load">Backup laden</button>
@@ -262,7 +315,7 @@ $("view").addEventListener("click", ev => {
       if (!kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
       if (!rp.value && rp.placeholder !== "Wdh") setCell(name, j, 1, rp.placeholder);
     }
-    setCell(name, j, 2, now); save();
+    setCell(name, j, 2, now); save(true);
     const y = window.scrollY; render(); window.scrollTo({top: y});
     if (now) {
       const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
@@ -276,7 +329,7 @@ $("view").addEventListener("click", ev => {
     const [, d] = sched[ui.i], key = k(ui.w, d), name = alt.dataset.e, v = alt.dataset.v;
     S[key] = S[key] || {}; const en = S[key][name] = S[key][name] || {s: []};
     if (v === name) delete en.v; else en.v = v;
-    save(); const y = window.scrollY; render(); window.scrollTo({top: y});
+    save(true); const y = window.scrollY; render(); window.scrollTo({top: y});
     return;
   }
   const r = ev.target.closest(".rest"); if (r) startTimer(+r.dataset.rest, r.dataset.name);
@@ -329,16 +382,23 @@ $("load").addEventListener("click", () => {
   try {
     const o = JSON.parse($("imp").value); if (!o || !o.S) throw 0;
     S = o.v === 2 ? o.S : fromV1(o.S);
-    save(); render(); $("load").textContent = "Geladen ✓"; $("imp").value = "";
+    save(true); render(); $("load").textContent = "Geladen ✓"; $("imp").value = "";
   } catch (e) { $("load").textContent = "Ungültiges Backup"; }
   setTimeout(() => { $("load").textContent = "Backup laden"; }, 3000);
+});
+if ($("codeset")) $("codeset").addEventListener("click", () => {
+  const v = $("codein").value.trim().replace(/^.*#k=/, "");
+  try { if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY); } catch (e) {}
+  $("codein").value = v; $("codeset").textContent = "Gespeichert ✓";
+  setTimeout(() => { $("codeset").textContent = "Code speichern"; }, 3000);
+  if (v) pull(); else status("Gespeichert auf diesem Gerät");
 });
 let clr = 0;
 $("clear").addEventListener("click", () => {
   const [, d] = sched[ui.i]; if (!d) return;
   if (!clr) { clr = 1; $("clear").textContent = "Wirklich leeren? Nochmal tippen"; setTimeout(() => { clr = 0; $("clear").textContent = "Diese Einheit leeren"; }, 3000); return; }
-  delete S[k(ui.w, d)]; clr = 0; $("clear").textContent = "Diese Einheit leeren"; save(); render();
+  delete S[k(ui.w, d)]; clr = 0; $("clear").textContent = "Diese Einheit leeren"; save(true); render();
 });
 
-save(); render();
+save(); render(); pull();
 })();

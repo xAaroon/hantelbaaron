@@ -139,3 +139,6 @@ details.more p{margin:0 0 10px;font-size:15px}
  .weeks{margin:0 -12px;padding:2px 12px 8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.codebox{display:flex;gap:8px;align-items:center;margin:4px 0 6px}
+.codebox input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:inherit;font:14px ui-monospace,monospace;padding:0 10px}
+.codebox .btn{margin:0;flex:none}
