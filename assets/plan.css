@@ -61,7 +61,7 @@
 .tag.x{background:var(--acc);color:#fff}
 .tag.up{background:rgba(20,160,106,.14);color:var(--ok)}
 .tag.ss{background:rgba(242,193,78,.2);color:#9a6a00}
-@media (prefers-color-scheme:dark){.tag.ss{color:var(--gold)}}
+.tag.ss{color:var(--gold)}
 .rest{flex:none;border:1px solid var(--line);background:transparent;color:var(--acc);border-radius:10px;min-height:40px;padding:0 10px;font:600 14px var(--sans);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
 .rest svg{width:16px;height:16px}
 

@@ -115,7 +115,9 @@ let M = 0, dirty = false;
 try { const o = JSON.parse(localStorage.getItem(P.key) || "{}"); M = +o.m || 0; dirty = !!o.dirty; } catch (e) {}
 (() => {
   const m = location.hash.match(/[#&]k=([\w-]+)/);
-  if (m) { try { localStorage.setItem(CODE_KEY, m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
+  if (m) { try { localStorage.setItem(CODE_KEY, m[1]); } catch (e) {} }
+  else { let c = ""; try { c = localStorage.getItem(CODE_KEY) || ""; } catch (e) {}
+    if (c) history.replaceState(null, "", location.pathname + location.search + "#k=" + c); } // Link bleibt vollständig → „Zum Home-Bildschirm“ speichert ihn mit
 })();
 const code = () => { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
 const online = () => !!(CFG.url && CFG.key && code());
