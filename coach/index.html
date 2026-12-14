@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coach · Hantelbaaron</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07122a">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/base.css?v=3">
+<style>
+/* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+.hd{background:linear-gradient(180deg,var(--navy),var(--navy-d));padding:calc(env(safe-area-inset-top) + 14px) 0 16px;position:sticky;top:0;z-index:5}
+.hd .w{display:flex;align-items:center;gap:12px}
+.logo{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-size:20px}
+.logo img{width:26px;height:30px}
+.hd .tt{margin-left:auto;font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+main{padding:20px 0 120px}
+h1{font:800 34px/1 var(--cond);text-transform:uppercase;margin:6px 0 4px}
+h2{font:700 24px/1.1 var(--cond);margin:0}
+h3{font:700 19px/1.15 var(--cond);margin:0}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 14px;border-radius:11px;border:0;background:var(--acc);color:#fff;font:600 15px var(--sans);cursor:pointer;text-decoration:none}
+.btn.gh{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{min-height:36px;padding:0 11px;font-size:14px}
+.btn.red{background:transparent;color:#ff7b7b;box-shadow:inset 0 0 0 1px rgba(255,123,123,.35)}
+.btn:disabled{opacity:.5}
+.back{background:none;border:0;color:var(--acc);font:600 15px var(--sans);padding:6px 0;cursor:pointer;margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.cl .top{display:flex;align-items:baseline;gap:10px}
+.cl .top h2{flex:1}
+.pill{font:600 12px/1 var(--sans);border-radius:999px;padding:5px 9px;background:var(--inp);color:var(--mut);white-space:nowrap}
+.pill.ok{background:rgba(47,196,136,.15);color:var(--ok)}
+.pg{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 6px}.pg i{display:block;height:100%;background:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin-top:12px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-width:46px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px var(--cond);cursor:pointer;padding:0 10px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button.has{box-shadow:inset 0 -3px 0 var(--gold)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:4px;margin-top:14px}
+.tabs button{border:0;border-radius:10px;min-height:42px;background:transparent;color:var(--mut);font:700 16px var(--cond);cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff}
+.sess h3{margin-bottom:8px}
+.exr{padding:9px 0;border-top:1px solid var(--line)}
+.exr:first-of-type{border-top:0}
+.exr b{font-weight:600}
+.exr .s{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.exr .s span{font-size:13px;border-radius:8px;padding:4px 8px;background:var(--inp)}
+.exr .s span.d{background:rgba(47,196,136,.15);color:var(--ok)}
+.exr .pv{font-size:12.5px;color:var(--mut);margin-top:4px}
+label.f{display:block;font:600 13px/1 var(--sans);color:var(--mut);margin:12px 0 6px}
+input,select,textarea{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--inp);color:var(--ink);font:15px var(--sans);padding:0 11px}
+textarea{padding:9px 11px;min-height:70px;resize:vertical;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 8px}
+@media (max-width:480px){.g4{grid-template-columns:1fr 1fr}}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}.chk input{width:20px;min-height:20px;height:20px;accent-color:var(--acc)}
+.ex .hdr{display:flex;align-items:center;gap:8px}
+.ex .hdr .no{width:28px;height:28px;border-radius:8px;background:var(--accs);color:var(--acc);display:grid;place-items:center;font:700 15px var(--cond);flex:none}
+.ex .hdr h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex .hdr button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:16px}
+.ex details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;margin-top:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(7,18,42,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px);z-index:6}
+.bar .w{display:flex;align-items:center;gap:10px}
+.bar .msg{flex:1;font-size:14px;color:var(--mut)}
+.bar .btn{min-height:46px;padding:0 20px}
+.note{font-size:13.5px;color:var(--mut);margin-top:8px}
+.err{color:#ff7b7b}
+.wkt td,.wkt th{padding:4px 4px;text-align:left;font-size:14px}
+.wkt input,.wkt select{min-height:36px;font-size:14px;padding:0 8px}
+.wkt{width:100%;border-collapse:collapse}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
+</style>
+</head>
+<body>
+<header class="hd"><div class="w">
+ <a class="logo" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt=""><span class="wm"><i>HANTEL</i>BAARON</span></a>
+ <span class="tt">Coach</span>
+</div></header>
+<main class="w" id="app"><p class="mut">Lädt …</p></main>
+<div class="toast" id="toast"></div>
+<script src="/assets/hb-config.js?v=2"></script>
+<script>
+"use strict";
+const C = window.HB_CONFIG, KEY = "hb-coach-code";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const toast = t => { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2200); };
+
+// Coach-Code aus dem Link merken (#k=…), Link bleibt vollständig (Home-Bildschirm)
+(() => {
+  const m = location.hash.match(/[#&]k=([\w-]+)/);
+  if (m) localStorage.setItem(KEY, m[1]);
+  else if (localStorage.getItem(KEY)) history.replaceState(null, "", location.pathname + "#k=" + localStorage.getItem(KEY));
+})();
+const code = () => localStorage.getItem(KEY) || "";
+function rpc(fn, body) {
+  return fetch(C.url + "/rest/v1/rpc/" + fn, {method: "POST", headers: {"apikey": C.key, "Content-Type": "application/json"}, body: JSON.stringify(Object.assign({p_code: code()}, body))})
+    .then(r => r.ok ? r.text().then(t => t ? JSON.parse(t) : null) : r.json().catch(() => ({})).then(j => { throw new Error(j.message || ("Fehler " + r.status)); }));
+}
+
+/* ---------- Plan-Helfer (gleiche Logik wie in plan.js) ---------- */
+const isBase = P => !!P.base;
+function exList(P, w, d) {
+  const wk = P.weeks[w - 1] || {};
+  if (isBase(P)) return (P.base[d] || []).map((e, j) => Object.assign({}, e, {q: ((wk.q || {})[d] || [])[j], x: ((wk.t || {})[d] || [])[j] || ""}));
+  return ((P.blocks || {})[wk.b] || {})[d] || [];
+}
+const nSets = (P, w, e) => (P.weeks[w - 1] || {}).r === "deload" ? Math.min(e.s, 2) : e.s;
+const trainDays = P => (P.schedule || []).filter(([, d]) => d);
+function progress(P, S, w) {
+  let tot = 0, ok = 0;
+  trainDays(P).forEach(([, d]) => exList(P, w, d).forEach(e => {
+    const en = ((S || {})[w + "|" + d] || {})[e.n];
+    for (let j = 0; j < nSets(P, w, e); j++) { tot++; if (en && en.s && en.s[j] && en.s[j][2]) ok++; }
+  }));
+  return [ok, tot];
+}
+const hasEntries = (S, w, d) => { const x = (S || {})[w + "|" + d]; return x && Object.values(x).some(en => (en.s || []).some(c => c && (c[0] !== "" || c[1] !== ""))); };
+function currentWeek(P, S) {
+  let last = 0;
+  for (let w = 1; w <= P.weeks.length; w++) if (trainDays(P).some(([, d]) => hasEntries(S, w, d))) last = w;
+  if (!last) return 1;
+  const [a, b] = progress(P, S, last);
+  return a >= b && last < P.weeks.length ? last + 1 : last;
+}
+const fmtDate = t => new Date(t).toLocaleString("de-DE", {weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+const link = c => location.origin + "/" + c.plan + "/#k=" + c.code;
+
+/* ---------- Zustand ---------- */
+let clients = [], view = {name: "list"}, ed = null, dirty = false;
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+function go(v) {
+  if (dirty && !confirm("Ungespeicherte Änderungen verwerfen?")) return;
+  dirty = false; view = v; render(); window.scrollTo({top: 0});
+}
+function load() {
+  if (!code()) return login();
+  $("#app").innerHTML = '<p class="mut">Lädt …</p>';
+  rpc("hb_coach_list", {}).then(list => { clients = list.filter(c => c.setup); render(); })
+    .catch(e => login(/Coach-Code/.test(e.message) ? "Coach-Code ungültig." : "Laden fehlgeschlagen: " + e.message));
+}
+function login(err) {
+  $("#app").innerHTML = `<h1>Coach-Bereich</h1><p class="mut">Bitte öffne den Bereich über deinen Coach-Link oder gib den Coach-Code ein.</p>
+   ${err ? `<p class="err">${esc(err)}</p>` : ""}
+   <div class="card"><label class="f" for="cc">Coach-Code</label><input id="cc" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <div class="acts"><button class="btn" id="ccb">Anmelden</button></div></div>`;
+  $("#ccb").onclick = () => { const v = $("#cc").value.trim().replace(/^.*#k=/, ""); if (v) { localStorage.setItem(KEY, v); load(); } };
+}
+
+/* ---------- Ansichten ---------- */
+function render() {
+  if (view.name === "list") return renderList();
+  if (view.name === "client") return renderClient();
+  if (view.name === "new") return renderNew();
+}
+
+function renderList() {
+  dirty = false;
+  $("#app").innerHTML = `<h1>Deine Kunden</h1><p class="mut sm">${clients.length} ${clients.length === 1 ? "Plan" : "Pläne"} · antippen für Einträge und Bearbeiten</p>
+   ${clients.map((c, i) => {
+     const P = c.setup, S = (c.data || {}).S || {}, w = currentWeek(P, S), [a, b] = progress(P, S, w), any = Object.keys(S).some(k => k !== "_prev");
+     return `<div class="card cl"><div class="top"><h2>${esc(P.title || c.plan)}</h2><span class="pill">/${esc(c.plan)}</span></div>
+      <div class="mut sm" style="margin-top:6px">Woche ${w} von ${P.weeks.length} · ${any ? "zuletzt gespeichert " + fmtDate(c.updated_at) : "noch keine Einträge"}</div>
+      <div class="pg"><i style="width:${b ? a / b * 100 : 0}%"></i></div>
+      <div class="mut sm">Diese Woche: ${a} von ${b} Sätzen erledigt</div>
+      <div class="acts">
+       <button class="btn sm" data-open="${i}" data-tab="log">Einträge</button>
+       <button class="btn sm gh" data-open="${i}" data-tab="edit">Plan bearbeiten</button>
+       <button class="btn sm gh" data-copy="${i}">Link kopieren</button>
+       <a class="btn sm gh" href="${esc(link(c))}" target="_blank" rel="noopener">Öffnen</a>
+      </div></div>`;
+   }).join("")}
+   <div class="acts" style="margin-top:18px"><button class="btn" id="new">+ Neuer Kunde</button><button class="btn gh" id="rl">Aktualisieren</button></div>`;
+  $("#app").onclick = ev => {
+    const o = ev.target.closest("[data-open]");
+    if (o) { const c = clients[+o.dataset.open]; ed = clone(c.setup); go({name: "client", i: +o.dataset.open, tab: o.dataset.tab, w: currentWeek(c.setup, (c.data || {}).S), d: 0, blk: null}); return; }
+    const cp = ev.target.closest("[data-copy]");
+    if (cp) { const c = clients[+cp.dataset.copy]; copyText(link(c)); return; }
+    if (ev.target.id === "new") return go({name: "new"});
+    if (ev.target.id === "rl") return load();
+  };
+}
+function copyText(t) {
+  navigator.clipboard.writeText(t).then(() => toast("Link kopiert ✓"), () => prompt("Link kopieren:", t));
+}
+
+function renderClient() {
+  const c = clients[view.i], P = c.setup;
+  $("#app").innerHTML = `<button class="back" id="bk">‹ Alle Kunden</button>
+   <h1>${esc(P.title || c.plan)}</h1><div class="mut sm">/${esc(c.plan)} · ${P.weeks.length} Wochen</div>
+   <div class="tabs"><button data-tab="log" class="${view.tab === "log" ? "on" : ""}">Einträge</button><button data-tab="edit" class="${view.tab === "edit" ? "on" : ""}">Plan bearbeiten</button></div>
+   <div id="pane"></div>
+   <div class="acts" style="margin-top:28px"><button class="btn sm red" id="delc">Kunden löschen</button></div>`;
+  $("#delc").onclick = () => {
+    const t = prompt("Kunde „" + (P.title || c.plan) + "“ mit allen Einträgen endgültig löschen? Zum Bestätigen das Kürzel eintippen: " + c.plan);
+    if (t !== c.plan) return;
+    rpc("hb_coach_delete", {p_plan: c.plan}).then(() => { clients.splice(view.i, 1); dirty = false; toast("Gelöscht"); go({name: "list"}); }).catch(e => alert(e.message));
+  };
+  $("#bk").onclick = () => go({name: "list"});
+  $("#app").querySelector(".tabs").onclick = ev => {
+    const b = ev.target.closest("[data-tab]"); if (!b || b.dataset.tab === view.tab) return;
+    if (dirty && !confirm("Ungespeicherte Änderungen verwerfen?")) return;
+    if (dirty) { ed = clone(P); dirty = false; }
+    view.tab = b.dataset.tab; renderClient();
+  };
+  $("#app").onclick = null;
+  view.tab === "log" ? renderLog(c) : renderEdit(c);
+}
+
+/* Einträge ansehen */
+function renderLog(c) {
+  const P = c.setup, S = (c.data || {}).S || {}, w = view.w;
+  const pane = $("#pane");
+  pane.innerHTML = `<div class="chips" id="wk">${P.weeks.map((x, i) => `<button class="${i + 1 === w ? "on" : ""} ${trainDays(P).some(([, d]) => hasEntries(S, i + 1, d)) ? "has" : ""}" data-w="${i + 1}">${i + 1}</button>`).join("")}</div>
+   <div class="mut sm">Woche ${w} · ${esc(P.weeks[w - 1].l || "")}</div>
+   ${trainDays(P).map(([wd, d]) => {
+     const list = exList(P, w, d), day = S[w + "|" + d] || {}, prev = (S._prev || {})[w + "|" + d] || {};
+     return `<div class="card sess"><h3>${esc(wd)} · ${esc((P.days[d] || {}).t || d)}</h3>${list.map(e => {
+       const en = day[e.n], pv = prev[e.n], sets = (en && en.s) || [];
+       return `<div class="exr"><b>${esc((en && en.v) || e.n)}</b> <span class="mut sm">${e.s} × ${esc(e.r)}</span>
+        <div class="s">${sets.length ? sets.map(s => s ? `<span class="${s[2] ? "d" : ""}">${esc(s[0] || "–")} kg × ${esc(s[1] || "–")}</span>` : "").join("") : '<span class="mut">–</span>'}</div>
+        ${pv && pv.s ? `<div class="pv">${esc(P.prevLabel || "Letzter Durchgang")}: ${esc(pv.s.filter(Boolean).map(s => (s[0] || "–") + " × " + (s[1] || "–")).join(" · "))}</div>` : ""}</div>`;
+     }).join("")}</div>`;
+   }).join("")}`;
+  pane.querySelector("#wk").onclick = ev => { const b = ev.target.closest("[data-w]"); if (b) { view.w = +b.dataset.w; renderLog(c); } };
+  const on = pane.querySelector("#wk .on"); if (on) on.scrollIntoView({inline: "center", block: "nearest"});
+}
+
+/* Plan bearbeiten */
+function renderEdit(c) {
+  const P = ed, base = isBase(P);
+  const dayIds = [...new Set(P.schedule.map(x => x[1]).filter(Boolean).concat(Object.keys(P.days)))].filter(id => P.days[id]); // Reihenfolge wie im Wochenplan
+  if (view.d >= dayIds.length) view.d = 0;
+  const d = dayIds[view.d];
+  const blocks = base ? [] : Object.keys(P.blocks || {});
+  if (!base && (!view.blk || !blocks.includes(view.blk))) view.blk = (P.weeks[view.w - 1] || {}).b || blocks[0];
+  const list = base ? (P.base[d] = P.base[d] || []) : ((P.blocks[view.blk] = P.blocks[view.blk] || {})[d] = P.blocks[view.blk][d] || []);
+  const wk = P.weeks[view.w - 1] || {};
+  const qOf = j => (((wk.q || {})[d] || [])[j] || []).join(", ");
+  const tOf = j => ((wk.t || {})[d] || [])[j] || "";
+
+  $("#pane").innerHTML = `
+  <div class="card"><h2>Allgemein</h2>
+   <label class="f">Titel</label><input data-k="title" value="${esc(P.title)}">
+   <label class="f">Stichworte (mit Komma getrennt)</label><input data-k="chips" value="${esc((P.chips || []).join(", "))}">
+   <label class="f">Wochenplan</label>
+   <div class="g4">${P.schedule.map(([wd, x], i) => `<div><span class="mut sm">${esc(wd)}</span><select data-sch="${i}"><option value="">Pause</option>${dayIds.map(id => `<option value="${esc(id)}" ${id === x ? "selected" : ""}>${esc(P.days[id].s || P.days[id].t)}</option>`).join("")}</select></div>`).join("")}</div>
+  </div>
+
+  <div class="card"><h2>Trainingstag</h2>
+   <div class="chips" id="dy">${dayIds.map((id, i) => `<button class="${i === view.d ? "on" : ""}" data-d="${i}">${esc(P.days[id].s || P.days[id].t)}</button>`).join("")}<button data-adday="1">+ Tag</button></div>
+   <div class="g2"><div><label class="f">Name</label><input data-day="t" value="${esc(P.days[d].t)}"></div><div><label class="f">Kurzname (Leiste)</label><input data-day="s" value="${esc(P.days[d].s || "")}"></div></div>
+   <label class="f">Muskelgruppen</label><input data-day="f" value="${esc(P.days[d].f || "")}">
+  </div>
+
+  <div class="card"><h2>${base ? "Woche" : "Block"}</h2>
+   ${base
+     ? `<p class="note">Übungen, Sätze und Wdh gelten für alle Wochen. RIR und Technik stellst du hier pro Woche ein.</p>
+        <div class="chips" id="wsel">${P.weeks.map((x, i) => `<button class="${i + 1 === view.w ? "on" : ""}" data-w="${i + 1}">${i + 1}</button>`).join("")}</div>`
+     : `<p class="note">Jede Woche nutzt einen Block (Übungsauswahl). RIR ergibt sich aus der Wochenart.</p>
+        <div class="chips" id="bsel">${blocks.map(b => `<button class="${b === view.blk ? "on" : ""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}<button data-addblk="1">+ Block (Kopie)</button></div>`}
+  </div>
+
+  ${list.map((e, j) => `<div class="card ex" data-j="${j}">
+   <div class="hdr"><span class="no">${j + 1}</span><h3>${esc(e.n || "Neue Übung")}</h3>
+    <button data-mv="-1" aria-label="nach oben">↑</button><button data-mv="1" aria-label="nach unten">↓</button></div>
+   <label class="f">Übung</label><input data-e="n" value="${esc(e.n)}">
+   <div class="g4">
+    <div><label class="f">Sätze</label><input data-e="s" inputmode="numeric" value="${esc(e.s)}"></div>
+    <div><label class="f">Wdh</label><input data-e="r" value="${esc(e.r)}"></div>
+    <div><label class="f">Aufwärmen</label><input data-e="wu" value="${esc(e.wu)}"></div>
+    <div><label class="f">Pause</label><input data-e="p" value="${esc(e.p)}" placeholder="2 min"></div>
+   </div>
+   <div class="g2">
+    <div><label class="f">Art</label><select data-e="t"><option value="C" ${e.t === "C" ? "selected" : ""}>Grundübung</option><option value="I" ${e.t !== "C" ? "selected" : ""}>Isolation</option></select></div>
+    ${base ? `<div><label class="f">RIR Woche ${view.w} (je Satz)</label><input data-q="1" value="${esc(qOf(j))}" placeholder="z. B. 1, 0"></div>`
+           : `<div><label class="f">Technik letzter Satz</label><input data-e="x" value="${esc(e.x || "")}" placeholder="z. B. Drop-Satz"></div>`}
+   </div>
+   ${base ? `<label class="f">Technik letzter Satz (Woche ${view.w})</label><input data-tq="1" value="${esc(tOf(j))}" placeholder="leer = keine">` : ""}
+   <details><summary>Hinweis, Alternativen, Supersatz</summary>
+    <label class="f">Ausführungshinweis</label><textarea data-e="h">${esc(e.h || "")}</textarea>
+    <label class="f">Alternativen (eine pro Zeile)</label><textarea data-e="a">${esc((e.a || []).join("\n"))}</textarea>
+    <div class="g2"><div><label class="f">Supersatz-Gruppe</label><input data-e="ss" value="${esc(e.ss || "")}" placeholder="z. B. A"></div>
+    <div><label class="chk"><input type="checkbox" data-e="side" ${e.side ? "checked" : ""}> pro Seite</label></div></div>
+    <div class="acts"><button class="btn sm red" data-del="1">Übung entfernen</button></div>
+   </details>
+  </div>`).join("")}
+  <div class="acts"><button class="btn gh" id="addex">+ Übung hinzufügen</button></div>
+
+  <div class="card"><h2>Wochen</h2>
+   <table class="wkt"><tr><th>#</th><th>Bezeichnung</th>${base ? "" : "<th>Block</th>"}<th>Art</th></tr>
+   ${P.weeks.map((x, i) => `<tr><td>${i + 1}</td><td><input data-wk="${i}" data-f="l" value="${esc(x.l || "")}"></td>
+     ${base ? "" : `<td><select data-wk="${i}" data-f="b">${blocks.map(b => `<option ${b === x.b ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></td>`}
+     <td><select data-wk="${i}" data-f="r">${[["intro", "Einstieg"], ["mid", "Normal"], ["hard", "Hart"], ["deload", "Deload"]].map(([v, l]) => `<option value="${v}" ${v === x.r ? "selected" : ""}>${l}</option>`).join("")}</select></td></tr>`).join("")}
+   </table>
+   <label class="f">Hinweis für Woche ${view.w} (oben im Plan)</label><textarea data-wn="1">${esc(wk.n || "")}</textarea>
+   <div class="acts"><button class="btn sm gh" id="addwk">+ Woche</button><button class="btn sm red" id="delwk">Letzte Woche entfernen</button></div>
+  </div>
+  <div class="bar"><div class="w"><span class="msg" id="msg">${dirty ? "Ungespeicherte Änderungen" : "Alles gespeichert"}</span><button class="btn" id="save" ${dirty ? "" : "disabled"}>Speichern</button></div></div>`;
+
+  const pane = $("#pane");
+  const touch = () => { dirty = true; $("#msg").textContent = "Ungespeicherte Änderungen"; $("#save").disabled = false; };
+  const rerender = () => { const y = window.scrollY; renderEdit(c); window.scrollTo({top: y}); };
+  // Weekly arrays bei Änderungen der Übungsliste mitziehen (nur Kompaktformat)
+  const forWeeks = fn => { if (base) P.weeks.forEach(x => { x.q = x.q || {}; x.t = x.t || {}; x.q[d] = toArr(x.q[d], list.length + 1); x.t[d] = toArr(x.t[d], list.length + 1); fn(x.q[d]); fn(x.t[d]); }); };
+  const toArr = (v, n) => Array.isArray(v) ? v : Array.from({length: n}, (_, i) => (v || {})[i]);
+
+  pane.oninput = ev => {
+    const t = ev.target;
+    if (t.dataset.k === "title") P.title = t.value;
+    else if (t.dataset.k === "chips") P.chips = t.value.split(",").map(s => s.trim()).filter(Boolean);
+    else if (t.dataset.day) { P.days[d][t.dataset.day] = t.value; }
+    else if (t.dataset.wk) P.weeks[+t.dataset.wk][t.dataset.f] = t.value;
+    else if (t.dataset.wn) wk.n = t.value;
+    else {
+      const card = t.closest(".ex"); if (!card) return;
+      const j = +card.dataset.j, e = list[j];
+      if (t.dataset.q) { wk.q = wk.q || {}; wk.q[d] = toArr(wk.q[d], list.length); wk.q[d][j] = t.value.split(/[,;\s]+/).filter(Boolean); }
+      else if (t.dataset.tq) { wk.t = wk.t || {}; wk.t[d] = toArr(wk.t[d], list.length); wk.t[d][j] = t.value.trim(); }
+      else if (t.dataset.e === "s") e.s = Math.max(1, parseInt(t.value) || 1);
+      else if (t.dataset.e === "a") e.a = t.value.split("\n").map(s => s.trim()).filter(Boolean);
+      else if (t.dataset.e === "side") { if (t.checked) e.side = true; else delete e.side; }
+      else if (t.dataset.e === "ss" || t.dataset.e === "x") { if (t.value.trim()) e[t.dataset.e] = t.value.trim(); else e[t.dataset.e] = ""; }
+      else if (t.dataset.e) { e[t.dataset.e] = t.value; if (t.dataset.e === "n") card.querySelector("h3").textContent = t.value || "Neue Übung"; }
+    }
+    touch();
+  };
+  pane.onchange = ev => {
+    const t = ev.target;
+    if (t.dataset.sch != null) { P.schedule[+t.dataset.sch][1] = t.value || null; touch(); }
+    else if (t.type === "checkbox" || t.tagName === "SELECT") pane.oninput(ev);
+  };
+  pane.onclick = ev => {
+    const t = ev.target;
+    const dd = t.closest("[data-d]"); if (dd) { view.d = +dd.dataset.d; return rerender(); }
+    if (t.dataset.adday) {
+      const id = prompt("Kürzel für den neuen Tag (z. B. Push, A, Oben):"); if (!id || P.days[id]) return;
+      P.days[id] = {t: id, f: ""}; view.d = Object.keys(P.days).length - 1; touch(); return rerender();
+    }
+    const ws = t.closest("#wsel [data-w]"); if (ws) { view.w = +ws.dataset.w; return rerender(); }
+    const bs = t.closest("#bsel [data-b]"); if (bs) { view.blk = bs.dataset.b; return rerender(); }
+    if (t.dataset.addblk) {
+      const n = prompt("Name für den neuen Block (z. B. B3):"); if (!n || P.blocks[n]) return;
+      P.blocks[n] = clone(P.blocks[view.blk] || {}); view.blk = n; touch(); return rerender();
+    }
+    const card = t.closest(".ex");
+    if (card && t.dataset.mv) {
+      const j = +card.dataset.j, k = j + +t.dataset.mv; if (k < 0 || k >= list.length) return;
+      [list[j], list[k]] = [list[k], list[j]]; forWeeks(a => { [a[j], a[k]] = [a[k], a[j]]; }); touch(); return rerender();
+    }
+    if (card && t.dataset.del) {
+      const j = +card.dataset.j; if (!confirm("„" + (list[j].n || "Übung") + "“ entfernen?")) return;
+      list.splice(j, 1); forWeeks(a => a.splice(j, 1)); touch(); return rerender();
+    }
+    if (t.id === "addex") { list.push({n: "", t: "I", s: 2, r: "8-10", wu: "0-1", p: "2 min", a: [], h: "", x: ""}); forWeeks(a => a.splice(list.length - 1, 0, undefined)); touch(); rerender(); const cs = pane.querySelectorAll(".ex"); cs[cs.length - 1].querySelector("input").focus(); return; }
+    if (t.id === "addwk") { const last = P.weeks[P.weeks.length - 1] || {l: "Woche", r: "mid"}; P.weeks.push(clone(last)); touch(); return rerender(); }
+    if (t.id === "delwk") { if (P.weeks.length <= 1 || !confirm("Woche " + P.weeks.length + " entfernen? Einträge dieser Woche bleiben gespeichert, werden aber nicht mehr angezeigt.")) return; P.weeks.pop(); if (view.w > P.weeks.length) view.w = P.weeks.length; touch(); return rerender(); }
+    if (t.id === "save") save(c);
+  };
+}
+function save(c) {
+  const P = ed;
+  const all = isBase(P) ? Object.values(P.base).flat() : Object.values(P.blocks).flatMap(b => Object.values(b)).flat();
+  const bad = all.find(e => !String(e.n || "").trim());
+  if (bad !== undefined) { alert("Jede Übung braucht einen Namen."); return; }
+  $("#save").disabled = true; $("#msg").textContent = "Speichert …";
+  rpc("hb_coach_save", {p_plan: c.plan, p_setup: P}).then(() => {
+    c.setup = clone(P); dirty = false; $("#msg").textContent = "Gespeichert ✓ – beim nächsten Öffnen sieht der Kunde den neuen Plan"; toast("Gespeichert ✓");
+  }).catch(e => { $("#save").disabled = false; $("#msg").innerHTML = '<span class="err">Fehler: ' + esc(e.message) + "</span>"; });
+}
+
+/* Neuer Kunde */
+function emptyPlan(name) {
+  return {title: name + "s Plan", chips: ["8 Wochen"], schedule: [["Mo", "A"], ["Di", null], ["Mi", "B"], ["Do", null], ["Fr", "A"], ["Sa", null], ["So", null]],
+    scheduleNote: "", days: {A: {t: "Training A", s: "A", f: ""}, B: {t: "Training B", s: "B", f: ""}},
+    weeks: Array.from({length: 8}, (_, i) => ({l: i === 0 ? "Einstieg" : "Woche", b: "B1", r: i === 0 ? "intro" : i === 7 ? "deload" : "mid", x: true, n: ""})),
+    blocks: {B1: {A: [], B: []}}, howto: ["<b>RIR</b> (rechte Spalte) = Wiederholungen im Tank. RIR 0 = nichts geht mehr, RIR 2 = zwei saubere Wdh wären noch drin.",
+      "<b>Eintragen:</b> Gewicht und Wdh eingeben, Haken setzen – der Pausen-Timer startet automatisch. Graue Zahlen = Werte vom letzten Mal."],
+    restTips: ["Spazieren gehen oder 20–30 Min lockeres Cardio ist ideal – muss aber nicht.", "Genug Eiweiß essen (ca. 1,6–2 g pro kg Körpergewicht).", "7–9 Stunden Schlaf – da passiert der Muskelaufbau."]};
+}
+function renderNew() {
+  $("#app").onclick = null;
+  $("#app").innerHTML = `<button class="back" id="bk">‹ Alle Kunden</button><h1>Neuer Kunde</h1>
+   <div class="card">
+    <label class="f" for="nn">Vorname</label><input id="nn" autocomplete="off">
+    <label class="f" for="ns">Kürzel für den Link</label><input id="ns" autocomplete="off" autocapitalize="off" placeholder="z. B. lisa">
+    <p class="note">Der Link wird dann hantelbaaron.de/<b id="nsv">…</b>/ – nur Kleinbuchstaben, Zahlen und Bindestrich.</p>
+    <label class="f" for="nt">Vorlage</label><select id="nt"><option value="">Leerer Plan (2 Trainingstage, 8 Wochen)</option>${clients.map((c, i) => `<option value="${i}">Kopie von: ${esc(c.setup.title || c.plan)}</option>`).join("")}</select>
+    <div class="acts"><button class="btn" id="mk">Anlegen</button></div><p id="nerr" class="err"></p>
+   </div>`;
+  const slug = v => v.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
+  $("#nn").oninput = () => { if (!$("#ns").dataset.manual) $("#ns").value = slug($("#nn").value); $("#nsv").textContent = $("#ns").value || "…"; };
+  $("#ns").oninput = () => { $("#ns").dataset.manual = 1; $("#nsv").textContent = $("#ns").value || "…"; };
+  $("#bk").onclick = () => go({name: "list"});
+  $("#mk").onclick = () => {
+    const name = $("#nn").value.trim(), id = slug($("#ns").value);
+    if (!name || !id) { $("#nerr").textContent = "Bitte Vorname und Kürzel angeben."; return; }
+    let P;
+    if ($("#nt").value === "") P = emptyPlan(name);
+    else { P = clone(clients[+$("#nt").value].setup); P.title = name + "s Plan"; delete P.prevLabel; }
+    P.key = "hb-" + id + "-v1";
+    $("#mk").disabled = true;
+    rpc("hb_coach_create", {p_plan: id, p_setup: P}).then(newCode => {
+      clients.push({plan: id, code: newCode, setup: P, data: {}, updated_at: new Date().toISOString()});
+      clients.sort((a, b) => a.plan.localeCompare(b.plan));
+      const i = clients.findIndex(c => c.plan === id);
+      $("#app").innerHTML = `<h1>Angelegt ✓</h1><div class="card"><p>Persönlicher Link für <b>${esc(name)}</b>:</p>
+        <p style="word-break:break-all"><a href="${esc(link(clients[i]))}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(link(clients[i]))}</a></p>
+        <p class="note">Den Link schickst du ${esc(name)} – zusammen mit der Anleitung: ${esc(location.origin)}/howto/</p>
+        <div class="acts"><button class="btn" id="cpl">Link kopieren</button><button class="btn gh" id="edp">Plan jetzt bearbeiten</button><button class="btn gh" id="tol">Zur Übersicht</button></div></div>`;
+      $("#cpl").onclick = () => copyText(link(clients[i]) + "\n\nSo legst du den Plan als App aufs Handy: " + location.origin + "/howto/");
+      $("#edp").onclick = () => { ed = clone(clients[i].setup); go({name: "client", i, tab: "edit", w: 1, d: 0, blk: null}); };
+      $("#tol").onclick = () => go({name: "list"});
+    }).catch(e => { $("#mk").disabled = false; $("#nerr").textContent = e.message; });
+  };
+}
+
+load();
+</script>
+</body>
+</html>

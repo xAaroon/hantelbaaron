@@ -427,7 +427,8 @@ save(); render(); pull();
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
 (() => {
-  const P0 = window.PLAN || {};
+  if (!window.PLAN) return; // z. B. 404-Seite ohne Plan
+  const P0 = window.PLAN;
   // Kompaktformat: P.base = Übungen je Tag, P.weeks[i].q / .t = RIR bzw. Technik je Woche
   const expand = P => {
     if (!P.base) return P;
