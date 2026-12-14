@@ -198,22 +198,7 @@ document.body.innerHTML = `
     <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t + " – " + days[d].f) : "Pause"}</span>`).join("")}</div>
     <p>${esc(P.scheduleNote)}</p>
   </details>
-  <details class="info"><summary>So funktioniert der Plan</summary><ul>${P.howto.map(x => `<li>${x}</li>`).join("")}</ul></details>
-  <details class="info"><summary>Intensitätstechniken</summary><ul>
-    <li>Nur im <b>letzten Satz</b> der Übung und nur, wenn die Karte sie anzeigt.</li>
-    <li><b>Drop-Satz:</b> nach dem letzten Satz sofort ca. 25 % Gewicht runter und nochmal bis kurz vors Versagen.</li>
-    <li><b>Myo-Reps:</b> nach dem Satz 5 tiefe Atemzüge Pause, dann 3–5 Wdh – das 3× wiederholen.</li>
-    <li><b>Teilwiederholungen (gedehnt):</b> wenn keine volle Wdh mehr geht, halbe Wdh im gedehnten Bereich anhängen.</li>
-    <li><b>Statisch halten:</b> nach dem Satz das Gewicht 15–20 Sek in der Dehnung bzw. Mitte halten.</li>
-  </ul></details>
-  <details class="info"><summary>Daten sichern</summary>
-    <p id="syncinfo">${CFG.url && CFG.key ? "Alles wird automatisch online gespeichert – öffne den Plan auf einem neuen Handy oder in einem anderen Browser einfach über deinen persönlichen Link, dann ist alles wieder da." : "Alles wird automatisch auf diesem Gerät gespeichert."} Zusätzlich kannst du ein Backup kopieren, z. B. in eine Notiz, und später hier wieder laden.</p>
-    ${CFG.url && CFG.key ? `<div class="codebox"><input id="codein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode" value="${esc(code())}"><button class="btn ghost" id="codeset">Code speichern</button></div>` : ""}
-    <button class="btn" id="copy">Backup kopieren</button>
-    <textarea id="imp" placeholder="Backup hier einfügen …" aria-label="Backup einfügen"></textarea>
-    <button class="btn ghost" id="load">Backup laden</button>
-    <button class="btn ghost" id="clear">Diese Einheit leeren</button>
-  </details>
+  <button class="btn ghost intro-open" id="introopen">Einführung &amp; Erklärungen ansehen</button>
   <div class="status" id="status">Gespeichert auf diesem Gerät</div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
@@ -393,34 +378,51 @@ $("tplus").addEventListener("click", () => adjust(15));
 $("tminus").addEventListener("click", () => adjust(-15));
 $("tstop").addEventListener("click", () => { clearInterval(tInt); $("timer").className = ""; });
 
-/* ---------- Backup ---------- */
-$("copy").addEventListener("click", async () => {
-  const txt = JSON.stringify({v: 2, plan: P.id, S});
-  try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Kopiert ✓"; }
-  catch (e) { $("imp").value = txt; $("imp").select(); $("copy").textContent = "Text unten markiert – kopieren"; }
-  setTimeout(() => { $("copy").textContent = "Backup kopieren"; }, 3000);
-});
-$("load").addEventListener("click", () => {
-  try {
-    const o = JSON.parse($("imp").value); if (!o || !o.S) throw 0;
-    S = o.v === 2 ? o.S : fromV1(o.S);
-    save(true); render(); $("load").textContent = "Geladen ✓"; $("imp").value = "";
-  } catch (e) { $("load").textContent = "Ungültiges Backup"; }
-  setTimeout(() => { $("load").textContent = "Backup laden"; }, 3000);
-});
-if ($("codeset")) $("codeset").addEventListener("click", () => {
-  const v = $("codein").value.trim().replace(/^.*#k=/, "");
-  try { if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY); } catch (e) {}
-  $("codein").value = v; $("codeset").textContent = "Gespeichert ✓";
-  setTimeout(() => { $("codeset").textContent = "Code speichern"; }, 3000);
-  if (v) pull(); else status("Gespeichert auf diesem Gerät");
-});
-let clr = 0;
-$("clear").addEventListener("click", () => {
-  const [, d] = sched[ui.i]; if (!d) return;
-  if (!clr) { clr = 1; $("clear").textContent = "Wirklich leeren? Nochmal tippen"; setTimeout(() => { clr = 0; $("clear").textContent = "Diese Einheit leeren"; }, 3000); return; }
-  delete S[k(ui.w, d)]; clr = 0; $("clear").textContent = "Diese Einheit leeren"; save(true); render();
-});
+/* ---------- Einführung (erscheint beim ersten Öffnen, danach über den Button) ---------- */
+const TECH = [
+  ["Drop-Satz", "Direkt nach dem letzten Satz ca. 25 % Gewicht runter und ohne Pause weiter bis zum Versagen. Bei „2 Drop-Sätzen“ das Ganze ein zweites Mal."],
+  ["Myo-Reps", "Nach dem letzten Satz 3–5 tiefe Atemzüge Pause, dann mit demselben Gewicht nochmal 3–5 Wdh. So oft wiederholen, bis keine 3 Wdh mehr gehen (max. 3–4 Runden)."],
+  ["Teilwiederholungen gedehnt", "Wenn keine ganze Wdh mehr geht, mit halben Wdh im gedehnten (unteren) Teil der Bewegung weitermachen, bis nichts mehr geht."],
+  ["Statisch halten", "Nach der letzten Wdh das Gewicht halten – in der Dehnung bzw. der angegebenen Position, z. B. 30 Sekunden."],
+  ["Supersatz", "Zwei Übungen direkt nacheinander, erst danach die Pause. Steht als „Supersatz“ auf der Karte."]
+];
+const INTRO_KEY = "hb-" + P.id + "-intro";
+function intro() {
+  const slides = [
+    `<div class="ey">Willkommen</div><h2>${esc(P.title)}</h2>
+     <p>${P.chips.map(esc).join(" · ")}</p>
+     <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t) + (days[d].f ? ` <small>${esc(days[d].f)}</small>` : "") : "Pause"}</span>`).join("")}</div>
+     ${P.scheduleNote ? `<p class="mut">${esc(P.scheduleNote)}</p>` : ""}`,
+    `<div class="ey">So funktioniert's</div><h2>Dein Plan in Kürze</h2><ul>${P.howto.map(x => `<li>${x}</li>`).join("")}</ul>`,
+    `<div class="ey">Intensitätstechniken</div><h2>Mehr aus dem letzten Satz</h2>
+     <p>Nur im <b>letzten Satz</b> einer Übung – und nur, wenn die Karte es anzeigt (<span class="tag x">Letzter Satz: …</span>). Zusätzliche Wdh trägst du mit „+“ ein, z. B. <b>8 +4</b>.</p>
+     <dl>${TECH.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>`,
+    `<div class="ey">Fast geschafft</div><h2>Leg dir den Plan aufs Handy</h2>
+     <p>Mit einem Tipp öffnest du ihn dann wie eine App – ohne App-Store. Wie das geht, steht hier: <a href="/howto/" target="_blank" rel="noopener">Anleitung für iPhone &amp; Android</a></p>
+     <p>Alles, was du einträgst, wird automatisch gespeichert – auch wenn du das Handy wechselst. Die Einführung findest du jederzeit wieder unten im Plan.</p>`
+  ];
+  let i = 0;
+  const box = document.createElement("div");
+  box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Einführung");
+  document.body.appendChild(box); document.body.classList.add("noscroll");
+  const show = () => {
+    box.innerHTML = `<div class="in"><div class="dots">${slides.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div>
+      <div class="sl">${slides[i]}</div>
+      <div class="nv">${i ? '<button class="btn ghost" data-nav="-1">Zurück</button>' : "<span></span>"}
+      <button class="btn" data-nav="1">${i === slides.length - 1 ? "Los geht's" : "Weiter"}</button></div></div>`;
+    box.querySelector(".sl").scrollTop = 0;
+  };
+  box.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-nav]"); if (!b) return;
+    i += +b.dataset.nav;
+    if (i >= slides.length) { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} box.remove(); document.body.classList.remove("noscroll"); return; }
+    show();
+  });
+  show();
+}
+$("introopen").addEventListener("click", intro);
+let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
+if (!introSeen) intro();
 
 save(); render(); pull();
 }
