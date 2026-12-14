@@ -188,7 +188,6 @@ document.body.innerHTML = `
 <header class="hd"><div class="wrap">
   <a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a>
   <h1>${esc(P.title)}</h1>
-  <ul class="chips">${P.chips.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
   <div class="weeks" id="weeks" role="tablist" aria-label="Woche"></div>
   <div class="days" id="days" role="tablist" aria-label="Wochentag"></div>
 </div></header>
@@ -198,7 +197,7 @@ document.body.innerHTML = `
     <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t + " – " + days[d].f) : "Pause"}</span>`).join("")}</div>
     <p>${esc(P.scheduleNote)}</p>
   </details>
-  <button class="btn ghost intro-open" id="introopen">Einführung &amp; Erklärungen ansehen</button>
+  <button class="btn ghost intro-open" id="introopen">Erklärung</button>
   <div class="status" id="status">Gespeichert auf diesem Gerät</div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
@@ -229,10 +228,8 @@ function renderRest() {
   const next = sched.slice(ui.i + 1).concat(sched.slice(0, ui.i + 1)).find(([, d]) => d);
   $("view").innerHTML = `
   <div class="sess"><div class="ey">Woche ${ui.w} · ${wd}</div><h2>Pause</h2></div>
-  <div class="restday">${ICON.moon}<h3>Heute wird regeneriert</h3>
-    <p>Muskeln wachsen in der Pause, nicht im Training. Gönn dir den Tag.</p>
-    <ul>${P.restTips.map(t => `<li>${t}</li>`).join("")}</ul>
-    ${next ? `<button class="btn ghost" data-go="${sched.indexOf(next)}">Nächste Einheit ansehen: ${esc(days[next[1]].t)}</button>` : ""}
+  <div class="restday">${ICON.moon}<h3>Pausentag</h3>
+    ${next ? `<button class="btn ghost" data-go="${sched.indexOf(next)}">Nächste Einheit: ${esc(days[next[1]].t)}</button>` : ""}
   </div>`;
 }
 
@@ -241,10 +238,8 @@ function renderSession() {
   const nSetsTot = list.reduce((a, e) => a + nSets(w, e), 0);
   let h = `<div class="sess"><div class="ey">Woche ${w} · ${wd} · ${esc(wk.l)}</div>
     <h2>${esc(days[d].t)}</h2>
-    <div class="meta">${esc(days[d].f)} · ${list.length} Übungen · ${nSetsTot} Sätze · ≈ ${minutes(w, d)} Min</div>
+    <div class="meta">${list.length} Übungen · ≈ ${minutes(w, d)} Min</div>
     <div class="pg${ok === tot ? " full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${ok}" aria-label="Erledigte Sätze"><i style="width:${tot ? ok / tot * 100 : 0}%"></i></div></div>`;
-  if (wk.n) h += `<div class="note${wk.r === "deload" ? " gold" : ""}">${wk.n}</div>`;
-  if (ok === tot && tot) h += `<div class="doneb">${ICON.trophy}<span>Einheit geschafft – stark! Eintragen hat sich gelohnt.</span></div>`;
 
   h += list.map((e, i) => {
     const n = nSets(w, e), r = rirFor(w, e, n), tq = tech(w, e), label = shown(w, d, e), lt = lastTime(w, d, label);
@@ -262,23 +257,21 @@ function renderSession() {
     }).join("");
     const up = lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
     const tags = [
-      `<span class="tag">${e.t === "C" ? "Grundübung" : "Isolation"}</span>`,
-      ss ? `<span class="tag ss">Supersatz ${ss === 1 ? "· direkt weiter zur nächsten" : "· mit der vorherigen"}</span>` : "",
-      tq ? `<span class="tag x">Letzter Satz: ${esc(tq)}</span>` : "",
-      up && wk.r !== "deload" ? `<span class="tag up">↑ Gewicht steigern</span>` : ""
+      ss ? `<span class="tag ss">Supersatz</span>` : "",
+      tq ? `<span class="tag x">${esc(tq)}</span>` : "",
+      up && wk.r !== "deload" ? `<span class="tag up">↑ Gewicht</span>` : ""
     ].join("");
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
       <div class="top"><span class="num">${i + 1}</span><div class="tt">
         <h3>${esc(label)}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
-        <div class="tgt"><b>${n} × ${dash(e.r)}</b> Wdh${e.side ? " pro Seite" : ""} · Aufwärmen ${dash(e.wu)}${rs ? " · Pause " + restLabel(e.p) : ""}</div>
-        <div class="tags">${tags}</div></div>
+        <div class="tgt"><b>${n} × ${dash(e.r)}</b>${e.side ? " pro Seite" : ""}${e.wu && e.wu !== "0" ? ` · ${dash(e.wu)} Aufwärmsätze` : ""}</div>
+        ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
       <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span>✓</span></div>${rows}</div>
-      ${lt ? `<div class="last">${lt.w === w ? days[lt.d].t : "Woche " + lt.w}: <b>${esc(lt.sets.map(c => (c[0] || "–") + " kg × " + (c[1] || "–")).join(" · "))}</b></div>` : ""}
-      ${pv ? `<div class="last prev">${esc(P.prevLabel || "Letzter Durchgang")}${pv.v && pv.v !== label ? " (" + esc(pv.v) + ")" : ""}: <b>${esc(pv.sets.map(c => (c[0] || "–") + " kg × " + (c[1] || "–")).join(" · "))}</b></div>` : ""}
-      <details class="more"><summary>Ausführung &amp; Alternativen</summary>
+      ${pv ? `<div class="last prev">1. Durchgang: <b>${esc(pv.sets.map(c => (c[0] || "–") + "×" + (c[1] || "–")).join(" · "))}</b></div>` : ""}
+      <details class="more"><summary>Tipps &amp; Alternativen</summary>
         <p>${esc(e.h)}</p>
-        <div class="alts"><span>Gerät besetzt oder passt nicht? Für diese Einheit tauschen:</span>
+        <div class="alts">
           ${[e.n].concat(e.a).map(a => `<button class="alt${a === label ? " on" : ""}" data-e="${esc(e.n)}" data-v="${esc(a)}">${esc(a)}</button>`).join("")}
         </div></details>
     </article>`;
@@ -380,26 +373,25 @@ $("tstop").addEventListener("click", () => { clearInterval(tInt); $("timer").cla
 
 /* ---------- Einführung (erscheint beim ersten Öffnen, danach über den Button) ---------- */
 const TECH = [
-  ["Drop-Satz", "Direkt nach dem letzten Satz ca. 25 % Gewicht runter und ohne Pause weiter bis zum Versagen. Bei „2 Drop-Sätzen“ das Ganze ein zweites Mal."],
-  ["Myo-Reps", "Nach dem letzten Satz 3–5 tiefe Atemzüge Pause, dann mit demselben Gewicht nochmal 3–5 Wdh. So oft wiederholen, bis keine 3 Wdh mehr gehen (max. 3–4 Runden)."],
-  ["Teilwiederholungen gedehnt", "Wenn keine ganze Wdh mehr geht, mit halben Wdh im gedehnten (unteren) Teil der Bewegung weitermachen, bis nichts mehr geht."],
-  ["Statisch halten", "Nach der letzten Wdh das Gewicht halten – in der Dehnung bzw. der angegebenen Position, z. B. 30 Sekunden."],
-  ["Supersatz", "Zwei Übungen direkt nacheinander, erst danach die Pause. Steht als „Supersatz“ auf der Karte."]
+  ["Drop-Satz", "Danach ~25 % weniger Gewicht, sofort weiter bis zum Versagen."],
+  ["Myo-Reps", "5 Atemzüge Pause, dann 3–5 Wdh – bis keine 3 mehr gehen."],
+  ["Teilwiederholungen", "Wenn nichts mehr geht: halbe Wdh in der Dehnung."],
+  ["Statisch halten", "Gewicht am Ende halten, z. B. 30 Sek."],
+  ["Supersatz", "Zwei Übungen direkt nacheinander, dann Pause."]
 ];
 const INTRO_KEY = "hb-" + P.id + "-intro";
 function intro() {
   const slides = [
-    `<div class="ey">Willkommen</div><h2>${esc(P.title)}</h2>
-     <p>${P.chips.map(esc).join(" · ")}</p>
-     <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t) + (days[d].f ? ` <small>${esc(days[d].f)}</small>` : "") : "Pause"}</span>`).join("")}</div>
-     ${P.scheduleNote ? `<p class="mut">${esc(P.scheduleNote)}</p>` : ""}`,
-    `<div class="ey">So funktioniert's</div><h2>Dein Plan in Kürze</h2><ul>${P.howto.map(x => `<li>${x}</li>`).join("")}</ul>`,
-    `<div class="ey">Intensitätstechniken</div><h2>Mehr aus dem letzten Satz</h2>
-     <p>Nur im <b>letzten Satz</b> einer Übung – und nur, wenn die Karte es anzeigt (<span class="tag x">Letzter Satz: …</span>). Zusätzliche Wdh trägst du mit „+“ ein, z. B. <b>8 +4</b>.</p>
+    `<h2>${esc(P.title)}</h2>
+     <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t) : "Pause"}</span>`).join("")}</div>`,
+    `<h2>So geht's</h2><ul>
+     <li>Gewicht und Wdh eintragen, <b>Haken</b> setzen – der Pausen-Timer startet.</li>
+     <li><b>Graue Zahlen</b> = letztes Mal.</li>
+     <li><b>RIR</b> = Wdh, die noch drin wären. 0 = nichts geht mehr.</li>
+     <li><b>↑ Gewicht</b> = nächstes Mal mehr Gewicht.</li></ul>`,
+    `<h2>Techniken</h2><p class="mut">Nur im letzten Satz – wenn sie auf der Karte steht.</p>
      <dl>${TECH.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>`,
-    `<div class="ey">Fast geschafft</div><h2>Leg dir den Plan aufs Handy</h2>
-     <p>Mit einem Tipp öffnest du ihn dann wie eine App – ohne App-Store. Wie das geht, steht hier: <a href="/howto/" target="_blank" rel="noopener">Anleitung für iPhone &amp; Android</a></p>
-     <p>Alles, was du einträgst, wird automatisch gespeichert – auch wenn du das Handy wechselst. Die Einführung findest du jederzeit wieder unten im Plan.</p>`
+    `<h2>Als App aufs Handy</h2><p><a href="/howto/" target="_blank" rel="noopener">So geht's – iPhone &amp; Android</a></p>`
   ];
   let i = 0;
   const box = document.createElement("div");

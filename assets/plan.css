@@ -14,8 +14,9 @@
 .wk{flex:none;scroll-snap-align:center;width:62px;min-height:54px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#dbe5fb;font:600 11px/1.1 var(--sans);padding:7px 4px 6px;cursor:pointer;position:relative}
 .wk b{display:block;font:700 22px/1 var(--cond);margin-bottom:3px;color:#fff}
 .wk.on{background:#fff;color:var(--navy)}.wk.on b{color:var(--navy)}
-.wk.done::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.wk.dl{background:rgba(242,193,78,.12)}.wk.dl.on{background:#fff}
+.wk.done{background:rgba(47,196,136,.16);color:#bff0da}.wk.done b{color:var(--ok)}.wk.done.on{background:#fff}.wk.done.on b{color:var(--navy)}
+.wk.done::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.wk.dl{background:rgba(255,255,255,.04)}.wk.dl.on{background:#fff}
 
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-top:6px}
 .day{border:0;border-radius:10px;min-height:58px;background:transparent;color:#dbe5fb;cursor:pointer;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
@@ -27,7 +28,7 @@
 .day.today .wd::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-left:3px;vertical-align:2px}
 .day.on{background:#fff;color:var(--navy)}
 .day.on .bar{background:var(--line)}.day.on .bar i{background:var(--acc)}
-.day.full .bar i{background:var(--gold)}
+.day.full .bar i{background:var(--ok)}
 
 /* Einheit */
 .sess{margin:18px 0 6px}
@@ -164,3 +165,4 @@ body.noscroll{overflow:hidden}
 #intro a{color:var(--acc);font-weight:600}
 #intro .nv{display:flex;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 #intro .nv .btn{margin:0;min-width:120px}
+#intro dd{margin:0 0 4px}
