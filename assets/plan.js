@@ -335,7 +335,7 @@ function renderSession() {
         <p>${esc(e.h)}</p>
         <div class="alts">
           ${[e.n].concat(e.a).map(a => `<button class="alt${a === label ? " on" : ""}" data-e="${esc(e.n)}" data-v="${esc(a)}">${esc(a)}</button>`).join("")}
-        </div><p class="altnote">Gilt auch für alle weiteren Einheiten.</p></details>
+        </div></details>
     </article>`;
   }).join("");
   $("view").innerHTML = h;
