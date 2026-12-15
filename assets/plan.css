@@ -346,3 +346,5 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 .daynote textarea::placeholder{color:var(--mut);opacity:.7}
 .daynote textarea:focus{outline:2px solid var(--acc);outline-offset:0}
 #hist .hnote{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--inp);font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-wrap}
+/* WOD: Zeilen wie "3 Runden:" / "EMOM 30 Minuten:" als Ueberschrift */
+.wo-l li.rd{font:800 18px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);padding:14px 0 10px}

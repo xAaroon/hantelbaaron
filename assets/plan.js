@@ -280,7 +280,8 @@ function renderWorkout(w, d, e, i) {
     ${s.f ? `<div class="wo-hd"><span class="wo-f">${esc(s.f)}</span></div>` : ""}
     <h3 class="wo-n">${esc(s.n)}</h3>
     ${s.sub ? `<p class="wo-sub">${esc(s.sub)}</p>` : ""}
-    <ul class="wo-l">${s.d.map(x => x.startsWith("—") ? `<li class="sep">${esc(x.replace(/^—\s*/, ""))}</li>` : `<li>${qty(x)}</li>`).join("")}</ul>
+    <ul class="wo-l">${s.d.map(x => x.startsWith("—") ? `<li class="sep">${esc(x.replace(/^—\s*/, ""))}</li>`
+      : /:$/.test(x) ? `<li class="rd">${esc(x.slice(0, -1))}</li>` : `<li>${qty(x)}</li>`).join("")}</ul>
     ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
     ${tbtn}
     <div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span>✓</span></div>
