@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Tontest · Hantelbaaron</title>
-<meta name="hb-version" content="15">
+<meta name="hb-version" content="16">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
-<link rel="stylesheet" href="/assets/base.css?v=15">
+<link rel="stylesheet" href="/assets/base.css?v=16">
 <style>
 main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 18px 60px}
 h1{font:800 34px/1 var(--cond);text-transform:uppercase;margin:0 0 10px}
@@ -19,7 +19,7 @@ p{color:var(--mut);margin:0 0 14px}
 .t.on{border-color:var(--ok)}
 .info{font:13px ui-monospace,monospace;color:var(--mut);background:var(--inp);border-radius:10px;padding:10px;margin-top:16px;white-space:pre-wrap}
 </style>
-<script src="/assets/update.js?v=15"></script>
+<script src="/assets/update.js?v=16"></script>
 </head>
 <body>
 <main>
@@ -55,7 +55,7 @@ function tones() {
   [0, .28, .56].forEach((t, i) => {
     const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + .05 + t;
     o.type = "square"; o.frequency.value = i === 2 ? 1175 : 880; o.connect(g); g.connect(ctx.destination);
-    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.35, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .2);
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.9, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .2);
     o.start(at); o.stop(at + .22);
   });
 }

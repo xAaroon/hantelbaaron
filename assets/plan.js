@@ -415,7 +415,7 @@ function tones(at) { // drei Pieptöne ab Audio-Zeit „at“
     const o = actx.createOscillator(), g = actx.createGain();
     o.type = "square"; o.frequency.value = i === 2 ? 1175 : 880; o.connect(g); g.connect(actx.destination);
     g.gain.setValueAtTime(.0001, at + t);
-    g.gain.exponentialRampToValueAtTime(.35, at + t + .015);
+    g.gain.exponentialRampToValueAtTime(.9, at + t + .015);
     g.gain.exponentialRampToValueAtTime(.0001, at + t + .2);
     o.start(at + t); o.stop(at + t + .22); nodes.push(o);
   });
