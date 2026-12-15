@@ -338,6 +338,8 @@ function renderSession() {
         </div></details>
     </article>`;
   }).join("");
+  const note = (S._notes || {})[k(w, d)] || ""; // Notizen zum Tag (S._notes, liegt mit in der Datenbank)
+  h += `<div class="daynote"><label for="note">Notizen</label><textarea id="note" data-note="1" rows="3" placeholder="z. B. ab Runde 3 skaliert">${esc(note)}</textarea></div>`;
   $("view").innerHTML = h;
 }
 
@@ -356,7 +358,10 @@ $("days").addEventListener("click", ev => {
   ui.i = +b.dataset.i; save(); render();
 });
 $("view").addEventListener("input", ev => {
-  const t = ev.target; if (t.dataset.f == null) return;
+  const t = ev.target;
+  if (t.dataset.note) { const nk = k(ui.w, sched[ui.i][1]), n = S._notes = S._notes || {};
+    if (t.value.trim()) n[nk] = t.value; else delete n[nk]; saveSoon(); return; }
+  if (t.dataset.f == null) return;
   setCell(t.dataset.e, +t.dataset.j, +t.dataset.f, t.value.trim()); saveSoon();
 });
 $("view").addEventListener("keydown", ev => { // „Weiter“ auf der Tastatur springt ins nächste Feld
@@ -701,11 +706,12 @@ function history() {
       if (!sets.length) continue;
       rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`).join(" · ")}</span></li>`);
     }
-    if (!rows.length) continue;
+    const note = ((S._notes || {})[k(w, d)] || "").trim();
+    if (!rows.length && !note) continue;
     const i = sched.findIndex(([, y]) => y === d), t = (S._fin || {})[k(w, d)] || (S._date || {})[k(w, d)], [a, b] = progress(w, d);
     cards.push(`<article class="hc"><div class="hc-hd"><div><div class="ey">Woche ${w} · Tag ${i + 1}${t ? " · " + fmtDate(t) : ""}</div>
       <h3>${esc(days[d].t)}</h3></div>${a >= b ? `<span class="ok">fertig</span>` : ""}</div>
-      <ul>${rows.join("")}</ul><button class="hc-go" data-hw="${w}" data-hi="${i}">Einheit öffnen</button></article>`);
+      ${rows.length ? `<ul>${rows.join("")}</ul>` : ""}${note ? `<p class="hnote">${esc(note)}</p>` : ""}<button class="hc-go" data-hw="${w}" data-hi="${i}">Einheit öffnen</button></article>`);
   }
   const el = document.createElement("div"); el.id = "hist"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Verlauf");
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Verlauf</h2><button class="hx" aria-label="Schließen">✕</button></div>

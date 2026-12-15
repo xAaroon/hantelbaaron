@@ -338,3 +338,10 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 #intro .osp[hidden]{display:none}
 #intro .ostabs small{font:600 12px/1 var(--sans);letter-spacing:.04em;opacity:.8}
 #intro .osp .fine b{color:var(--ink)}
+/* Notizen am Ende einer Einheit */
+.daynote{margin:6px 0 22px}
+.daynote label{display:block;font:600 11px/1 var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px 2px}
+.daynote textarea{display:block;width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:16px/1.45 var(--sans);padding:12px 14px}
+.daynote textarea::placeholder{color:var(--mut);opacity:.7}
+.daynote textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+#hist .hnote{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--inp);font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-wrap}
