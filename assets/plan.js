@@ -383,38 +383,85 @@ const SND_ICON = on => on
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function showSound() { const b = $("tsnd"); b.innerHTML = SND_ICON(soundOn); b.setAttribute("aria-pressed", soundOn); b.setAttribute("aria-label", soundOn ? "Ton an – antippen zum Stummschalten" : "Ton aus – antippen zum Einschalten"); b.classList.toggle("off", !soundOn); }
-$("tsnd").addEventListener("click", () => { soundOn = !soundOn; try { localStorage.setItem(SND_KEY, soundOn ? "1" : "0"); } catch (e) {} showSound(); if (soundOn) unlockAudio(); });
+$("tsnd").addEventListener("click", () => {
+  soundOn = !soundOn; try { localStorage.setItem(SND_KEY, soundOn ? "1" : "0"); } catch (e) {} showSound();
+  if (soundOn) { unlockAudio(); try { tones(actx.currentTime + .05); } catch (e) {} if (timerRunning() && !tUp) planBeep((tEnd - Date.now()) / 1000); } // Probeton
+  else cancelPlanned();
+});
 showSound();
-function beep() {
-  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
-  if (!soundOn) return;
+/* Ton (iPhone-fest):
+   - Audio wird beim Antippen freigeschaltet (stiller Mini-Ton), sonst blockiert Safari jeden Ton.
+   - Der Piep wird beim Start der Pause im Voraus eingeplant: Die Audio-Engine spielt ihn pünktlich,
+     auch wenn Safari die Skripte drosselt.
+   - Bildschirm bleibt während der Pause an (Wake Lock) – bei gesperrtem Handy darf eine Webseite keinen Ton spielen. */
+const ACtx = window.AudioContext || window.webkitAudioContext;
+let planned = null; // {at: Audio-Zeit, nodes: [...]}
+function unlockAudio() {
+  if (!soundOn || !ACtx) return;
+  try { if (navigator.audioSession && navigator.audioSession.type !== "ambient") navigator.audioSession.type = "ambient"; } catch (e) {} // Musik läuft weiter
   try {
-    unlockAudio();
-    [0, .28, .56].forEach((t, i) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.frequency.value = i === 2 ? 1175 : 880; o.connect(g); g.connect(actx.destination);
-      g.gain.setValueAtTime(.0001, actx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(.25, actx.currentTime + t + .02);
-      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + .22);
-      o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .25);
-    });
+    if (!actx || actx.state === "closed") actx = new ACtx();
+    if (actx.state !== "running") actx.resume();
+    const src = actx.createBufferSource(); src.buffer = actx.createBuffer(1, 1, 22050); src.connect(actx.destination); src.start(0); // stiller Freischalt-Ton
   } catch (e) {}
 }
-const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-function unlockAudio() { // iPhone: Ton nur nach Antippen erlaubt
-  if (!soundOn) return;
-  try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {} // Musik läuft weiter (Safari)
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== "running") actx.resume(); } catch (e) {}
+function tones(at) { // drei Pieptöne ab Audio-Zeit „at“
+  const nodes = [];
+  [0, .28, .56].forEach((t, i) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "square"; o.frequency.value = i === 2 ? 1175 : 880; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.0001, at + t);
+    g.gain.exponentialRampToValueAtTime(.35, at + t + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, at + t + .2);
+    o.start(at + t); o.stop(at + t + .22); nodes.push(o);
+  });
+  return nodes;
 }
+function cancelPlanned() { planBeep.t = null; if (planned) { planned.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); planned = null; } }
+function planBeep(sec) {
+  cancelPlanned();
+  if (!soundOn || !actx || sec <= 0) return;
+  const due = Date.now() + sec * 1000, token = {};
+  planBeep.t = token;
+  const go = () => { if (planBeep.t !== token || actx.state !== "running") return; const left = (due - Date.now()) / 1000; if (left <= 0) return;
+    try { const at = actx.currentTime + left; planned = {at, nodes: tones(at)}; } catch (e) {} };
+  if (actx.state === "running") go(); else { try { actx.resume().then(go, () => {}); } catch (e) {} } // Freischalten dauert beim ersten Mal einen Moment
+}
+function beep() { // am Ende: eingeplanter Ton lief schon? sonst jetzt spielen
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  if (!soundOn || !actx) return;
+  const ok = planned && actx.state === "running" && actx.currentTime >= planned.at - .3;
+  if (ok) { planned = null; return; }
+  cancelPlanned();
+  try { if (actx.state !== "running") actx.resume(); tones(actx.currentTime + .05); } catch (e) {}
+}
+let wake = null;
+function keepAwake(on) {
+  try {
+    if (on && !wake && navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { wake = l; l.addEventListener("release", () => { if (wake === l) wake = null; }); }).catch(() => {});
+    if (!on && wake) { wake.release().catch(() => {}); wake = null; }
+  } catch (e) {}
+}
+const timerRunning = () => $("timer").classList.contains("show") && !$("timer").classList.contains("end");
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (timerRunning()) keepAwake(true);
+  if (actx && actx.state !== "running") { try { actx.resume(); } catch (e) {} }
+});
+// Erste Berührung irgendwo schaltet den Ton schon frei
+["touchend", "click"].forEach(t => document.addEventListener(t, function first() { unlockAudio(); document.removeEventListener(t, first, true); }, true));
+const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function startTimer(sec, name, what) {
   unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
   tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + " · " + name;
   $("timer").className = "show"; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+  planBeep(sec); keepAwake(true);
 }
 function startWatch(cap, name, e) {
   unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
   $("tl").textContent = "Stoppuhr · " + name + (cap ? " · Limit " + cap / 60 + " Min" : "");
   $("timer").className = "show up"; clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
+  cancelPlanned(); if (cap) planBeep(cap); keepAwake(true);
 }
 function tickUp() {
   const s = Math.floor((Date.now() - tUp.start) / 1000);
@@ -426,18 +473,19 @@ function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   $("tt").firstChild.nodeValue = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   $("tbar").style.width = (100 - ms / (tLen * 1000) * 100) + "%";
-  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter – nächster Satz!"; beep(); }
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter – nächster Satz!"; beep(); keepAwake(false); }
 }
 function adjust(sec) {
   if (tUp) return;
-  if ($("timer").classList.contains("end")) { if (sec < 0) return; tEnd = Date.now(); tLen = sec; $("timer").className = "show"; clearInterval(tInt); tInt = setInterval(tick, 250); }
+  if ($("timer").classList.contains("end")) { if (sec < 0) return; unlockAudio(); tEnd = Date.now(); tLen = sec; $("timer").className = "show"; clearInterval(tInt); tInt = setInterval(tick, 250); keepAwake(true); }
   else tLen = Math.max(1, tLen + sec);
   tEnd += sec * 1000; tick();
+  if (timerRunning()) planBeep((tEnd - Date.now()) / 1000);
 }
 $("tplus").addEventListener("click", () => adjust(15));
 $("tminus").addEventListener("click", () => adjust(-15));
 $("tstop").addEventListener("click", () => {
-  clearInterval(tInt); $("timer").className = "";
+  clearInterval(tInt); $("timer").className = ""; cancelPlanned(); keepAwake(false);
   if (tUp) { // gestoppte Zeit als Ergebnis eintragen, wenn das Feld noch leer ist
     const s = Math.floor((Date.now() - tUp.start) / 1000), [, d] = sched[ui.i];
     if (s >= 30 && !cell(ui.w, d, tUp.e, 0)[0]) { setCell(tUp.e, 0, 0, tUp.capped ? "Limit (" + mmss(tUp.cap) + ")" : mmss(s)); save(true); const y = window.scrollY; render(); window.scrollTo({top: y}); }
