@@ -186,8 +186,8 @@ function pull() { // neueren Stand von anderem Gerät holen bzw. eigenen hochlad
   if (!online()) return Promise.resolve();
   return rpc("hb_load", {}).then(r => {
     const d = (r && r.data) || {}, rm = +d.m || 0;
-    if (hasData(d.S) && !dirty && (rm > M || !hasData(S))) { // anderes Gerät ist neuer
-      const fresh = !hasData(S); S = d.S; M = rm;
+    if (!dirty && (rm > M ? true : hasData(d.S) && !hasData(S))) { // anderes Gerät ist neuer – auch wenn der Plan online bewusst geleert wurde
+      const fresh = !hasData(S) || !hasData(d.S); S = d.S || {}; M = rm;
       if (fresh) goNext(); // erstes Öffnen auf diesem Gerät → bei der nächsten offenen Einheit starten
       writeLocal(); render();
     }
