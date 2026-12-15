@@ -222,6 +222,7 @@ function setCell(name, j, f, v) {
   const c = (en.s[j] || ["", "", false]).slice(); c[f] = v; en.s[j] = c;
 }
 
+if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("app"); // vom Home-Bildschirm geöffnet
 /* ---------- Grundgerüst ---------- */
 const days = P.days;
 document.body.innerHTML = `

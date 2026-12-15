@@ -312,11 +312,9 @@ body.noscroll{overflow:hidden}
 .hc li b{font:600 15px var(--sans);color:var(--ink)}
 .hc li span{font-size:14px;color:var(--mut);line-height:1.45}
 .hc-go{border:0;background:none;color:#5b9bff;font:600 14px var(--sans);padding:8px 0 2px;cursor:pointer}
-/* iOS 26+: Als Home-Bildschirm-App legt iOS oben einen Unschärfe-Streifen über den Inhalt (ca. 50 px unter der Statusleiste).
-   Dort steht nur noch Hintergrund, Logo & Buttons beginnen darunter. */
-@media (display-mode: standalone){
-  .hd{padding-top:calc(env(safe-area-inset-top) + 80px)}
-  #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 76px)}
-  #hist .hhd{position:static}
-  #intro .in{padding-top:calc(env(safe-area-inset-top) + 76px)}
-}
+/* iOS 26+: Als Home-Bildschirm-App legt iOS direkt unter der Statusleiste einen Unschärfe-Streifen (ca. 50 px) über den Inhalt.
+   Dort steht nur Hintergrund, Logo & Buttons beginnen darunter. Klasse "app" setzt plan.js (navigator.standalone). */
+html.app .hd{padding-top:calc(env(safe-area-inset-top) + 58px)}
+html.app #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 56px)}
+html.app #hist .hhd{position:static}
+html.app #intro .in{padding-top:calc(env(safe-area-inset-top) + 56px)}
