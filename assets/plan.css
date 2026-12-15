@@ -314,7 +314,8 @@ body.noscroll{overflow:hidden}
 .hc-go{border:0;background:none;color:#5b9bff;font:600 14px var(--sans);padding:8px 0 2px;cursor:pointer}
 /* iOS 26+: Als Home-Bildschirm-App legt iOS direkt unter der Statusleiste einen Unschärfe-Streifen (ca. 50 px) über den Inhalt.
    Dort steht nur Hintergrund, Logo & Buttons beginnen darunter. Klasse "app" setzt plan.js (navigator.standalone). */
-html.app .hd{padding-top:calc(env(safe-area-inset-top) + 58px)}
-html.app #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 56px)}
+html.app .hd{padding-top:calc(env(safe-area-inset-top) + 28px)}
+html.app #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 26px)}
 html.app #hist .hhd{position:static}
-html.app #intro .in{padding-top:calc(env(safe-area-inset-top) + 56px)}
+html.app #intro .in{padding-top:calc(env(safe-area-inset-top) + 26px)}
+html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) env(safe-area-inset-top),var(--navy) calc(env(safe-area-inset-top) + 90px),var(--navy-d) 100%)}
