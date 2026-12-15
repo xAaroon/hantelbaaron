@@ -76,12 +76,19 @@ try {
   }
 } catch (e) {}
 ui.w = Math.min(Math.max(1, +ui.w || 1), W);
-if (ui.date !== todayStr()) { // neuer Tag → heutigen Wochentag vorwählen
-  const t = sched.findIndex(([wd]) => wd === WD[new Date().getDay()]);
-  if (t >= 0) ui.i = t;
-  ui.date = todayStr();
-}
 ui.i = Math.min(Math.max(0, +ui.i || 0), sched.length - 1);
+/* Keine festen Wochentage: Die Einheiten laufen der Reihe nach (Tag 1, 2, 3 …), egal an welchem Wochentag.
+   Beim Öffnen springt die App zur nächsten offenen Einheit. */
+const dayNo = i => sched.slice(0, i + 1).filter(([, d]) => d).length; // „Tag n“ in der Woche
+function goNext() {
+  let pos = 0;
+  for (let x = sessions.length - 1; x >= 0; x--) {
+    const [w, d] = sessions[x], [a, b] = progress(w, d);
+    if (a > 0) { pos = a >= b ? Math.min(x + 1, sessions.length - 1) : x; break; }
+  }
+  const [w, d] = sessions[pos] || [1, null];
+  ui.w = w; const i = sched.findIndex(([, x]) => x === d); if (i >= 0) ui.i = i;
+}
 
 function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans (S._prev)
   const en = ((S._prev || {})[k(w, d)] || {})[name];
@@ -160,11 +167,7 @@ function pull() { // neueren Stand von anderem Gerät holen bzw. eigenen hochlad
     const d = (r && r.data) || {}, rm = +d.m || 0;
     if (hasData(d.S) && !dirty && (rm > M || !hasData(S))) { // anderes Gerät ist neuer
       const fresh = !hasData(S); S = d.S; M = rm;
-      if (fresh) { // erstes Öffnen auf diesem Gerät → bei der aktuellen Woche starten
-        let last = 1;
-        for (let w = 1; w <= W; w++) if (sched.some(([, x]) => x && hasData(S[k(w, x)]))) last = w;
-        ui.w = last < W && sched.every(([, x]) => { if (!x) return true; const [a, b] = progress(last, x); return a === b; }) ? last + 1 : last;
-      }
+      if (fresh) goNext(); // erstes Öffnen auf diesem Gerät → bei der nächsten offenen Einheit starten
       writeLocal(); render();
     }
     else if (hasData(S) && (dirty || !hasData(d.S) || rm < M)) { if (!M) M = Date.now(); dirty = true; writeLocal(); upload(); return; }
@@ -223,12 +226,12 @@ function renderNav() {
     const w = i + 1, all = sched.every(([, d]) => { if (!d) return true; const [a, b] = progress(w, d); return a === b; });
     return `<button class="wk${w === ui.w ? " on" : ""}${all ? " done" : ""}${x.r === "deload" ? " dl" : ""}" role="tab" aria-selected="${w === ui.w}" data-w="${w}"><b>${w}</b>${esc(x.l)}</button>`;
   }).join("");
-  const today = WD[new Date().getDay()];
-  $("days").innerHTML = sched.map(([wd, d], i) => {
-    let bar = "", full = false;
-    if (d) { const [a, b] = progress(ui.w, d); full = a === b; bar = `<span class="bar"><i style="width:${Math.round(a / b * 100)}%"></i></span>`; }
-    return `<button class="day${i === ui.i ? " on" : ""}${d ? "" : " off"}${wd === today ? " today" : ""}${full ? " full" : ""}" role="tab" aria-selected="${i === ui.i}" data-i="${i}" aria-label="${wd} ${d ? esc(days[d].t) : "Pause"}">
-      <span class="wd">${wd}</span><span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span>${bar}</button>`;
+  const nx = sessions.find(([w, d]) => { const [a, b] = progress(w, d); return a < b; }) || [];
+  $("days").innerHTML = sched.map(([, d], i) => {
+    if (!d) return "";
+    const [a, b] = progress(ui.w, d), full = a === b, n = dayNo(i), next = nx[0] === ui.w && nx[1] === d;
+    return `<button class="day${i === ui.i ? " on" : ""}${next ? " today" : ""}${full ? " full" : ""}" role="tab" aria-selected="${i === ui.i}" data-i="${i}" aria-label="Tag ${n}: ${esc(days[d].t)}">
+      <span class="wd">Tag ${n}</span><span class="dn">${esc(days[d].s || days[d].t)}</span><span class="bar"><i style="width:${Math.round(a / b * 100)}%"></i></span></button>`;
   }).join("");
   const on = $("weeks").querySelector(".on");
   if (on) on.scrollIntoView({block: "nearest", inline: "center"});
@@ -270,7 +273,7 @@ function renderWorkout(w, d, e, i) {
 function renderSession() {
   const w = ui.w, [wd, d] = sched[ui.i], list = exs(w, d), [ok, tot] = progress(w, d), wk = week(w);
   const wo = isWorkoutDay(w, d);
-  let h = `<div class="sess"><div class="ey">Woche ${w} · ${wd} · ${esc(wk.l)}</div>
+  let h = `<div class="sess"><div class="ey">Woche ${w} · Tag ${dayNo(ui.i)} · ${esc(wk.l)}</div>
     <h2>${esc(days[d].t)}</h2>
     <div class="meta">${wo ? esc(days[d].f || "") : list.length + " Übungen"} · ≈ ${minutes(w, d)} Min</div>
     <div class="pg${ok === tot ? " full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${ok}" aria-label="Erledigt"><i style="width:${tot ? ok / tot * 100 : 0}%"></i></div></div>`;
@@ -533,9 +536,9 @@ function intro() {
   slides.push(`<div class="k">${esc(P.title)}</div>
     <h2>${name ? `Hi ${esc(name)},<br>` : ""}<em>dein Plan steht.</em></h2>
     <p class="lead">${W} Wochen, ${perWeek} Einheiten pro Woche.</p>
-    <div class="strip">${sched.map(([wd, d]) => { const k = d ? dayKind(d) : "off";
-      return `<div class="sd ${k}"><span class="wd">${wd}</span>${KIND[k].i}<span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span></div>`; }).join("")}</div>
-    <p class="fine">Wenn ein Tag nicht passt, schieb ihn. Die Reihenfolge sollte bleiben.</p>
+    <div class="strip" style="grid-template-columns:repeat(${perWeek},minmax(0,1fr))">${sched.filter(([, d]) => d).map(([, d], j) => { const k = dayKind(d);
+      return `<div class="sd ${k}"><span class="wd">Tag ${j + 1}</span>${KIND[k].i}<span class="dn">${esc(days[d].s || days[d].t)}</span></div>`; }).join("")}</div>
+    <p class="fine">${esc(P.scheduleNote || "Du machst die Tage der Reihe nach, wann es dir passt. Pausentage legst du dazwischen.")}</p>
     <div class="facts"><div><b>Woche 1</b><span>Gewichte finden</span></div>${deload ? `<div><b>Woche ${deload}</b><span>Deload, leichter</span></div>` : ""}<div><b>Woche ${W}</b><span>Letzte Woche</span></div></div>`);
 
   if (ex0) {
@@ -640,7 +643,7 @@ $("introopen").addEventListener("click", intro);
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 
-save(); render(); pull();
+goNext(); save(); render(); pull();
 }
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */

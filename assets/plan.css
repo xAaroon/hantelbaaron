@@ -18,7 +18,7 @@
 .wk.done::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .wk.dl{background:rgba(255,255,255,.04)}.wk.dl.on{background:#fff}
 
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-top:6px}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-top:6px}
 .day{border:0;border-radius:10px;min-height:58px;background:transparent;color:#dbe5fb;cursor:pointer;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .day .wd{font:600 11px/1 var(--sans);opacity:.75;text-transform:uppercase;letter-spacing:.06em}
 .day .dn{font:700 15px/1.1 var(--cond)}
