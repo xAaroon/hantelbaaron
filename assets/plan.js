@@ -299,8 +299,9 @@ function renderSession() {
   const w = ui.w, [wd, d] = sched[ui.i], list = exs(w, d), [ok, tot] = progress(w, d), wk = week(w);
   const wo = isWorkoutDay(w, d);
   let h = `<div class="sess"><div class="ey">Woche ${w} · Tag ${dayNo(ui.i)} · ${esc(wk.l)}</div>
-    <h2>${esc(days[d].t)}</h2>
-    <div class="meta">${wo ? esc(days[d].f || "") : list.length + " Übungen"} · ≈ ${minutes(w, d)} Min</div>
+    <div class="sess-t"><div><h2>${esc(days[d].t)}</h2>
+    <div class="meta">${wo ? esc(days[d].f || "") : list.length + " Übungen"}</div></div>
+    <span class="dur" aria-label="Dauer etwa ${minutes(w, d)} Minuten">${ICON.clock}≈ ${minutes(w, d)} Min</span></div>
     <div class="pg${ok === tot ? " full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${ok}" aria-label="Erledigt"><i style="width:${tot ? ok / tot * 100 : 0}%"></i></div></div>`;
 
   h += list.map((e, i) => {

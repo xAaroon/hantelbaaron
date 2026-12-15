@@ -348,3 +348,7 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 #hist .hnote{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--inp);font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-wrap}
 /* WOD: Zeilen wie "3 Runden:" / "EMOM 30 Minuten:" als Ueberschrift */
 .wo-l li.rd{font:800 18px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);padding:14px 0 10px}
+/* Dauer der Einheit oben rechts, im Stil der Pausenzeit-Knöpfe */
+.sess-t{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dur{flex:none;margin-top:8px;border:1px solid var(--line);color:var(--acc);border-radius:10px;min-height:40px;padding:0 10px;font:600 14px var(--sans);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.dur svg{width:16px;height:16px}
