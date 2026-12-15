@@ -691,7 +691,7 @@ function history() {
   }
   const el = document.createElement("div"); el.id = "hist"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Verlauf");
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Verlauf</h2><button class="hx" aria-label="Schließen">✕</button></div>
-    ${cards.length ? cards.join("") : `<p class="hempty">Hier steht, was du in den letzten Einheiten eingetragen hast. Bisher ist noch nichts drin.</p>`}</div>`;
+    ${cards.length ? cards.join("") : `<p class="hempty">Noch keine Einträge.</p>`}</div>`;
   const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); };
   const esc_ = ev => { if (ev.key === "Escape") close(); };
   el.addEventListener("click", ev => {
