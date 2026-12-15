@@ -662,3 +662,7 @@ save(); render(); pull();
     .then(j => { if (!j || !j.plan) throw 0; try { localStorage.setItem(PK, JSON.stringify(j.plan)); } catch (e) {} go(j.plan); })
     .catch(st => { const c = st === 403 ? null : cached(); c ? go(c) : msg(st === 403 ? "Zugangscode ungültig. Bitte öffne den Plan über deinen persönlichen Link." : "Plan konnte nicht geladen werden – bist du online? Sonst den persönlichen Link nochmal öffnen."); });
 })();
+
+/* Kein Zoom per Zwei-Finger-Geste (iPhone ignoriert user-scalable=no in Safari) */
+["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
