@@ -205,10 +205,6 @@ document.body.innerHTML = `
 </div></header>
 <main class="wrap">
   <div id="view"></div>
-  <details class="info"><summary>Dein Wochenplan</summary>
-    <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t + " – " + days[d].f) : "Pause"}</span>`).join("")}</div>
-    <p>${esc(P.scheduleNote)}</p>
-  </details>
   <button class="btn ghost intro-open" id="introopen">So funktioniert's</button>
   <div class="status" id="status">Gespeichert auf diesem Gerät</div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
