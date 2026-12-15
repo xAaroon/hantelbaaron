@@ -621,19 +621,21 @@ function intro() {
   }
 
   if (!standalone) {
-    const steps = ios
-      ? [["Unten links auf <b>☰</b> tippen", svg('<path d="M5 7h14M5 12h14M5 17h9"/>')],
+    const IOS_STEPS = [["Unten links auf <b>☰</b> tippen", svg('<path d="M5 7h14M5 12h14M5 17h9"/>')],
          ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
          ["<b>„Zum Home-Bildschirm“</b>", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
-         ["Oben rechts <b>„Hinzufügen“</b>", ICON.check]]
-      : [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],
+         ["Oben rechts <b>„Hinzufügen“</b>", ICON.check]];
+    const AND_STEPS = [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],
          ["<b>„Zum Startbildschirm hinzufügen“</b>", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
          ["<b>„Hinzufügen“</b> bestätigen", ICON.check]];
+    const list = (st, os, note) => `<div class="osp" data-osp="${os}"${(os === "ios") === ios ? "" : " hidden"}>
+      <ol class="steps">${st.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
+      <p class="fine">${note}</p></div>`;
     slides.push(`<div class="k">Letzter Schritt</div>
       <h2>Ab auf den<br><em>Home-Bildschirm.</em></h2>
       <p class="lead">Dann hast du den Plan wie eine App auf dem Handy.</p>
-      <ol class="steps">${steps.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
-      <p class="fine">${ios ? "In Safari." : "In Chrome."} Anderes Handy? <a href="/howto/" target="_blank" rel="noopener">Hier gibt's die Anleitung.</a></p>`);
+      <div class="ostabs" role="tablist"><button role="tab" data-os="ios" aria-selected="${ios}">iPhone</button><button role="tab" data-os="android" aria-selected="${!ios}">Android</button></div>
+      ${list(IOS_STEPS, "ios", "In Safari. Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "In Chrome.")}`);
   }
 
   let i = 0;
@@ -667,6 +669,9 @@ function intro() {
   };
   const nav = d => { if (d === "end" || i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(b.dataset.nav === "end" ? "end" : +b.dataset.nav); });
+  box.addEventListener("click", ev => { const t = ev.target.closest("[data-os]"); if (!t) return; // iPhone/Android umschalten
+    box.querySelectorAll("[data-os]").forEach(x => x.setAttribute("aria-selected", x === t));
+    box.querySelectorAll("[data-osp]").forEach(x => x.hidden = x.dataset.osp !== t.dataset.os); fit(); });
   let x0 = null, y0 = 0;
   sl.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, {passive: true});
   sl.addEventListener("touchend", ev => {

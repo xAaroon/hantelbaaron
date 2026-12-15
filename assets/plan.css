@@ -331,3 +331,8 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 #intro .techs .tc{padding:10px 14px;border:0;border-radius:0;background:none}
 #intro .techs .tc + .tc{border-top:1px solid var(--line)}
 #intro .techs .tc p{margin-top:5px;font-size:14px;line-height:1.4}
+/* Home-Bildschirm-Folie: Umschalter iPhone/Android */
+#intro .ostabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
+#intro .ostabs button{border:0;border-radius:10px;min-height:40px;background:transparent;color:var(--mut);font:700 16px var(--cond);letter-spacing:.02em;cursor:pointer}
+#intro .ostabs button[aria-selected=true]{background:var(--acc);color:#fff}
+#intro .osp[hidden]{display:none}
