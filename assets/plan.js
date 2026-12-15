@@ -235,7 +235,7 @@ document.body.innerHTML = `
 </div></header>
 <main class="wrap">
   <div id="view"></div>
-  <button class="btn ghost intro-open" id="introopen">So funktioniert's</button>
+  <button class="btn ghost intro-open" id="introopen">Tutorial</button>
   <div class="status" id="status"></div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
@@ -524,7 +524,7 @@ $("tstop").addEventListener("click", () => {
   }
 });
 
-/* ---------- Einführung (erscheint beim ersten Öffnen, danach über „So funktioniert's“) ---------- */
+/* ---------- Einführung (erscheint beim ersten Öffnen, danach über „Tutorial“) ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const KIND = {
   lift: {l: "Kraft", i: svg('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>')},
