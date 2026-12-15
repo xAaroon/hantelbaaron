@@ -319,7 +319,13 @@ html.app #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 26px)}
 html.app #hist .hhd{position:static}
 html.app #intro .in{padding-top:calc(env(safe-area-inset-top) + 26px)}
 html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) env(safe-area-inset-top),var(--navy) calc(env(safe-area-inset-top) + 90px),var(--navy-d) 100%)}
-/* RIR-Seite der Einführung: alles auf einen Bildschirm */
+/* RIR-Seite der Einführung: alles auf einen Bildschirm (kleine Höhe, z. B. Safari mit Leisten → kompakter) */
+#intro .rirs h2{margin:12px 0 10px}
+#intro .rirs .lead{margin-bottom:14px}
+#intro .rirs .scale{margin-bottom:10px}
+#intro .rirs .sc{padding:11px 14px 11px 10px}
+#intro .rirs .hint{padding:12px 14px}
+@media (max-height:760px){
 #intro .rirs h2{font-size:38px;margin:10px 0 8px}
 #intro .rirs .lead{font-size:15.5px;line-height:1.4;margin-bottom:12px}
 #intro .rirs .scale{gap:5px;margin-bottom:8px}
@@ -329,3 +335,4 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 #intro .rirs .sc div span{font-size:13px;line-height:1.3;margin-top:1px}
 #intro .rirs .hint{padding:10px 12px;margin-top:6px}
 #intro .rirs .hint p{font-size:13.5px;line-height:1.4}
+}
