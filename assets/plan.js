@@ -612,7 +612,7 @@ function intro() {
     const lbl = kinds.has("run") && kinds.has("wod") ? "Lauf &amp; WOD" : kinds.has("run") ? "Lauf" : "WOD";
     slides.push(`<div class="k">Die anderen Tage</div>
       <h2>${kinds.has("run") && kinds.has("wod") ? "Lauf &amp; <em>WOD.</em>" : kinds.has("run") ? "<em>Lauf.</em>" : "<em>WOD.</em>"}</h2>
-      <p class="lead">Hier gibt es keine Sätze. Du machst, was auf der Karte steht, und trägst danach zwei Sachen ein:</p>
+      <p class="lead">Du machst, was auf dem Plan steht, und trägst dann noch zwei Sachen ein:</p>
       <div class="pair"><div><b>Ergebnis</b><span>Zeit, Runden oder Pace, je nach Karte.</span></div>
         <div><b>Gefühl 1–10</b><span>1 = easy, 10 = am Limit.</span></div></div>
       ${reps.length ? `<div class="hint gold">${ICON.trophy}<div><p>${reps.length > 1 ? "Diese Workouts kommen zweimal:" : "Dieses Workout kommt zweimal:"}</p>
