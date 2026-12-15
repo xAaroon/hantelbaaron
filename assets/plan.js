@@ -113,7 +113,10 @@ function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans 
 }
 const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
 const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
-const shown = (w, d, e) => { const en = entry(w, d, e.n); return (en && en.v) || e.n; };
+/* Getauschte Übung: gilt ab dann für alle weiteren Einheiten (S._alt, liegt mit in der Datenbank).
+   Einheiten, in denen schon etwas eingetragen ist, behalten die Übung, mit der sie gemacht wurden. */
+const used = en => en && (en.v || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2])));
+const shown = (w, d, e) => { const en = entry(w, d, e.n); return used(en) ? en.v || e.n : (S._alt || {})[e.n] || e.n; };
 function progress(w, d) {
   let tot = 0, ok = 0;
   exs(w, d).forEach(e => { for (let j = 0; j < nSets(w, e); j++) { tot++; if (cell(w, d, e.n, j)[2]) ok++; } });
@@ -213,6 +216,7 @@ function setCell(name, j, f, v) {
   const [, d] = sched[ui.i], key = k(ui.w, d);
   S[key] = S[key] || {};
   const en = S[key][name] = S[key][name] || {s: []};
+  if (!used(en) && (S._alt || {})[name]) en.v = S._alt[name]; // getauschte Übung festhalten
   const c = (en.s[j] || ["", "", false]).slice(); c[f] = v; en.s[j] = c;
 }
 
@@ -327,7 +331,7 @@ function renderSession() {
         <p>${esc(e.h)}</p>
         <div class="alts">
           ${[e.n].concat(e.a).map(a => `<button class="alt${a === label ? " on" : ""}" data-e="${esc(e.n)}" data-v="${esc(a)}">${esc(a)}</button>`).join("")}
-        </div></details>
+        </div><p class="altnote">Gilt auch für alle weiteren Einheiten.</p></details>
     </article>`;
   }).join("");
   $("view").innerHTML = h;
@@ -383,6 +387,7 @@ $("view").addEventListener("click", ev => {
     const [, d] = sched[ui.i], key = k(ui.w, d), name = alt.dataset.e, v = alt.dataset.v;
     S[key] = S[key] || {}; const en = S[key][name] = S[key][name] || {s: []};
     if (v === name) delete en.v; else en.v = v;
+    S._alt = S._alt || {}; if (v === name) delete S._alt[name]; else S._alt[name] = v; // auch für alle weiteren Einheiten
     save(true); const y = window.scrollY; render(); window.scrollTo({top: y});
     return;
   }
