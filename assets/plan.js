@@ -514,10 +514,10 @@ const TECH = [
 const INTRO_KEY = "hb-" + P.id + "-intro2";
 function intro() {
   const name = P.name || (P.title.match(/^(\S+?)s? Plan$/) || [])[1] || "";
-  const all = [], techs = new Set(); let ss = false, firstTech = 0;
+  const all = [], techs = new Set(); let ss = false, firstTech = 0, techEx = null;
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => {
     all.push([w, e]); if (e.ss) ss = true;
-    const t = tech(w, e); if (t) { techs.add(t); if (!firstTech) firstTech = w; }
+    const t = tech(w, e); if (t) { techs.add(t); if (!firstTech) firstTech = w; if (!techEx && !e.m && TECH.some(([k]) => t.startsWith(k))) techEx = [w, e, t]; }
   }); });
   const techList = TECH.filter(([t]) => [...techs].some(x => x.startsWith(t)));
   const workouts = all.filter(([, e]) => e.m), names = {};
@@ -570,6 +570,13 @@ function intro() {
   if (techList.length || ss) slides.push(`<div class="k">Intensitätstechniken</div>
     <h2>Der letzte Satz.</h2>
     <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} steht bei manchen Übungen` : "Bei manchen Übungen steht"} ein blaues Schild. Das gilt nur für den letzten Satz – alle Sätze davor ganz normal.</p>
+    ${techEx ? (() => { const [w, e, t] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
+      return `<div class="mock ex tmock"><div class="top"><span class="num">4</span><div class="tt"><h3>${esc(e.n)}</h3>
+        <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div>
+        <div class="tags"><span class="tag x">${esc(t)}</span><span class="tpt">↑ das blaue Schild</span></div></div></div>
+        <div class="sets">${Array.from({length: n}, (_, j) => `<div class="set${j === n - 1 ? " lastset" : " ok"}"><span class="n">${j + 1}</span>
+          <span class="fi${j === n - 1 ? " ph" : ""}">20</span><span class="fi${j === n - 1 ? " ph" : ""}">${top}</span><span class="rir">${r[j]}</span><span class="chk${j === n - 1 ? "" : " on"}">${ICON.check}</span></div>`).join("")}</div>
+        <div class="tnote">Technik nur hier: im letzten Satz</div></div>`; })() : ""}
     <div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
     ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 

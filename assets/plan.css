@@ -285,3 +285,7 @@ body.noscroll{overflow:hidden}
 #timer .snd{width:46px;padding:0;display:grid;place-items:center}
 #timer .snd svg{width:22px;height:22px}
 #timer .snd.off{background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--pale)}
+#intro .tmock .tags{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+#intro .tmock .tpt{font:700 13px/1 var(--sans);color:var(--gold);padding-left:14px}
+#intro .tmock .set.lastset{outline:2px solid var(--acc);outline-offset:3px;border-radius:12px}
+#intro .tmock .tnote{margin-top:10px;font:600 13px/1.3 var(--sans);color:var(--acc);text-align:right}
