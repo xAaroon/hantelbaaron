@@ -38,9 +38,14 @@ const restSec = p => { if (!p || p === "0") return 0; const n = p.replace(/[^\d.
 const restLabel = p => p === "0" ? "direkt" : p.replace(" min", "′").replace("-", "–");
 const topRep = r => Number(String(r).split("-").pop());
 const dash = s => String(s).replace("-", "–");
+/* Lauf- und WOD-Einheiten: e.m = "run" | "wod", Inhalt je Woche in e.wk[w-1]
+   ({n: Name, f: Format, d: [Ablauf-Zeilen], z: Ziel, r: Ergebnis-Art, tm: {up|down}, min, h}) */
+const spec = (w, e) => Object.assign({n: e.n, d: [], min: e.min || 40}, (e.wk || [])[w - 1] || {});
+const isWorkoutDay = (w, d) => { const l = exs(w, d); return l.length > 0 && l.every(e => e.m); };
+const dayKind = d => { for (let w = 1; w <= W; w++) { const l = exs(w, d); if (l.length) return l.every(e => e.m) ? l[0].m : "lift"; } return "lift"; };
 function minutes(w, d) {
   let t = 5;
-  for (const e of exs(w, d)) t += nSets(w, e) * (restSec(e.p) / 60 + (e.side ? 1.3 : 0.75)) + Number(String(e.wu).split("-").pop()) * 1.1 + 1;
+  for (const e of exs(w, d)) t += e.m ? spec(w, e).min - 5 : nSets(w, e) * (restSec(e.p) / 60 + (e.side ? 1.3 : 0.75)) + Number(String(e.wu).split("-").pop()) * 1.1 + 1;
   return Math.round(t / 5) * 5;
 }
 const sched = P.schedule; // [[Wochentag, Tag-ID|null], …]
@@ -90,6 +95,13 @@ function progress(w, d) {
   let tot = 0, ok = 0;
   exs(w, d).forEach(e => { for (let j = 0; j < nSets(w, e); j++) { tot++; if (cell(w, d, e.n, j)[2]) ok++; } });
   return [ok, tot];
+}
+function lastWorkout(w, d, e, name) { // gleiches Workout (z. B. Test) in einer früheren Woche
+  for (let x = w - 1; x >= 1; x--) for (const [, dd] of sched) {
+    if (!dd) continue;
+    for (const f of exs(x, dd)) if (f.m && spec(x, f).n === name) { const c = cell(x, dd, f.n, 0); if (c[0]) return {w: x, c}; }
+  }
+  return null;
 }
 function lastTime(w, d, label) { // letzte Einheit davor mit derselben (angezeigten) Übung
   const pos = sessions.findIndex(([a, b]) => a === w && b === d);
@@ -197,7 +209,7 @@ document.body.innerHTML = `
     <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t + " – " + days[d].f) : "Pause"}</span>`).join("")}</div>
     <p>${esc(P.scheduleNote)}</p>
   </details>
-  <button class="btn ghost intro-open" id="introopen">Erklärung</button>
+  <button class="btn ghost intro-open" id="introopen">So funktioniert's</button>
   <div class="status" id="status">Gespeichert auf diesem Gerät</div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
@@ -233,15 +245,39 @@ function renderRest() {
   </div>`;
 }
 
+const qty = s => esc(s).replace(/^((?:ca\. )?[\d.,]+(?:\s?[–\-×x\/]\s?[\d.,]+)*(?:\s?(?:m|km|kg|Min\.?|Sek\.?|s|Runden?|×))?)(?=\s)/, "<b>$1</b>");
+function renderWorkout(w, d, e, i) {
+  const s = spec(w, e), c = cell(w, d, e.n, 0), lw = lastWorkout(w, d, e, s.n), tm = s.tm || {};
+  const tbtn = tm.down ? `<button class="wo-t" data-tdown="${tm.down * 60}" data-name="${esc(s.n)}">${ICON.clock}Timer ${tm.down}:00 starten</button>`
+    : tm.up ? `<button class="wo-t" data-tup="${tm.cap ? tm.cap * 60 : 0}" data-e="${esc(e.n)}" data-name="${esc(s.n)}">${ICON.clock}Stoppuhr starten${tm.cap ? ` <small>Limit ${tm.cap} Min</small>` : ""}</button>` : "";
+  return `<article class="ex wo ${e.m}${c[2] ? " fin" : ""}">
+    ${s.f ? `<div class="wo-hd"><span class="wo-f">${esc(s.f)}</span></div>` : ""}
+    <h3 class="wo-n">${esc(s.n)}</h3>
+    ${s.sub ? `<p class="wo-sub">${esc(s.sub)}</p>` : ""}
+    <ul class="wo-l">${s.d.map(x => x.startsWith("—") ? `<li class="sep">${esc(x.replace(/^—\s*/, ""))}</li>` : `<li>${qty(x)}</li>`).join("")}</ul>
+    ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
+    ${tbtn}
+    <div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span>✓</span></div>
+    <div class="wres${c[2] ? " ok" : ""}">
+      <input inputmode="text" enterkeyhint="next" autocomplete="off" placeholder="${esc(s.ph || "z. B. 24:30")}" aria-label="${esc(s.n)}, ${esc(s.r || "Ergebnis")}" data-e="${esc(e.n)}" data-j="0" data-f="0" value="${esc(c[0])}">
+      <input inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="${esc(s.n)}, wie hart war es von 1 bis 10" data-e="${esc(e.n)}" data-j="0" data-f="1" value="${esc(c[1])}">
+      <button class="chk${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}</button>
+    </div>
+    ${lw ? `<div class="last">Woche ${lw.w}: <b>${esc(lw.c[0])}</b>${lw.c[1] ? ` · Gefühl ${esc(lw.c[1])}` : ""}</div>` : ""}
+    ${s.h || e.h ? `<details class="more"><summary>${e.m === "wod" ? "Skalieren &amp; Tipps" : "So läufst du das"}</summary><p>${esc(s.h || e.h)}</p></details>` : ""}
+  </article>`;
+}
+
 function renderSession() {
   const w = ui.w, [wd, d] = sched[ui.i], list = exs(w, d), [ok, tot] = progress(w, d), wk = week(w);
-  const nSetsTot = list.reduce((a, e) => a + nSets(w, e), 0);
+  const wo = isWorkoutDay(w, d);
   let h = `<div class="sess"><div class="ey">Woche ${w} · ${wd} · ${esc(wk.l)}</div>
     <h2>${esc(days[d].t)}</h2>
-    <div class="meta">${list.length} Übungen · ≈ ${minutes(w, d)} Min</div>
-    <div class="pg${ok === tot ? " full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${ok}" aria-label="Erledigte Sätze"><i style="width:${tot ? ok / tot * 100 : 0}%"></i></div></div>`;
+    <div class="meta">${wo ? esc(days[d].f || "") : list.length + " Übungen"} · ≈ ${minutes(w, d)} Min</div>
+    <div class="pg${ok === tot ? " full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${ok}" aria-label="Erledigt"><i style="width:${tot ? ok / tot * 100 : 0}%"></i></div></div>`;
 
   h += list.map((e, i) => {
+    if (e.m) return renderWorkout(w, d, e, i);
     const n = nSets(w, e), r = rirFor(w, e, n), tq = tech(w, e), label = shown(w, d, e), lt = lastTime(w, d, label);
     const ss = e.ss ? (list[i + 1] && list[i + 1].ss === e.ss ? 1 : 2) : 0;
     const rs = restSec(e.p);
@@ -300,7 +336,7 @@ $("view").addEventListener("input", ev => {
 $("view").addEventListener("keydown", ev => { // „Weiter“ auf der Tastatur springt ins nächste Feld
   if (ev.key !== "Enter" || ev.target.tagName !== "INPUT") return;
   ev.preventDefault();
-  const all = [...$("view").querySelectorAll(".set input")], i = all.indexOf(ev.target);
+  const all = [...$("view").querySelectorAll(".set input, .wres input")], i = all.indexOf(ev.target);
   if (all[i + 1]) all[i + 1].focus(); else ev.target.blur();
 });
 $("view").addEventListener("click", ev => {
@@ -310,14 +346,14 @@ $("view").addEventListener("click", ev => {
   const c = ev.target.closest(".chk");
   if (c) {
     const name = c.dataset.e, j = +c.dataset.j, [, d] = sched[ui.i], now = !cell(ui.w, d, name, j)[2];
-    if (now) { // leere Felder mit den Werten vom letzten Mal füllen
+    if (now && !c.dataset.wo) { // leere Felder mit den Werten vom letzten Mal füllen
       const row = c.closest(".set"), [kg, rp] = row.querySelectorAll("input");
       if (!kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
       if (!rp.value && rp.placeholder !== "Wdh") setCell(name, j, 1, rp.placeholder);
     }
     setCell(name, j, 2, now); save(true);
     const y = window.scrollY; render(); window.scrollTo({top: y});
-    if (now) {
+    if (now && !c.dataset.wo) {
       const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
       const [ok, tot] = progress(ui.w, d);
       if (r && ok < tot) startTimer(+r.dataset.rest, r.dataset.name);
@@ -333,10 +369,12 @@ $("view").addEventListener("click", ev => {
     return;
   }
   const r = ev.target.closest(".rest"); if (r) startTimer(+r.dataset.rest, r.dataset.name);
+  const wt = ev.target.closest(".wo-t");
+  if (wt) { if (wt.dataset.tdown) startTimer(+wt.dataset.tdown, wt.dataset.name, "WOD"); else startWatch(+wt.dataset.tup, wt.dataset.name, wt.dataset.e); }
 });
 
 /* ---------- Pausen-Timer ---------- */
-let tEnd = 0, tLen = 1, tInt, actx;
+let tEnd = 0, tLen = 1, tInt, actx, tUp = null; // tUp = laufende Stoppuhr {start, cap, e, name}
 function beep() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -351,10 +389,23 @@ function beep() {
   } catch (e) {}
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
-function startTimer(sec, name) {
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} // iPhone: Ton nur nach Antippen erlaubt
-  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = "Pause · " + name;
+const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} } // iPhone: Ton nur nach Antippen erlaubt
+function startTimer(sec, name, what) {
+  unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
+  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + " · " + name;
   $("timer").className = "show"; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+}
+function startWatch(cap, name, e) {
+  unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
+  $("tl").textContent = "Stoppuhr · " + name + (cap ? " · Limit " + cap / 60 + " Min" : "");
+  $("timer").className = "show up"; clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
+}
+function tickUp() {
+  const s = Math.floor((Date.now() - tUp.start) / 1000);
+  $("tt").firstChild.nodeValue = mmss(s);
+  $("tbar").style.width = tUp.cap ? Math.min(100, s / tUp.cap * 100) + "%" : "0";
+  if (tUp.cap && s >= tUp.cap && !tUp.capped) { tUp.capped = true; $("tl").textContent = "Zeitlimit erreicht · " + tUp.name; beep(); }
 }
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
@@ -363,54 +414,154 @@ function tick() {
   if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter – nächster Satz!"; beep(); }
 }
 function adjust(sec) {
+  if (tUp) return;
   if ($("timer").classList.contains("end")) { if (sec < 0) return; tEnd = Date.now(); tLen = sec; $("timer").className = "show"; clearInterval(tInt); tInt = setInterval(tick, 250); }
   else tLen = Math.max(1, tLen + sec);
   tEnd += sec * 1000; tick();
 }
 $("tplus").addEventListener("click", () => adjust(15));
 $("tminus").addEventListener("click", () => adjust(-15));
-$("tstop").addEventListener("click", () => { clearInterval(tInt); $("timer").className = ""; });
+$("tstop").addEventListener("click", () => {
+  clearInterval(tInt); $("timer").className = "";
+  if (tUp) { // gestoppte Zeit als Ergebnis eintragen, wenn das Feld noch leer ist
+    const s = Math.floor((Date.now() - tUp.start) / 1000), [, d] = sched[ui.i];
+    if (s >= 30 && !cell(ui.w, d, tUp.e, 0)[0]) { setCell(tUp.e, 0, 0, tUp.capped ? "Limit (" + mmss(tUp.cap) + ")" : mmss(s)); save(true); const y = window.scrollY; render(); window.scrollTo({top: y}); }
+    tUp = null;
+  }
+});
 
-/* ---------- Einführung (erscheint beim ersten Öffnen, danach über den Button) ---------- */
+/* ---------- Einführung (erscheint beim ersten Öffnen, danach über „So funktioniert's“) ---------- */
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const KIND = {
+  lift: {l: "Kraft", i: svg('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>')},
+  run:  {l: "Lauf",  i: svg('<circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h7.5a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5H16"/>')},
+  wod:  {l: "WOD",   i: svg('<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>')},
+  off:  {l: "Pause", i: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')}
+};
 const TECH = [
-  ["Drop-Satz", "Danach ~25 % weniger Gewicht, sofort weiter bis zum Versagen."],
-  ["Myo-Reps", "5 Atemzüge Pause, dann 3–5 Wdh – bis keine 3 mehr gehen."],
-  ["Teilwiederholungen", "Wenn nichts mehr geht: halbe Wdh in der Dehnung."],
-  ["Statisch halten", "Gewicht am Ende halten, z. B. 30 Sek."],
-  ["Supersatz", "Zwei Übungen direkt nacheinander, dann Pause."]
+  ["Drop-Satz", "Direkt nach dem letzten Satz etwa ein Viertel Gewicht runter und ohne Pause weiter, bis nichts mehr geht."],
+  ["Myo-Reps", "Nach dem letzten Satz fünf tiefe Atemzüge, dann 3–5 Wiederholungen. Das wiederholst du, bis keine 3 mehr klappen."],
+  ["Teilwiederholungen", "Wenn keine volle Wiederholung mehr geht, machst du halbe weiter – im gedehnten Teil der Bewegung."],
+  ["Statisch halten", "Zum Schluss das Gewicht in der härtesten Position halten, etwa 20–30 Sekunden."]
 ];
-const INTRO_KEY = "hb-" + P.id + "-intro";
+const INTRO_KEY = "hb-" + P.id + "-intro2";
 function intro() {
-  const slides = [
-    `<h2>${esc(P.title)}</h2>
-     <div class="wkplan">${sched.map(([wd, d]) => `<b>${wd}</b><span>${d ? esc(days[d].t) : "Pause"}</span>`).join("")}</div>`,
-    `<h2>So geht's</h2><ul>
-     <li>Gewicht und Wdh eintragen, <b>Haken</b> setzen – der Pausen-Timer startet.</li>
-     <li><b>Graue Zahlen</b> = letztes Mal.</li>
-     <li><b>RIR</b> = Wdh, die noch drin wären. 0 = nichts geht mehr.</li>
-     <li><b>↑ Gewicht</b> = nächstes Mal mehr Gewicht.</li></ul>`,
-    `<h2>Techniken</h2><p class="mut">Nur im letzten Satz – wenn sie auf der Karte steht.</p>
-     <dl>${TECH.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>`,
-    `<h2>Als App aufs Handy</h2><p><a href="/howto/" target="_blank" rel="noopener">So geht's – iPhone &amp; Android</a></p>`
-  ];
+  const name = P.name || (P.title.match(/^(\S+?)s? Plan$/) || [])[1] || "";
+  const all = [], techs = new Set(); let ss = false, firstTech = 0;
+  for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => {
+    all.push([w, e]); if (e.ss) ss = true;
+    const t = tech(w, e); if (t) { techs.add(t); if (!firstTech) firstTech = w; }
+  }); });
+  const techList = TECH.filter(([t]) => [...techs].some(x => x.startsWith(t)));
+  const workouts = all.filter(([, e]) => e.m), names = {};
+  workouts.forEach(([w, e]) => { const n = spec(w, e).n; (names[n] = names[n] || []).push(w); });
+  const reps = Object.entries(names).filter(([, ws]) => ws.length > 1);
+  const liftDay = sched.map(([, d]) => d).find(d => d && !isWorkoutDay(1, d));
+  const ex0 = liftDay && exs(1, liftDay).find(e => !e.m);
+  const deload = P.weeks.findIndex(x => x.r === "deload") + 1;
+  const perWeek = sched.filter(([, d]) => d).length;
+  const standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  const slides = [];
+  slides.push(`<div class="k">${esc(P.title)}</div>
+    <h2>${name ? `Hi ${esc(name)},<br>` : ""}<em>dein Plan steht.</em></h2>
+    <p class="lead">${W} Wochen, ${perWeek} Einheiten pro Woche. Nimm dir zwei Minuten, dann weißt du, wie hier alles funktioniert.</p>
+    <div class="strip">${sched.map(([wd, d]) => { const k = d ? dayKind(d) : "off";
+      return `<div class="sd ${k}"><span class="wd">${wd}</span>${KIND[k].i}<span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span></div>`; }).join("")}</div>
+    <p class="fine">Passt ein Tag mal nicht, schieb ihn einfach. Nur die Reihenfolge sollte bleiben.</p>
+    <div class="facts"><div><b>Woche 1</b><span>Technik &amp; Gewichte finden</span></div>${deload ? `<div><b>Woche ${deload}</b><span>Deload – bewusst leichter</span></div>` : ""}<div><b>Woche ${W}</b><span>Ziellinie</span></div></div>`);
+
+  if (ex0) {
+    const n = Math.min(3, nSets(1, ex0)), r = rirFor(2, ex0, n), top = topRep(ex0.r);
+    const row = (j, kg, wdh, on, ph) => `<div class="set${on ? " ok" : ""}${ph ? " cur" : ""}"><span class="n">${j}</span>
+      <span class="fi${kg ? "" : " ph"}">${kg || "60"}</span><span class="fi${wdh ? "" : " ph"}">${wdh || top}</span>
+      <span class="rir">${r[j - 1]}</span><span class="chk${on ? " on" : ""}">${ICON.check}</span></div>`;
+    slides.push(`<div class="k">Training eintragen</div>
+      <h2>Satz für Satz.</h2>
+      <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)}</h3>
+        <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${ex0.wu && ex0.wu !== "0" ? ` · ${dash(ex0.wu)} Aufwärmsätze` : ""}</div></div></div>
+        <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
+        ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
+      <ol class="legend">
+        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintippen.</b> Graue Zahlen sind dein letztes Mal. War's genauso, reicht der Haken.</p></li>
+        <li><i class="mk">2</i><p><b>RIR ist dein Ziel für den Satz.</b> Was die Zahl heißt, kommt gleich.</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
+      </ol>`);
+    slides.push(`<div class="k">RIR – Reps in Reserve</div>
+      <h2>Wie schwer?</h2>
+      <p class="lead">Die Zahl zählt die Wiederholungen, die du am Ende noch geschafft hättest. Je kleiner, desto näher am Limit.</p>
+      <div class="scale">${[
+        [3, "Kontrolliert", "Zum Gewichte finden und im Deload."],
+        [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
+        [1, "Hart", "Eine ginge noch – aber nur mit Kampf."],
+        [0, "Alles", "Die nächste würdest du nicht mehr schaffen."]
+      ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
+      <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal in jedem Satz das obere Ende geschafft. Dann darf's mehr sein: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div>`);
+  }
+
+  if (techList.length || ss) slides.push(`<div class="k">Intensitätstechniken</div>
+    <h2>Der letzte Satz.</h2>
+    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} steht bei manchen Übungen` : "Bei manchen Übungen steht"} ein blaues Schild. Das gilt nur für den letzten Satz – alle Sätze davor ganz normal.</p>
+    <div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
+    ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
+
+  if (workouts.length) {
+    const kinds = new Set(workouts.map(([, e]) => e.m));
+    const lbl = kinds.has("run") && kinds.has("wod") ? "Lauf &amp; WOD" : kinds.has("run") ? "Lauf" : "WOD";
+    slides.push(`<div class="k">${lbl}</div>
+      <h2>Keine Sätze,<br><em>nur Ergebnis.</em></h2>
+      <p class="lead">An diesen Tagen zeigt dir die Karte den Ablauf. Danach trägst du zwei Sachen ein:</p>
+      <div class="pair"><div><b>Ergebnis</b><span>Zeit, Runden oder Pace. Was gefragt ist, steht auf der Karte.</span></div>
+        <div><b>Gefühl 1–10</b><span>1 ist ein Spaziergang, 10 heißt: danach liegst du am Boden.</span></div></div>
+      ${kinds.has("wod") ? `<div class="hint">${ICON.clock}<p>Beim WOD läuft auf Knopfdruck eine Stoppuhr mit. Stoppst du sie, steht deine Zeit schon drin.</p></div>` : ""}
+      ${reps.length ? `<div class="hint gold">${ICON.trophy}<div><p>${reps.length > 1 ? "Diese Vergleiche sind eingebaut:" : "Ein Vergleich ist eingebaut:"}</p>
+        <ul class="cmp">${reps.map(([n, ws]) => `<li><b>${esc(n)}</b><span>Woche ${ws.join(" → ")}</span></li>`).join("")}</ul>
+        <p>Dann siehst du schwarz auf weiß, was die Wochen dazwischen gebracht haben.</p></div></div>` : ""}`);
+  }
+
+  if (!standalone) {
+    const steps = ios
+      ? [["Unten auf <b>Teilen</b> tippen", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
+         ["<b>„Zum Home-Bildschirm“</b> wählen", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
+         ["Oben rechts <b>„Hinzufügen“</b>", ICON.check]]
+      : [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],
+         ["<b>„Zum Startbildschirm hinzufügen“</b>", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
+         ["<b>„Hinzufügen“</b> bestätigen", ICON.check]];
+    slides.push(`<div class="k">Letzter Schritt</div>
+      <h2>Ab auf den<br><em>Home-Bildschirm.</em></h2>
+      <p class="lead">Dann öffnet sich dein Plan wie eine App: eigenes Symbol, keine Adressleiste, ein Tipp und du bist drin.</p>
+      <ol class="steps">${steps.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
+      <p class="fine">${ios ? "In Safari." : "In Chrome."} Anderes Handy? <a href="/howto/" target="_blank" rel="noopener">Hier gibt's die Anleitung.</a>${online() ? "<br>Deine Einträge liegen online – auch bei einem neuen Handy ist nichts weg." : ""}</p>`);
+  }
+
   let i = 0;
   const box = document.createElement("div");
-  box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Einführung");
+  box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "So funktioniert dein Plan");
+  box.innerHTML = `<div class="in">
+    <div class="bar"><div class="segs">${slides.map(() => "<i><b></b></i>").join("")}</div><button class="skip" data-nav="end">Überspringen</button></div>
+    <div class="sl" aria-live="polite"></div>
+    <div class="nv"><button class="btn ghost" data-nav="-1">Zurück</button><button class="btn go" data-nav="1"></button></div></div>`;
   document.body.appendChild(box); document.body.classList.add("noscroll");
-  const show = () => {
-    box.innerHTML = `<div class="in"><div class="dots">${slides.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div>
-      <div class="sl">${slides[i]}</div>
-      <div class="nv">${i ? '<button class="btn ghost" data-nav="-1">Zurück</button>' : "<span></span>"}
-      <button class="btn" data-nav="1">${i === slides.length - 1 ? "Los geht's" : "Weiter"}</button></div></div>`;
-    box.querySelector(".sl").scrollTop = 0;
+  const sl = box.querySelector(".sl");
+  const close = () => { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} box.classList.add("out"); document.body.classList.remove("noscroll"); setTimeout(() => box.remove(), 220); };
+  const show = dir => {
+    sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}">${slides[i]}</div>`; sl.scrollTop = 0;
+    box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");
+    box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
+    box.querySelector(".skip").style.visibility = i < slides.length - 1 ? "visible" : "hidden";
+    box.querySelector(".go").textContent = i === slides.length - 1 ? "Plan öffnen" : i ? "Weiter" : "Zeig mir, wie's geht";
   };
-  box.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-nav]"); if (!b) return;
-    i += +b.dataset.nav;
-    if (i >= slides.length) { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} box.remove(); document.body.classList.remove("noscroll"); return; }
-    show();
+  const nav = d => { if (d === "end" || i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
+  box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(b.dataset.nav === "end" ? "end" : +b.dataset.nav); });
+  let x0 = null, y0 = 0;
+  sl.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, {passive: true});
+  sl.addEventListener("touchend", ev => {
+    if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) { if (i < slides.length - 1) nav(1); } else nav(-1); }
   });
-  show();
+  box.addEventListener("keydown", ev => { if (ev.key === "ArrowRight") nav(1); else if (ev.key === "ArrowLeft") nav(-1); else if (ev.key === "Escape") close(); });
+  show(0);
 }
 $("introopen").addEventListener("click", intro);
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}

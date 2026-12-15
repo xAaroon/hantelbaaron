@@ -226,6 +226,9 @@ function renderLog(c) {
      const list = exList(P, w, d), day = S[w + "|" + d] || {}, prev = (S._prev || {})[w + "|" + d] || {};
      return `<div class="card sess"><h3>${esc(wd)} · ${esc((P.days[d] || {}).t || d)}</h3>${list.map(e => {
        const en = day[e.n], pv = prev[e.n], sets = (en && en.s) || [];
+       if (e.m) { const sp = (e.wk || [])[w - 1] || {}, c = sets[0] || [];
+         return `<div class="exr"><b>${esc(sp.n || e.n)}</b> <span class="mut sm">${e.m === "run" ? "Lauf" : "WOD"}${sp.f ? " · " + esc(sp.f) : ""}</span>
+          <div class="s">${c[0] || c[1] ? `<span class="${c[2] ? "d" : ""}">${esc(sp.r || "Ergebnis")}: ${esc(c[0] || "–")} · Gefühl ${esc(c[1] || "–")}</span>` : '<span class="mut">–</span>'}</div></div>`; }
        return `<div class="exr"><b>${esc((en && en.v) || e.n)}</b> <span class="mut sm">${e.s} × ${esc(e.r)}</span>
         <div class="s">${sets.length ? sets.map(s => s ? `<span class="${s[2] ? "d" : ""}">${esc(s[0] || "–")} kg × ${esc(s[1] || "–")}</span>` : "").join("") : '<span class="mut">–</span>'}</div>
         ${pv && pv.s ? `<div class="pv">${esc(P.prevLabel || "Letzter Durchgang")}: ${esc(pv.s.filter(Boolean).map(s => (s[0] || "–") + " × " + (s[1] || "–")).join(" · "))}</div>` : ""}</div>`;
@@ -270,7 +273,16 @@ function renderEdit(c) {
         <div class="chips" id="bsel">${blocks.map(b => `<button class="${b === view.blk ? "on" : ""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}<button data-addblk="1">+ Block (Kopie)</button></div>`}
   </div>
 
-  ${list.map((e, j) => `<div class="card ex" data-j="${j}">
+  ${list.map((e, j) => e.m ? `<div class="card ex" data-j="${j}">
+   <div class="hdr"><span class="no">${j + 1}</span><h3>${e.m === "run" ? "Lauf" : "WOD"} – Inhalt je Woche</h3></div>
+   <p class="note">Gilt für alle Blöcke. Ablauf: eine Zeile pro Bewegung, Zeilen mit „—“ am Anfang werden als Zwischenüberschrift angezeigt.</p>
+   ${P.weeks.map((x, k) => { const sp = (e.wk || [])[k] || {}; return `<details><summary>Woche ${k + 1} · ${esc(sp.n || "–")}</summary>
+    <div class="g2"><div><label class="f">Name</label><input data-wo="${k}" data-wf="n" value="${esc(sp.n || "")}"></div><div><label class="f">Format</label><input data-wo="${k}" data-wf="f" value="${esc(sp.f || "")}" placeholder="z. B. For Time"></div></div>
+    <label class="f">Ablauf</label><textarea data-wo="${k}" data-wf="d">${esc((sp.d || []).join("\n"))}</textarea>
+    <label class="f">Ziel</label><input data-wo="${k}" data-wf="z" value="${esc(sp.z || "")}">
+    <div class="g2"><div><label class="f">Ergebnis-Art</label><input data-wo="${k}" data-wf="r" value="${esc(sp.r || "")}" placeholder="z. B. Zeit"></div><div><label class="f">Dauer (Min)</label><input data-wo="${k}" data-wf="min" inputmode="numeric" value="${esc(sp.min || "")}"></div></div>
+    <label class="f">Tipps &amp; Skalierung</label><textarea data-wo="${k}" data-wf="h">${esc(sp.h || "")}</textarea></details>`; }).join("")}
+  </div>` : `<div class="card ex" data-j="${j}">
    <div class="hdr"><span class="no">${j + 1}</span><h3>${esc(e.n || "Neue Übung")}</h3>
     <button data-mv="-1" aria-label="nach oben">↑</button><button data-mv="1" aria-label="nach unten">↓</button></div>
    <label class="f">Übung</label><input data-e="n" value="${esc(e.n)}">
@@ -324,6 +336,13 @@ function renderEdit(c) {
     else {
       const card = t.closest(".ex"); if (!card) return;
       const j = +card.dataset.j, e = list[j];
+      if (t.dataset.wo != null) { // Lauf/WOD: Woche k – Objekt wird von allen Blöcken geteilt
+        const k = +t.dataset.wo, f = t.dataset.wf; e.wk = e.wk || [];
+        const sp = e.wk[k] = e.wk[k] || {};
+        sp[f] = f === "d" ? t.value.split("\n").map(x => x.trim()).filter(Boolean) : f === "min" ? (parseInt(t.value) || 40) : t.value;
+        Object.values(P.blocks || {}).forEach(b => Object.values(b).forEach(l => l.forEach(o => { if (o !== e && o.m === e.m && o.n === e.n) o.wk = e.wk; })));
+        touch(); return;
+      }
       if (t.dataset.q) { wk.q = wk.q || {}; wk.q[d] = toArr(wk.q[d], list.length); wk.q[d][j] = t.value.split(/[,;\s]+/).filter(Boolean); }
       else if (t.dataset.tq) { wk.t = wk.t || {}; wk.t[d] = toArr(wk.t[d], list.length); wk.t[d][j] = t.value.trim(); }
       else if (t.dataset.e === "s") e.s = Math.max(1, parseInt(t.value) || 1);
