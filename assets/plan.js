@@ -578,8 +578,8 @@ function intro() {
         <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
-        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal. War's gleich, reicht der Haken.</p></li>
-        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> Mehr dazu auf der nächsten Seite.</p></li>
+        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
+        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b></p></li>
         <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
       </ol>`);
     slides.push(`<div class="k">RIR · Reps in Reserve</div><div class="rirs">
