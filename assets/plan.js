@@ -79,15 +79,30 @@ ui.w = Math.min(Math.max(1, +ui.w || 1), W);
 ui.i = Math.min(Math.max(0, +ui.i || 0), sched.length - 1);
 /* Keine festen Wochentage: Die Einheiten laufen der Reihe nach (Tag 1, 2, 3 …), egal an welchem Wochentag.
    Beim Öffnen springt die App zur nächsten offenen Einheit. */
-const dayNo = i => sched.slice(0, i + 1).filter(([, d]) => d).length; // „Tag n“ in der Woche
+const dayNo = i => i + 1; // „Tag n“ in der Woche (Pausentage zählen mit)
+/* Alle Tage hintereinander (Woche 1 Tag 1 … Woche 12 Tag 7). Nach einer fertigen Einheit kommen die Pausentage,
+   die im Plan danach stehen – gezählt ab dem Tag, an dem sie fertig wurde (ui.fin). Danach die nächste Einheit. */
+const L = sched.length, slotOf = (w, d) => (w - 1) * L + sched.findIndex(([, x]) => x === d);
+const daysSince = t => Math.round((new Date(todayStr()) - new Date(t)) / 864e5);
 function goNext() {
-  let pos = 0;
+  let slot = 0;
   for (let x = sessions.length - 1; x >= 0; x--) {
     const [w, d] = sessions[x], [a, b] = progress(w, d);
-    if (a > 0) { pos = a >= b ? Math.min(x + 1, sessions.length - 1) : x; break; }
+    if (!a) continue;
+    slot = slotOf(w, d);
+    if (a >= b) {
+      const nx = sessions[x + 1], gap = nx ? slotOf(nx[0], nx[1]) - slot - 1 : 0, t = (ui.fin || {})[k(w, d)];
+      const n = t ? daysSince(t) : gap + 1;
+      slot = !nx ? slot : n <= 0 ? slot : n <= gap ? slot + n : slotOf(nx[0], nx[1]);
+    }
+    break;
   }
-  const [w, d] = sessions[pos] || [1, null];
-  ui.w = w; const i = sched.findIndex(([, x]) => x === d); if (i >= 0) ui.i = i;
+  ui.w = Math.floor(slot / L) + 1; ui.i = slot % L;
+}
+function markDone() { // Tag merken, an dem eine Einheit fertig wurde (für die Pausentage danach)
+  const [, d] = sched[ui.i]; if (!d) return;
+  const key = k(ui.w, d), [a, b] = progress(ui.w, d); ui.fin = ui.fin || {};
+  if (a >= b) { if (!ui.fin[key]) ui.fin[key] = todayStr(); } else delete ui.fin[key];
 }
 
 function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans (S._prev)
@@ -187,7 +202,7 @@ function writeLocal() {
   try { localStorage.setItem(P.key, JSON.stringify({v: 2, m: M, dirty, S, ui})); return true; } catch (e) { return false; }
 }
 function save(changed) {
-  if (changed) { M = Date.now(); dirty = true; }
+  if (changed) { M = Date.now(); dirty = true; markDone(); }
   if (!writeLocal()) { status("Speichern nicht möglich – bitte Backup kopieren."); return; }
   if (online()) { if (changed) { status("Speichert …"); uploadSoon(); } }
   else status("Gespeichert auf diesem Gerät · " + clock());
@@ -228,8 +243,9 @@ function renderNav() {
   }).join("");
   const nx = sessions.find(([w, d]) => { const [a, b] = progress(w, d); return a < b; }) || [];
   $("days").innerHTML = sched.map(([, d], i) => {
-    if (!d) return "";
-    const [a, b] = progress(ui.w, d), full = a === b, n = dayNo(i), next = nx[0] === ui.w && nx[1] === d;
+    const n = dayNo(i);
+    if (!d) return `<button class="day off${i === ui.i ? " on" : ""}" role="tab" aria-selected="${i === ui.i}" data-i="${i}" aria-label="Tag ${n}: Pause"><span class="wd">Tag ${n}</span><span class="dn">Pause</span></button>`;
+    const [a, b] = progress(ui.w, d), full = a === b, next = nx[0] === ui.w && nx[1] === d;
     return `<button class="day${i === ui.i ? " on" : ""}${next ? " today" : ""}${full ? " full" : ""}" role="tab" aria-selected="${i === ui.i}" data-i="${i}" aria-label="Tag ${n}: ${esc(days[d].t)}">
       <span class="wd">Tag ${n}</span><span class="dn">${esc(days[d].s || days[d].t)}</span><span class="bar"><i style="width:${Math.round(a / b * 100)}%"></i></span></button>`;
   }).join("");
@@ -238,10 +254,9 @@ function renderNav() {
 }
 
 function renderRest() {
-  const [wd] = sched[ui.i];
   const next = sched.slice(ui.i + 1).concat(sched.slice(0, ui.i + 1)).find(([, d]) => d);
   $("view").innerHTML = `
-  <div class="sess"><div class="ey">Woche ${ui.w} · ${wd}</div><h2>Pause</h2></div>
+  <div class="sess"><div class="ey">Woche ${ui.w} · Tag ${dayNo(ui.i)}</div><h2>Pause</h2></div>
   <div class="restday">${ICON.moon}<h3>Pausentag</h3>
     ${next ? `<button class="btn ghost" data-go="${sched.indexOf(next)}">Nächste Einheit: ${esc(days[next[1]].t)}</button>` : ""}
   </div>`;
@@ -536,8 +551,8 @@ function intro() {
   slides.push(`<div class="k">${esc(P.title)}</div>
     <h2>${name ? `Hi ${esc(name)},<br>` : ""}<em>dein Plan steht.</em></h2>
     <p class="lead">${W} Wochen, ${perWeek} Einheiten pro Woche.</p>
-    <div class="strip" style="grid-template-columns:repeat(${perWeek},minmax(0,1fr))">${sched.filter(([, d]) => d).map(([, d], j) => { const k = dayKind(d);
-      return `<div class="sd ${k}"><span class="wd">Tag ${j + 1}</span>${KIND[k].i}<span class="dn">${esc(days[d].s || days[d].t)}</span></div>`; }).join("")}</div>
+    <div class="strip" style="grid-template-columns:repeat(${sched.length},minmax(0,1fr))">${sched.map(([, d], j) => { const k = d ? dayKind(d) : "off";
+      return `<div class="sd ${k}"><span class="wd">Tag ${j + 1}</span>${KIND[k].i}<span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span></div>`; }).join("")}</div>
     <p class="fine">${esc(P.scheduleNote || "Du machst die Tage der Reihe nach, wann es dir passt. Pausentage legst du dazwischen.")}</p>
     <div class="facts"><div><b>Woche 1</b><span>Gewichte finden</span></div>${deload ? `<div><b>Woche ${deload}</b><span>Deload, leichter</span></div>` : ""}<div><b>Woche ${W}</b><span>Letzte Woche</span></div></div>`);
 
