@@ -553,7 +553,7 @@ function intro() {
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintippen.</b> Graue Zahlen sind dein letztes Mal. War's genauso, reicht der Haken.</p></li>
         <li><i class="mk">2</i><p><b>RIR ist dein Ziel für den Satz.</b> Was die Zahl heißt, kommt gleich.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht. Deine Musik läuft dabei weiter.${IOS ? " Im Stummmodus bleibt's still – dann wird die Leiste grün." : ""}</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
       </ol>`);
     slides.push(`<div class="k">RIR – Reps in Reserve</div>
       <h2>Wie schwer?</h2>
