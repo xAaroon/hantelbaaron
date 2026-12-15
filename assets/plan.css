@@ -315,8 +315,8 @@ body.noscroll{overflow:hidden}
 /* iOS 26+: Als Home-Bildschirm-App legt iOS oben einen Unschärfe-Streifen über den Inhalt (ca. 50 px unter der Statusleiste).
    Dort steht nur noch Hintergrund, Logo & Buttons beginnen darunter. */
 @media (display-mode: standalone){
-  .hd{padding-top:calc(env(safe-area-inset-top) + 54px)}
-  #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 50px)}
+  .hd{padding-top:calc(env(safe-area-inset-top) + 80px)}
+  #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 76px)}
   #hist .hhd{position:static}
-  #intro .in{padding-top:calc(env(safe-area-inset-top) + 50px)}
+  #intro .in{padding-top:calc(env(safe-area-inset-top) + 76px)}
 }
