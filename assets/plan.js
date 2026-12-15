@@ -143,7 +143,7 @@ function rpc(fn, body, keepalive) {
 const hasData = o => o && Object.keys(o).length > 0;
 const clock = () => new Date().toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
 let upT, upBusy = false, upAgain = false;
-function status(t) { const el = $("status"); if (el) el.textContent = t; }
+function status(t) { const el = $("status"); if (el) el.textContent = /Zugangscode|Offline|nicht möglich/.test(t) ? t : ""; } // nur Probleme anzeigen, Speichern läuft still
 function upload(keepalive) {
   if (!online() || !dirty) return;
   if (upBusy) { upAgain = true; return; }
@@ -206,7 +206,7 @@ document.body.innerHTML = `
 <main class="wrap">
   <div id="view"></div>
   <button class="btn ghost intro-open" id="introopen">So funktioniert's</button>
-  <div class="status" id="status">Gespeichert auf diesem Gerät</div>
+  <div class="status" id="status"></div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
 <div id="timer" role="timer" aria-live="polite"><div class="tb"><i id="tbar"></i></div><div class="wrap">

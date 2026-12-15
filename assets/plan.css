@@ -289,3 +289,4 @@ body.noscroll{overflow:hidden}
 #intro .tmock .tpt{font:700 13px/1 var(--sans);color:var(--gold);padding-left:14px}
 #intro .tmock .set.lastset{outline:2px solid var(--acc);outline-offset:3px;border-radius:12px}
 #intro .tmock .tnote{margin-top:10px;font:600 13px/1.3 var(--sans);color:var(--acc);text-align:right}
+.status:empty{display:none}
