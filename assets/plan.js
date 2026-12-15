@@ -294,8 +294,7 @@ function renderWorkout(w, d, e, i) {
   return `<article class="ex wo ${e.m}${c[2] ? " fin" : ""}">
     ${wu.length ? `<div class="wo-wu">${woBlocks(wu)}</div>` : ""}
     ${chip ? `<div class="wo-hd"><span class="wo-f">${esc(chip)}</span></div>` : ""}
-    ${e.m === "run" && main.some(x => x.startsWith("Hauptteil")) ? "" : `<h3 class="wo-n">${esc(s.n)}</h3>`}
-    ${s.sub ? `<p class="wo-sub">${esc(s.sub)}</p>` : ""}
+    ${e.m === "run" && main.some(x => x.startsWith("Hauptteil")) ? "" : `<h3 class="wo-n">${esc(s.n)}${s.sub ? ` <small>${esc(s.sub)}</small>` : ""}</h3>`}
     ${woBlocks(main)}
     ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
     ${tbtn}

@@ -370,3 +370,5 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 .wo-wu{margin-bottom:18px}
 .wo-wu .wo-b{margin-top:0}
 .wo > .wo-b:first-child{margin-top:0}
+/* Zusatz (Hero-WOD …) neben dem Namen */
+.ex .wo-n small{display:inline;font:500 14px/1.2 var(--sans);text-transform:none;letter-spacing:0;color:var(--mut);margin-left:6px;white-space:nowrap}
