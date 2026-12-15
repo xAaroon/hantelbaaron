@@ -567,9 +567,9 @@ function intro() {
     <h2>${name ? `Hi ${esc(name)},<br>` : ""}<em>dein Plan steht.</em></h2>
     <p class="lead">${W} Wochen, ${perWeek} Einheiten pro Woche.</p>
     <div class="strip" style="grid-template-columns:repeat(${sched.length},minmax(0,1fr))">${sched.map(([, d], j) => { const k = d ? dayKind(d) : "off";
-      return `<div class="sd ${k}"><span class="wd">Tag ${j + 1}</span>${KIND[k].i}<span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span></div>`; }).join("")}</div>
+      return `<div class="sd ${k}"><span class="wd">Tag ${j + 1}</span>${KIND[k].i}<span class="dn">${d ? esc(days[d].s || days[d].t) : "Rest"}</span></div>`; }).join("")}</div>
     <p class="fine">${esc(P.scheduleNote || "Du machst die Tage der Reihe nach, wann es dir passt. Pausentage legst du dazwischen.")}</p>
-    <div class="facts"><div><b>Woche 1</b><span>Gewichte finden</span></div>${deload ? `<div><b>Woche ${deload}</b><span>Deload, leichter</span></div>` : ""}<div><b>Woche ${W}</b><span>Letzte Woche</span></div></div>`);
+    <div class="facts"><div><b>Woche 1</b><span>Gewichte finden</span></div>${deload ? `<div><b>Woche ${deload}</b><span>Deload, leichter</span></div>` : ""}<div><b>Woche ${W}</b><span>${esc(P.weeks[W - 1].sum || "Letzte Woche")}</span></div></div>`);
 
   if (ex0) {
     const n = Math.min(3, nSets(1, ex0)), r = rirFor(2, ex0, n), top = topRep(ex0.r);

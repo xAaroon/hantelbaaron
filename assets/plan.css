@@ -210,11 +210,11 @@ body.noscroll{overflow:hidden}
 #intro p{margin:0}
 /* Wochenstreifen */
 #intro .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-#intro .sd{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+#intro .sd{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 1px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 #intro .sd::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:currentColor}
-#intro .sd .wd{font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+#intro .sd .wd{font:600 11px/1 var(--sans);letter-spacing:.02em;white-space:nowrap;text-transform:uppercase;color:var(--mut)}
 #intro .sd svg{width:22px;height:22px}
-#intro .sd .dn{font:700 13px/1 var(--cond);color:var(--ink);max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#intro .sd .dn{font:700 12.5px/1 var(--cond);color:var(--ink);max-width:100%;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #intro .sd.lift{color:var(--acc)}#intro .sd.run{color:var(--ok)}#intro .sd.wod{color:var(--gold)}
 #intro .sd.off{color:#2c3f69;background:transparent;border-style:dashed}#intro .sd.off::before{display:none}#intro .sd.off .dn{color:var(--mut);font-weight:600}
 #intro .facts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:22px;border-top:1px solid var(--line)}
