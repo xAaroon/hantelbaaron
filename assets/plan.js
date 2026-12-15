@@ -466,7 +466,7 @@ function intro() {
   const slides = [];
   slides.push(`<div class="k">${esc(P.title)}</div>
     <h2>${name ? `Hi ${esc(name)},<br>` : ""}<em>dein Plan steht.</em></h2>
-    <p class="lead">${W} Wochen, ${perWeek} Einheiten pro Woche. Nimm dir zwei Minuten, dann weißt du, wie hier alles funktioniert.</p>
+    <p class="lead">${W} Wochen, ${perWeek} Einheiten pro Woche.</p>
     <div class="strip">${sched.map(([wd, d]) => { const k = d ? dayKind(d) : "off";
       return `<div class="sd ${k}"><span class="wd">${wd}</span>${KIND[k].i}<span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span></div>`; }).join("")}</div>
     <p class="fine">Passt ein Tag mal nicht, schieb ihn einfach. Nur die Reihenfolge sollte bleiben.</p>
