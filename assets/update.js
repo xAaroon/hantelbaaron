@@ -17,5 +17,6 @@
       .catch(function () {});
   }
   check();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {}); // Plan auch ohne Netz öffnen
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
 })();

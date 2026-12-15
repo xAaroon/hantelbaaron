@@ -175,6 +175,9 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { clearTimeout(upT); upload(true); }
   else pull();
 });
+// Kein Netz beim Training: Einträge bleiben auf dem Handy und werden nachgeladen, sobald wieder Netz da ist
+window.addEventListener("online", () => { if (dirty) upload(); else pull(); });
+setInterval(() => { if (dirty && navigator.onLine !== false) upload(); }, 30000);
 
 let saveT;
 function writeLocal() {
