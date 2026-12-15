@@ -336,7 +336,7 @@ function renderSession() {
     const up = lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
     const tags = [
       ss ? `<span class="tag ss">Supersatz</span>` : "",
-      tq ? `<span class="tag x">${esc(tq)}</span>` : "",
+      tq ? `<button class="tag x" data-tech="1" aria-label="${esc(tq)}: erklärt im Tutorial">${esc(tq)}</button>` : "",
       up && wk.r !== "deload" ? `<span class="tag up">↑ Gewicht</span>` : ""
     ].join("");
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
@@ -614,7 +614,7 @@ const TECH = [
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 const INTRO_KEY = "hb-" + P.id + "-intro2";
-function intro() {
+function intro(start) { // start === "tech": direkt auf der Seite „Der letzte Satz.“
   const name = P.name || (P.title.match(/^(\S+?)s? Plan$/) || [])[1] || "";
   const all = [], techs = new Set(); let ss = false, firstTech = 0, techEx = null;
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => {
@@ -713,7 +713,7 @@ function intro() {
       ${list(IOS_STEPS, "ios", "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.")}`);
   }
 
-  let i = 0;
+  let i = start === "tech" ? Math.max(0, slides.findIndex(x => x.includes("<h2>Der letzte Satz.</h2>"))) : 0;
   const box = document.createElement("div");
   box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "So funktioniert dein Plan");
   box.innerHTML = `<div class="in">
@@ -756,7 +756,8 @@ function intro() {
   box.addEventListener("keydown", ev => { if (ev.key === "ArrowRight") nav(1); else if (ev.key === "ArrowLeft") nav(-1); else if (ev.key === "Escape") close(); });
   show(0);
 }
-$("introopen").addEventListener("click", intro);
+$("introopen").addEventListener("click", () => intro());
+document.addEventListener("click", ev => { if (ev.target.closest("[data-tech]")) intro("tech"); });
 
 /* ---------- Verlauf: alle Einheiten mit Einträgen, neueste zuerst ---------- */
 function history() {
