@@ -415,7 +415,6 @@ const SND_ICON = on => on
 function showSound() { const b = $("tsnd"); b.innerHTML = SND_ICON(soundOn); b.setAttribute("aria-pressed", soundOn); b.setAttribute("aria-label", soundOn ? "Ton an – antippen zum Stummschalten" : "Ton aus – antippen zum Einschalten"); b.classList.toggle("off", !soundOn); }
 $("tsnd").addEventListener("click", () => {
   soundOn = !soundOn; try { localStorage.setItem(SND_KEY, soundOn ? "1" : "0"); } catch (e) {} showSound();
-  if (IOS && timerRunning()) { const tl = $("tl"), old = tl.textContent; tl.textContent = soundOn ? "Ton an" : "Ton aus"; setTimeout(() => { if (tl.textContent !== "Weiter!") tl.textContent = old; }, 2500); }
   if (soundOn) { unlockAudio(); try { tones(actx.currentTime + .05); } catch (e) {} if (timerRunning() && !tUp) planBeep((tEnd - Date.now()) / 1000); } // Probeton
   else cancelPlanned();
 });
