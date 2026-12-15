@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Coach · Hantelbaaron</title>
-<meta name="hb-version" content="37">
+<meta name="hb-version" content="38">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/base.css?v=37">
+<link rel="stylesheet" href="/assets/base.css?v=38">
 <style>
 /* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
 .w{max-width:760px;margin:0 auto;padding:0 16px}
@@ -79,7 +79,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .wkt{width:100%;border-collapse:collapse}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
 </style>
-<script src="/assets/update.js?v=37"></script>
+<script src="/assets/update.js?v=38"></script>
 </head>
 <body>
 <header class="hd"><div class="w">
@@ -88,7 +88,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </div></header>
 <main class="w" id="app"><p class="mut">Lädt …</p></main>
 <div class="toast" id="toast"></div>
-<script src="/assets/hb-config.js?v=37"></script>
+<script src="/assets/hb-config.js?v=38"></script>
 <script>
 "use strict";
 const C = window.HB_CONFIG, KEY = "hb-coach-code";
@@ -297,7 +297,7 @@ function renderEdit(c) {
    <div class="g2">
     <div><label class="f">Art</label><select data-e="t"><option value="C" ${e.t === "C" ? "selected" : ""}>Grundübung</option><option value="I" ${e.t !== "C" ? "selected" : ""}>Isolation</option></select></div>
     ${base ? `<div><label class="f">RIR Woche ${view.w} (je Satz)</label><input data-q="1" value="${esc(qOf(j))}" placeholder="z. B. 1, 0"></div>`
-           : `<div><label class="f">Technik letzter Satz</label><input data-e="x" value="${esc(e.x || "")}" placeholder="z. B. Drop-Satz"></div>`}
+           : `<div><label class="f">Technik letzter Satz</label><input data-e="x" value="${esc(e.x || "")}" placeholder="z. B. Drop-Set"></div>`}
    </div>
    ${base ? `<label class="f">Technik letzter Satz (Woche ${view.w})</label><input data-tq="1" value="${esc(tOf(j))}" placeholder="leer = keine">` : ""}
    <details><summary>Hinweis, Alternativen, Supersatz</summary>

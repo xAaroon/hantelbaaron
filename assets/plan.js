@@ -533,20 +533,21 @@ const KIND = {
   off:  {l: "Pause", i: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')}
 };
 const TECH = [
-  ["Drop-Satz", "Nach dem Satz sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht."],
+  ["Drop-Set", "Nach dem Satz sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht."],
   ["Myo-Reps", "Nach dem Satz fünf Atemzüge Pause, dann 3–5 Wiederholungen. So lange, bis keine 3 mehr gehen."],
-  ["Teilwiederholungen", "Wenn keine volle Wiederholung mehr geht, mit halben weitermachen, im gedehnten Teil der Bewegung."],
+  ["Half-Reps", "Wenn keine volle Wiederholung mehr geht, mit halben weitermachen, im gedehnten Teil der Bewegung."],
   ["Statisch halten", "Zum Schluss das Gewicht in der härtesten Position halten, etwa 20–30 Sekunden."]
 ];
+const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 const INTRO_KEY = "hb-" + P.id + "-intro2";
 function intro() {
   const name = P.name || (P.title.match(/^(\S+?)s? Plan$/) || [])[1] || "";
   const all = [], techs = new Set(); let ss = false, firstTech = 0, techEx = null;
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => {
     all.push([w, e]); if (e.ss) ss = true;
-    const t = tech(w, e); if (t) { techs.add(t); if (!firstTech) firstTech = w; if (!techEx && !e.m && TECH.some(([k]) => t.startsWith(k))) techEx = [w, e, t]; }
+    const t = tech(w, e); if (t) { techs.add(t); if (!firstTech) firstTech = w; if (!techEx && !e.m && TECH.some(([k]) => hasTech(t, k))) techEx = [w, e, t]; }
   }); });
-  const techList = TECH.filter(([t]) => [...techs].some(x => x.startsWith(t)));
+  const techList = TECH.filter(([t]) => [...techs].some(x => hasTech(x, t)));
   const workouts = all.filter(([, e]) => e.m), names = {};
   workouts.forEach(([w, e]) => { const n = spec(w, e).n; (names[n] = names[n] || []).push(w); });
   const reps = Object.entries(names).filter(([, ws]) => ws.length > 1);
@@ -582,25 +583,25 @@ function intro() {
         <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> Mehr dazu auf der nächsten Seite.</p></li>
         <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
       </ol>`);
-    slides.push(`<div class="k">RIR · Reps in Reserve</div>
+    slides.push(`<div class="k">RIR · Reps in Reserve</div><div class="rirs">
       <h2>Wie schwer?</h2>
       <p class="lead">Die Zahl sagt, wie viele Wiederholungen am Ende noch gegangen wären.</p>
       <div class="scale">${[
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
         [1, "Hart", "Eine ginge noch, aber knapp."],
-        [0, "Voll", "Die nächste würde nicht mehr klappen."]
+        [0, "Voll", "Die nächste klappt nicht mehr."]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
-      <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div>`);
+      <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div></div>`);
   }
 
   if (techList.length || ss) slides.push(`<div class="k">Intensitätstechniken</div>
     <h2>Der letzte Satz.</h2>
-    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} steht bei manchen Übungen` : "Bei manchen Übungen steht"} ein blaues Schild. Das gilt nur für den letzten Satz.</p>
+    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} steht bei manchen Übungen` : "Bei manchen Übungen steht"} eine blaue Markierung. Die gilt nur für den letzten Satz.</p>
     ${techEx ? (() => { const [w, e, t] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
       return `<div class="mock ex tmock"><div class="top"><span class="num">4</span><div class="tt"><h3>${esc(e.n)}</h3>
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div>
-        <div class="tags"><span class="tag x">${esc(t)}</span><span class="tpt">↑ das blaue Schild</span></div></div></div>
+        <div class="tags"><span class="tag x">${esc(t)}</span><span class="tpt">↑ die Markierung</span></div></div></div>
         <div class="sets">${Array.from({length: n}, (_, j) => `<div class="set${j === n - 1 ? " lastset" : " ok"}"><span class="n">${j + 1}</span>
           <span class="fi${j === n - 1 ? " ph" : ""}">20</span><span class="fi${j === n - 1 ? " ph" : ""}">${top}</span><span class="rir">${r[j]}</span><span class="chk${j === n - 1 ? "" : " on"}">${ICON.check}</span></div>`).join("")}</div>
         <div class="tnote">nur im letzten Satz</div></div>`; })() : ""}
@@ -614,8 +615,7 @@ function intro() {
       <h2>${kinds.has("run") && kinds.has("wod") ? "Lauf &amp; <em>WOD.</em>" : kinds.has("run") ? "<em>Lauf.</em>" : "<em>WOD.</em>"}</h2>
       <p class="lead">Hier gibt es keine Sätze. Du machst, was auf der Karte steht, und trägst danach zwei Sachen ein:</p>
       <div class="pair"><div><b>Ergebnis</b><span>Zeit, Runden oder Pace, je nach Karte.</span></div>
-        <div><b>Gefühl 1–10</b><span>1 = Spaziergang, 10 = danach liegst du am Boden.</span></div></div>
-      ${kinds.has("wod") ? `<div class="hint">${ICON.clock}<p>Beim WOD gibt es eine Stoppuhr. Die Zeit wird danach eingetragen.</p></div>` : ""}
+        <div><b>Gefühl 1–10</b><span>1 = easy, 10 = am Limit.</span></div></div>
       ${reps.length ? `<div class="hint gold">${ICON.trophy}<div><p>${reps.length > 1 ? "Diese Workouts kommen zweimal:" : "Dieses Workout kommt zweimal:"}</p>
         <ul class="cmp">${reps.map(([n, ws]) => `<li><b>${esc(n)}</b><span>Woche ${ws.join(" → ")}</span></li>`).join("")}</ul>
         <p>So siehst du, was sich getan hat.</p></div></div>` : ""}`);
