@@ -366,3 +366,6 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 #timer.paused #tminus,#timer.paused #tplus{display:none}
 #timer.paused .t{opacity:.6}
 #timer.wod #tminus,#timer.wod #tplus{display:none}
+/* Warm-up oben in der Karte, Name darunter direkt über dem Workout */
+.wo-wu{margin-bottom:18px}
+.wo-wu .wo-b{margin-top:0}
