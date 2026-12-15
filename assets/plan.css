@@ -1,4 +1,4 @@
-/* Hantelbaaron – Trainingsplan-App (für alle Pläne gleich) */
+﻿/* Hantelbaaron – Trainingsplan-App (für alle Pläne gleich) */
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 
 /* Kopf */
@@ -14,7 +14,7 @@
 .wk{flex:none;scroll-snap-align:center;width:62px;min-height:54px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#dbe5fb;font:600 11px/1.1 var(--sans);padding:7px 4px 6px;cursor:pointer;position:relative}
 .wk b{display:block;font:700 22px/1 var(--cond);margin-bottom:3px;color:#fff}
 .wk.on{background:#fff;color:var(--navy)}.wk.on b{color:var(--navy)}
-.wk.done{background:rgba(47,196,136,.16);color:#bff0da}.wk.done b{color:var(--ok)}.wk.done.on{background:#fff}.wk.done.on b{color:var(--navy)}
+.wk.done{background:rgba(47,196,136,.16);color:#bff0da}.wk.done b{color:var(--ok)}.wk.done.on{background:#fff;color:var(--navy)}.wk.done.on b{color:var(--navy)}
 .wk.done::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .wk.dl{background:rgba(255,255,255,.04)}.wk.dl.on{background:#fff}
 
@@ -175,7 +175,8 @@ details.more p{margin:0 0 10px;font-size:15px}
 #timer.up #tminus,#timer.up #tplus{display:none}
 
 /* Einführung */
-.intro-open{display:block;width:100%;margin:14px 0 4px}
+.botbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.botbtns .btn{width:100%}
 body.noscroll{overflow:hidden}
 #intro{--hot:#ff7a59;position:fixed;inset:0;z-index:50;display:flex;justify-content:center;background:radial-gradient(130% 55% at 50% -12%,#17408f 0%,rgba(13,44,107,.5) 38%,rgba(7,18,42,0) 72%),var(--bg);animation:ifade .28s ease}
 #intro.out{opacity:0;transition:opacity .2s}

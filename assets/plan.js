@@ -228,14 +228,14 @@ const days = P.days;
 document.body.innerHTML = `
 <header class="hd"><div class="wrap">
   <div class="hdrow"><a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a>
-  <button class="histbtn" id="histopen" aria-label="Verlauf: vergangene Einheiten">${ICON.hist}Verlauf</button></div>
+</div>
   <h1>${esc(P.title)}</h1>
   <div class="weeks" id="weeks" role="tablist" aria-label="Woche"></div>
   <div class="days" id="days" role="tablist" aria-label="Wochentag"></div>
 </div></header>
 <main class="wrap">
   <div id="view"></div>
-  <button class="btn ghost intro-open" id="introopen">Tutorial</button>
+  <div class="botbtns"><button class="btn ghost" id="introopen">Tutorial</button><button class="btn ghost" id="histopen" aria-label="Verlauf: vergangene Einheiten">Verlauf</button></div>
   <div class="status" id="status"></div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
