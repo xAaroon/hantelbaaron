@@ -150,7 +150,7 @@ function upload(keepalive) {
   upBusy = true; const sentM = M;
   rpc("hb_save", {p_data: {v: 2, m: M, S}}, keepalive)
     .then(() => { if (M === sentM) { dirty = false; writeLocal(); } status("Online gespeichert · " + clock()); })
-    .catch(e => status(e.status === 400 || /Zugangscode/.test(e.message) ? "Zugangscode ungültig – Einträge nur auf diesem Gerät." : "Offline – auf diesem Gerät gespeichert, wird später hochgeladen."))
+    .catch(e => status(e.status === 400 || /Zugangscode/.test(e.message) ? "Zugangscode ungültig. Einträge nur auf diesem Handy." : "Offline. Wird hochgeladen, sobald du wieder Netz hast."))
     .finally(() => { upBusy = false; if (upAgain) { upAgain = false; upload(); } });
 }
 const uploadSoon = () => { clearTimeout(upT); upT = setTimeout(upload, 1200); };
@@ -169,7 +169,7 @@ function pull() { // neueren Stand von anderem Gerät holen bzw. eigenen hochlad
     }
     else if (hasData(S) && (dirty || !hasData(d.S) || rm < M)) { if (!M) M = Date.now(); dirty = true; writeLocal(); upload(); return; }
     status("Online gespeichert · " + clock());
-  }).catch(e => status(/Zugangscode/.test(e.message) ? "Zugangscode ungültig – Einträge nur auf diesem Gerät." : "Offline – Einträge auf diesem Gerät gespeichert."));
+  }).catch(e => status(/Zugangscode/.test(e.message) ? "Zugangscode ungültig. Einträge nur auf diesem Handy." : "Offline. Einträge sind auf dem Handy gespeichert."));
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { clearTimeout(upT); upload(true); }
@@ -264,7 +264,7 @@ function renderWorkout(w, d, e, i) {
       <button class="chk${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}</button>
     </div>
     ${lw ? `<div class="last">Woche ${lw.w}: <b>${esc(lw.c[0])}</b>${lw.c[1] ? ` · Gefühl ${esc(lw.c[1])}` : ""}</div>` : ""}
-    ${s.h || e.h ? `<details class="more"><summary>${e.m === "wod" ? "Skalieren &amp; Tipps" : "So läufst du das"}</summary><p>${esc(s.h || e.h)}</p></details>` : ""}
+    ${s.h || e.h ? `<details class="more"><summary>Tipps</summary><p>${esc(s.h || e.h)}</p></details>` : ""}
   </article>`;
 }
 
@@ -388,7 +388,7 @@ const SND_ICON = on => on
 function showSound() { const b = $("tsnd"); b.innerHTML = SND_ICON(soundOn); b.setAttribute("aria-pressed", soundOn); b.setAttribute("aria-label", soundOn ? "Ton an – antippen zum Stummschalten" : "Ton aus – antippen zum Einschalten"); b.classList.toggle("off", !soundOn); }
 $("tsnd").addEventListener("click", () => {
   soundOn = !soundOn; try { localStorage.setItem(SND_KEY, soundOn ? "1" : "0"); } catch (e) {} showSound();
-  if (IOS && timerRunning()) { const tl = $("tl"), old = tl.textContent; tl.textContent = soundOn ? "Ton an" : "Ton aus"; setTimeout(() => { if (tl.textContent !== "Weiter – nächster Satz!") tl.textContent = old; }, 2500); }
+  if (IOS && timerRunning()) { const tl = $("tl"), old = tl.textContent; tl.textContent = soundOn ? "Ton an" : "Ton aus"; setTimeout(() => { if (tl.textContent !== "Weiter!") tl.textContent = old; }, 2500); }
   if (soundOn) { unlockAudio(); try { tones(actx.currentTime + .05); } catch (e) {} if (timerRunning() && !tUp) planBeep((tEnd - Date.now()) / 1000); } // Probeton
   else cancelPlanned();
 });
@@ -477,7 +477,7 @@ function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   $("tt").firstChild.nodeValue = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   $("tbar").style.width = (100 - ms / (tLen * 1000) * 100) + "%";
-  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter – nächster Satz!"; beep(); keepAwake(false); }
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter!"; beep(); keepAwake(false); }
 }
 function adjust(sec) {
   if (tUp) return;
@@ -506,9 +506,9 @@ const KIND = {
   off:  {l: "Pause", i: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')}
 };
 const TECH = [
-  ["Drop-Satz", "Direkt nach dem letzten Satz etwa ein Viertel Gewicht runter und ohne Pause weiter, bis nichts mehr geht."],
-  ["Myo-Reps", "Nach dem letzten Satz fünf tiefe Atemzüge, dann 3–5 Wiederholungen. Das wiederholst du, bis keine 3 mehr klappen."],
-  ["Teilwiederholungen", "Wenn keine volle Wiederholung mehr geht, machst du halbe weiter – im gedehnten Teil der Bewegung."],
+  ["Drop-Satz", "Nach dem Satz sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht."],
+  ["Myo-Reps", "Nach dem Satz fünf Atemzüge Pause, dann 3–5 Wiederholungen. So lange, bis keine 3 mehr gehen."],
+  ["Teilwiederholungen", "Wenn keine volle Wiederholung mehr geht, mit halben weitermachen, im gedehnten Teil der Bewegung."],
   ["Statisch halten", "Zum Schluss das Gewicht in der härtesten Position halten, etwa 20–30 Sekunden."]
 ];
 const INTRO_KEY = "hb-" + P.id + "-intro2";
@@ -536,8 +536,8 @@ function intro() {
     <p class="lead">${W} Wochen, ${perWeek} Einheiten pro Woche.</p>
     <div class="strip">${sched.map(([wd, d]) => { const k = d ? dayKind(d) : "off";
       return `<div class="sd ${k}"><span class="wd">${wd}</span>${KIND[k].i}<span class="dn">${d ? esc(days[d].s || days[d].t) : "Pause"}</span></div>`; }).join("")}</div>
-    <p class="fine">Passt ein Tag mal nicht, schieb ihn einfach. Nur die Reihenfolge sollte bleiben.</p>
-    <div class="facts"><div><b>Woche 1</b><span>Technik &amp; Gewichte finden</span></div>${deload ? `<div><b>Woche ${deload}</b><span>Deload – bewusst leichter</span></div>` : ""}<div><b>Woche ${W}</b><span>Ziellinie</span></div></div>`);
+    <p class="fine">Wenn ein Tag nicht passt, schieb ihn. Die Reihenfolge sollte bleiben.</p>
+    <div class="facts"><div><b>Woche 1</b><span>Gewichte finden</span></div>${deload ? `<div><b>Woche ${deload}</b><span>Deload, leichter</span></div>` : ""}<div><b>Woche ${W}</b><span>Letzte Woche</span></div></div>`);
 
   if (ex0) {
     const n = Math.min(3, nSets(1, ex0)), r = rirFor(2, ex0, n), top = topRep(ex0.r);
@@ -551,47 +551,47 @@ function intro() {
         <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
-        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintippen.</b> Graue Zahlen sind dein letztes Mal. War's genauso, reicht der Haken.</p></li>
-        <li><i class="mk">2</i><p><b>RIR ist dein Ziel für den Satz.</b> Was die Zahl heißt, kommt gleich.</p></li>
+        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal. War's gleich, reicht der Haken.</p></li>
+        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> Mehr dazu auf der nächsten Seite.</p></li>
         <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
       </ol>`);
-    slides.push(`<div class="k">RIR – Reps in Reserve</div>
+    slides.push(`<div class="k">RIR · Reps in Reserve</div>
       <h2>Wie schwer?</h2>
-      <p class="lead">Die Zahl zählt die Wiederholungen, die du am Ende noch geschafft hättest. Je kleiner, desto näher am Limit.</p>
+      <p class="lead">Die Zahl sagt, wie viele Wiederholungen am Ende noch gegangen wären.</p>
       <div class="scale">${[
-        [3, "Kontrolliert", "Zum Gewichte finden und im Deload."],
+        [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
-        [1, "Hart", "Eine ginge noch – aber nur mit Kampf."],
-        [0, "Alles", "Die nächste würdest du nicht mehr schaffen."]
+        [1, "Hart", "Eine ginge noch, aber knapp."],
+        [0, "Voll", "Die nächste würde nicht mehr klappen."]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
-      <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal in jedem Satz das obere Ende geschafft. Dann darf's mehr sein: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div>`);
+      <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div>`);
   }
 
   if (techList.length || ss) slides.push(`<div class="k">Intensitätstechniken</div>
     <h2>Der letzte Satz.</h2>
-    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} steht bei manchen Übungen` : "Bei manchen Übungen steht"} ein blaues Schild. Das gilt nur für den letzten Satz – alle Sätze davor ganz normal.</p>
+    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} steht bei manchen Übungen` : "Bei manchen Übungen steht"} ein blaues Schild. Das gilt nur für den letzten Satz.</p>
     ${techEx ? (() => { const [w, e, t] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
       return `<div class="mock ex tmock"><div class="top"><span class="num">4</span><div class="tt"><h3>${esc(e.n)}</h3>
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div>
         <div class="tags"><span class="tag x">${esc(t)}</span><span class="tpt">↑ das blaue Schild</span></div></div></div>
         <div class="sets">${Array.from({length: n}, (_, j) => `<div class="set${j === n - 1 ? " lastset" : " ok"}"><span class="n">${j + 1}</span>
           <span class="fi${j === n - 1 ? " ph" : ""}">20</span><span class="fi${j === n - 1 ? " ph" : ""}">${top}</span><span class="rir">${r[j]}</span><span class="chk${j === n - 1 ? "" : " on"}">${ICON.check}</span></div>`).join("")}</div>
-        <div class="tnote">Technik nur hier: im letzten Satz</div></div>`; })() : ""}
+        <div class="tnote">nur im letzten Satz</div></div>`; })() : ""}
     <div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
     ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 
   if (workouts.length) {
     const kinds = new Set(workouts.map(([, e]) => e.m));
     const lbl = kinds.has("run") && kinds.has("wod") ? "Lauf &amp; WOD" : kinds.has("run") ? "Lauf" : "WOD";
-    slides.push(`<div class="k">${lbl}</div>
-      <h2>Keine Sätze,<br><em>nur Ergebnis.</em></h2>
-      <p class="lead">An diesen Tagen zeigt dir die Karte den Ablauf. Danach trägst du zwei Sachen ein:</p>
-      <div class="pair"><div><b>Ergebnis</b><span>Zeit, Runden oder Pace. Was gefragt ist, steht auf der Karte.</span></div>
-        <div><b>Gefühl 1–10</b><span>1 ist ein Spaziergang, 10 heißt: danach liegst du am Boden.</span></div></div>
-      ${kinds.has("wod") ? `<div class="hint">${ICON.clock}<p>Beim WOD läuft auf Knopfdruck eine Stoppuhr mit. Stoppst du sie, steht deine Zeit schon drin.</p></div>` : ""}
-      ${reps.length ? `<div class="hint gold">${ICON.trophy}<div><p>${reps.length > 1 ? "Diese Vergleiche sind eingebaut:" : "Ein Vergleich ist eingebaut:"}</p>
+    slides.push(`<div class="k">Die anderen Tage</div>
+      <h2>${kinds.has("run") && kinds.has("wod") ? "Lauf &amp; <em>WOD.</em>" : kinds.has("run") ? "<em>Lauf.</em>" : "<em>WOD.</em>"}</h2>
+      <p class="lead">Hier gibt es keine Sätze. Du machst, was auf der Karte steht, und trägst danach zwei Sachen ein:</p>
+      <div class="pair"><div><b>Ergebnis</b><span>Zeit, Runden oder Pace, je nach Karte.</span></div>
+        <div><b>Gefühl 1–10</b><span>1 = Spaziergang, 10 = danach liegst du am Boden.</span></div></div>
+      ${kinds.has("wod") ? `<div class="hint">${ICON.clock}<p>Beim WOD gibt es eine Stoppuhr. Die Zeit wird danach eingetragen.</p></div>` : ""}
+      ${reps.length ? `<div class="hint gold">${ICON.trophy}<div><p>${reps.length > 1 ? "Diese Workouts kommen zweimal:" : "Dieses Workout kommt zweimal:"}</p>
         <ul class="cmp">${reps.map(([n, ws]) => `<li><b>${esc(n)}</b><span>Woche ${ws.join(" → ")}</span></li>`).join("")}</ul>
-        <p>Dann siehst du schwarz auf weiß, was die Wochen dazwischen gebracht haben.</p></div></div>` : ""}`);
+        <p>So siehst du, was sich getan hat.</p></div></div>` : ""}`);
   }
 
   if (!standalone) {
@@ -604,9 +604,9 @@ function intro() {
          ["<b>„Hinzufügen“</b> bestätigen", ICON.check]];
     slides.push(`<div class="k">Letzter Schritt</div>
       <h2>Ab auf den<br><em>Home-Bildschirm.</em></h2>
-      <p class="lead">Dann öffnet sich dein Plan wie eine App: eigenes Symbol, keine Adressleiste, ein Tipp und du bist drin.</p>
+      <p class="lead">Dann hast du den Plan wie eine App auf dem Handy.</p>
       <ol class="steps">${steps.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
-      <p class="fine">${ios ? "In Safari." : "In Chrome."} Anderes Handy? <a href="/howto/" target="_blank" rel="noopener">Hier gibt's die Anleitung.</a>${online() ? "<br>Deine Einträge liegen online – auch bei einem neuen Handy ist nichts weg." : ""}</p>`);
+      <p class="fine">${ios ? "In Safari." : "In Chrome."} Anderes Handy? <a href="/howto/" target="_blank" rel="noopener">Hier gibt's die Anleitung.</a></p>`);
   }
 
   let i = 0;
@@ -624,7 +624,7 @@ function intro() {
     box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
     box.querySelector(".skip").style.visibility = i < slides.length - 1 ? "visible" : "hidden";
-    box.querySelector(".go").textContent = i === slides.length - 1 ? "Plan öffnen" : i ? "Weiter" : "Zeig mir, wie's geht";
+    box.querySelector(".go").textContent = i === slides.length - 1 ? "Plan öffnen" : "Weiter";
   };
   const nav = d => { if (d === "end" || i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(b.dataset.nav === "end" ? "end" : +b.dataset.nav); });
