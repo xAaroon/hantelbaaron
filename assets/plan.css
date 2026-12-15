@@ -369,3 +369,4 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 /* Warm-up oben in der Karte, Name darunter direkt über dem Workout */
 .wo-wu{margin-bottom:18px}
 .wo-wu .wo-b{margin-top:0}
+.wo > .wo-b:first-child{margin-top:0}

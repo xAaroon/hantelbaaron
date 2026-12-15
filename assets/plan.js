@@ -285,11 +285,16 @@ function renderWorkout(w, d, e, i) {
     : tm.up ? `<button class="wo-t" data-tup="${tm.cap ? tm.cap * 60 : 0}" data-e="${esc(e.n)}" data-name="${esc(s.n)}">${ICON.clock}Stoppuhr starten${tm.cap ? ` <small>Limit ${tm.cap} Min</small>` : ""}</button>` : "";
   // Warm-up steht vor dem Namen: der Name gehört direkt über das eigentliche Workout. Format-Schild nur, wenn es nicht schon in einer Überschrift steht. Lauf mit Hauptteil: Name weglassen, steht dort schon
   const cut = s.d[0] === "Warm-up:" ? s.d.findIndex((x, j) => j > 0 && /:$/.test(x)) : 0;
-  const wu = cut > 0 ? s.d.slice(0, cut) : [], main = cut > 0 ? s.d.slice(cut) : s.d;
+  const wu = cut > 0 ? s.d.slice(0, cut) : [];
+  let main = cut > 0 ? s.d.slice(cut) : s.d, chip = s.f || "";
+  // Lauf: Art (Intervalle, Schwelle …) steht neben „Hauptteil“
+  if (e.m === "run" && chip && main.includes("Hauptteil:")) { main = main.map(x => x === "Hauptteil:" ? `Hauptteil · ${chip}:` : x); chip = ""; }
+  const low = chip.toLowerCase();
+  if (low && (main.some(x => /:$/.test(x) && x.toLowerCase().includes(low)) || (s.sub || "").toLowerCase().includes(low))) chip = "";
   return `<article class="ex wo ${e.m}${c[2] ? " fin" : ""}">
     ${wu.length ? `<div class="wo-wu">${woBlocks(wu)}</div>` : ""}
-    ${s.f && !main.some(x => /:$/.test(x) && x.toLowerCase().includes(s.f.toLowerCase())) ? `<div class="wo-hd"><span class="wo-f">${esc(s.f)}</span></div>` : ""}
-    ${e.m === "run" && main.includes("Hauptteil:") ? "" : `<h3 class="wo-n">${esc(s.n)}</h3>`}
+    ${chip ? `<div class="wo-hd"><span class="wo-f">${esc(chip)}</span></div>` : ""}
+    ${e.m === "run" && main.some(x => x.startsWith("Hauptteil")) ? "" : `<h3 class="wo-n">${esc(s.n)}</h3>`}
     ${s.sub ? `<p class="wo-sub">${esc(s.sub)}</p>` : ""}
     ${woBlocks(main)}
     ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
