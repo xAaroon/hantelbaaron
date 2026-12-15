@@ -614,7 +614,7 @@ const TECH = [
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 const INTRO_KEY = "hb-" + P.id + "-intro2";
-function intro(start) { // start === "tech": direkt auf der Seite „Der letzte Satz.“
+function intro() {
   const name = P.name || (P.title.match(/^(\S+?)s? Plan$/) || [])[1] || "";
   const all = [], techs = new Set(); let ss = false, firstTech = 0, techEx = null;
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => {
@@ -713,7 +713,7 @@ function intro(start) { // start === "tech": direkt auf der Seite „Der letzte 
       ${list(IOS_STEPS, "ios", "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.")}`);
   }
 
-  let i = start === "tech" ? Math.max(0, slides.findIndex(x => x.includes("<h2>Der letzte Satz.</h2>"))) : 0;
+  let i = 0;
   const box = document.createElement("div");
   box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "So funktioniert dein Plan");
   box.innerHTML = `<div class="in">
@@ -757,7 +757,7 @@ function intro(start) { // start === "tech": direkt auf der Seite „Der letzte 
   show(0);
 }
 $("introopen").addEventListener("click", () => intro());
-document.addEventListener("click", ev => { if (ev.target.closest("[data-tech]")) intro("tech"); });
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-tech]"); if (t) techPage(t.textContent); });
 
 /* ---------- Verlauf: alle Einheiten mit Einträgen, neueste zuerst ---------- */
 function history() {
@@ -799,6 +799,24 @@ function history() {
   document.body.appendChild(el);
 }
 $("histopen").addEventListener("click", history);
+/* Eigene Seite zu den Intensitätstechniken (beim Antippen einer blauen Markierung) */
+function techPage(tapped) {
+  const used = new Set();
+  for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => { const t = tech(w, e); if (t) used.add(t); }); });
+  const list = TECH.filter(([t]) => [...used].some(x => hasTech(x, t)));
+  const hit = ([t]) => hasTech(tapped, t);
+  list.sort((a, b) => hit(b) - hit(a)); // die angetippte zuerst
+  const el = document.createElement("div"); el.id = "hist"; el.className = "techp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Der letzte Satz");
+  el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
+    <p class="tp-lead">Eine blaue Markierung gilt nur für den letzten Satz der Übung.</p>
+    ${list.map(x => `<article class="hc${hit(x) ? " on" : ""}"><span class="tag x">${esc(x[0])}</span><p>${esc(x[1])}</p></article>`).join("")}</div>`;
+  const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); };
+  const esc_ = ev => { if (ev.key === "Escape") close(); };
+  el.addEventListener("click", ev => { if (ev.target.closest(".hx")) close(); });
+  document.addEventListener("keydown", esc_);
+  document.documentElement.style.overflow = "hidden";
+  document.body.appendChild(el);
+}
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 

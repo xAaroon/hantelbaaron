@@ -375,3 +375,7 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 /* Technik-Markierung antippbar: öffnet „Der letzte Satz.“ */
 button.tag{border:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 button.tag.x::after{content:" ›";opacity:.8}
+/* Seite „Der letzte Satz“ */
+.techp .tp-lead{color:var(--mut);font-size:16px;line-height:1.45;margin:0 0 16px}
+.techp .hc p{margin:10px 0 0;font-size:16px;line-height:1.45;color:var(--ink)}
+.techp .hc.on{border-color:var(--acc)}
