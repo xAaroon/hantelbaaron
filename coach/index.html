@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Coach · Hantelbaaron</title>
-<meta name="hb-version" content="25">
+<meta name="hb-version" content="26">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/base.css?v=25">
+<link rel="stylesheet" href="/assets/base.css?v=26">
 <style>
 /* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
 .w{max-width:760px;margin:0 auto;padding:0 16px}
@@ -79,7 +79,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .wkt{width:100%;border-collapse:collapse}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
 </style>
-<script src="/assets/update.js?v=25"></script>
+<script src="/assets/update.js?v=26"></script>
 </head>
 <body>
 <header class="hd"><div class="w">
@@ -88,7 +88,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </div></header>
 <main class="w" id="app"><p class="mut">Lädt …</p></main>
 <div class="toast" id="toast"></div>
-<script src="/assets/hb-config.js?v=25"></script>
+<script src="/assets/hb-config.js?v=26"></script>
 <script>
 "use strict";
 const C = window.HB_CONFIG, KEY = "hb-coach-code";
@@ -169,7 +169,7 @@ function renderList() {
   dirty = false;
   $("#app").innerHTML = `<h1>Deine Kunden</h1><p class="mut sm">${clients.length} ${clients.length === 1 ? "Plan" : "Pläne"} · antippen für Einträge und Bearbeiten</p>
    ${clients.map((c, i) => {
-     const P = c.setup, S = (c.data || {}).S || {}, w = currentWeek(P, S), [a, b] = progress(P, S, w), any = Object.keys(S).some(k => k !== "_prev");
+     const P = c.setup, S = (c.data || {}).S || {}, w = currentWeek(P, S), [a, b] = progress(P, S, w), any = Object.keys(S).some(k => k[0] !== "_");
      return `<div class="card cl"><div class="top"><h2>${esc(P.title || c.plan)}</h2><span class="pill">/${esc(c.plan)}</span></div>
       <div class="mut sm" style="margin-top:6px">Woche ${w} von ${P.weeks.length} · ${any ? "zuletzt gespeichert " + fmtDate(c.updated_at) : "noch keine Einträge"}</div>
       <div class="pg"><i style="width:${b ? a / b * 100 : 0}%"></i></div>

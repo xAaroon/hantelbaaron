@@ -76,12 +76,13 @@ try {
   }
 } catch (e) {}
 ui.w = Math.min(Math.max(1, +ui.w || 1), W);
+if (ui.fin) { S._fin = Object.assign({}, ui.fin, S._fin); delete ui.fin; } // früher nur auf dem Handy
 ui.i = Math.min(Math.max(0, +ui.i || 0), sched.length - 1);
 /* Keine festen Wochentage: Die Einheiten laufen der Reihe nach (Tag 1, 2, 3 …), egal an welchem Wochentag.
    Beim Öffnen springt die App zur nächsten offenen Einheit. */
 const dayNo = i => i + 1; // „Tag n“ in der Woche (Pausentage zählen mit)
 /* Alle Tage hintereinander (Woche 1 Tag 1 … Woche 12 Tag 7). Nach einer fertigen Einheit kommen die Pausentage,
-   die im Plan danach stehen – gezählt ab dem Tag, an dem sie fertig wurde (ui.fin). Danach die nächste Einheit. */
+   die im Plan danach stehen – gezählt ab dem Tag, an dem sie fertig wurde (S._fin, liegt mit in der Datenbank). Danach die nächste Einheit. */
 const L = sched.length, slotOf = (w, d) => (w - 1) * L + sched.findIndex(([, x]) => x === d);
 const daysSince = t => Math.round((new Date(todayStr()) - new Date(t)) / 864e5);
 function goNext() {
@@ -91,7 +92,7 @@ function goNext() {
     if (!a) continue;
     slot = slotOf(w, d);
     if (a >= b) {
-      const nx = sessions[x + 1], gap = nx ? slotOf(nx[0], nx[1]) - slot - 1 : 0, t = (ui.fin || {})[k(w, d)];
+      const nx = sessions[x + 1], gap = nx ? slotOf(nx[0], nx[1]) - slot - 1 : 0, t = (S._fin || {})[k(w, d)];
       const n = t ? daysSince(t) : gap + 1;
       slot = !nx ? slot : n <= 0 ? slot : n <= gap ? slot + n : slotOf(nx[0], nx[1]);
     }
@@ -101,8 +102,8 @@ function goNext() {
 }
 function markDone() { // Tag merken, an dem eine Einheit fertig wurde (für die Pausentage danach)
   const [, d] = sched[ui.i]; if (!d) return;
-  const key = k(ui.w, d), [a, b] = progress(ui.w, d); ui.fin = ui.fin || {};
-  if (a >= b) { if (!ui.fin[key]) ui.fin[key] = todayStr(); } else delete ui.fin[key];
+  const key = k(ui.w, d), [a, b] = progress(ui.w, d), f = S._fin = S._fin || {};
+  if (a >= b) { if (!f[key]) f[key] = todayStr(); } else delete f[key];
 }
 
 function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans (S._prev)
