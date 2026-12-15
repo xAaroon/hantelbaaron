@@ -623,8 +623,9 @@ function intro() {
 
   if (!standalone) {
     const steps = ios
-      ? [["Unten auf <b>Teilen</b> tippen", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
-         ["<b>„Zum Home-Bildschirm“</b> wählen", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
+      ? [["Unten links auf <b>☰</b> tippen", svg('<path d="M5 7h14M5 12h14M5 17h9"/>')],
+         ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
+         ["<b>„Zum Home-Bildschirm“</b>", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
          ["Oben rechts <b>„Hinzufügen“</b>", ICON.check]]
       : [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],
          ["<b>„Zum Startbildschirm hinzufügen“</b>", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
