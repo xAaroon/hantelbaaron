@@ -377,11 +377,11 @@ $("view").addEventListener("click", ev => {
 let tEnd = 0, tLen = 1, tInt, actx, tUp = null; // tUp = laufende Stoppuhr {start, cap, e, name}
 /* Ton am Pausenende: an/aus gilt für alle Pläne auf dem Gerät. Audio-Sitzung „ambient“ =
    Ton wird über laufende Musik (Spotify usw.) gelegt, statt sie anzuhalten. */
-/* iPhone: Ein Webseiten-Ton hält dort laufende Musik an (Test 15.12.2026) – daher auf iPhone/iPad
-   standardmäßig aus, wer ihn will, schaltet ihn ein. Android: standardmäßig an. */
+/* Ton standardmäßig an. iPhone (Test 15.12.2026): Audio-Sitzung „ambient“ → Piep über laufender Musik,
+   Spotify läuft weiter; im Stummmodus kommt kein Piep (Apple-Regel) – dann zeigt die grüne Leiste das Ende. */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const SND_KEY = "hb-sound2";
-let soundOn = !IOS; try { const v = localStorage.getItem(SND_KEY); if (v) soundOn = v === "1"; } catch (e) {}
+let soundOn = true; try { const v = localStorage.getItem(SND_KEY); if (v) soundOn = v === "1"; } catch (e) {}
 const SND_ICON = on => on
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
@@ -553,7 +553,7 @@ function intro() {
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintippen.</b> Graue Zahlen sind dein letztes Mal. War's genauso, reicht der Haken.</p></li>
         <li><i class="mk">2</i><p><b>RIR ist dein Ziel für den Satz.</b> Was die Zahl heißt, kommt gleich.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> ${IOS ? "Die Pausenuhr startet von selbst. Ist sie abgelaufen, wird die Leiste grün. Einen Piep kannst du unten in der Leiste einschalten – das iPhone pausiert dabei aber deine Musik." : "Die Pausenuhr startet von selbst und piept, wenn's weitergeht. Den Ton schaltest du unten in der Pausenleiste aus."}</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht. Deine Musik läuft dabei weiter.${IOS ? " Im Stummmodus bleibt's still – dann wird die Leiste grün." : ""}</p></li>
       </ol>`);
     slides.push(`<div class="k">RIR – Reps in Reserve</div>
       <h2>Wie schwer?</h2>
