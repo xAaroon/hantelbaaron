@@ -681,7 +681,7 @@ function history() {
       if (!en) continue;
       const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
       if (!sets.length) continue;
-      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => `${esc(c[0] || "–")}&nbsp;kg × ${esc(c[1] || "–")}`).join(" · ")}</span></li>`);
+      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`).join(" · ")}</span></li>`);
     }
     if (!rows.length) continue;
     const i = sched.findIndex(([, y]) => y === d), t = (S._fin || {})[k(w, d)] || (S._date || {})[k(w, d)], [a, b] = progress(w, d);
