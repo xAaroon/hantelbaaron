@@ -215,7 +215,7 @@ document.body.innerHTML = `
 </main>
 <div id="timer" role="timer" aria-live="polite"><div class="tb"><i id="tbar"></i></div><div class="wrap">
   <div class="t" id="tt">0:00<small id="tl">Pause</small></div>
-  <button id="tminus" aria-label="15 Sekunden weniger">−15</button><button id="tplus" aria-label="15 Sekunden mehr">+15</button><button id="tstop">Fertig</button>
+  <button id="tsnd" class="snd" aria-label="Ton am Pausenende" aria-pressed="true"></button><button id="tminus" aria-label="15 Sekunden weniger">−15</button><button id="tplus" aria-label="15 Sekunden mehr">+15</button><button id="tstop">Fertig</button>
 </div></div>`;
 
 /* ---------- Ansicht ---------- */
@@ -375,9 +375,21 @@ $("view").addEventListener("click", ev => {
 
 /* ---------- Pausen-Timer ---------- */
 let tEnd = 0, tLen = 1, tInt, actx, tUp = null; // tUp = laufende Stoppuhr {start, cap, e, name}
+/* Ton am Pausenende: an/aus gilt für alle Pläne auf dem Gerät. Audio-Sitzung „ambient“ =
+   Ton wird über laufende Musik (Spotify usw.) gelegt, statt sie anzuhalten. */
+const SND_KEY = "hb-sound";
+let soundOn = true; try { soundOn = localStorage.getItem(SND_KEY) !== "0"; } catch (e) {}
+const SND_ICON = on => on
+  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg>'
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function showSound() { const b = $("tsnd"); b.innerHTML = SND_ICON(soundOn); b.setAttribute("aria-pressed", soundOn); b.setAttribute("aria-label", soundOn ? "Ton an – antippen zum Stummschalten" : "Ton aus – antippen zum Einschalten"); b.classList.toggle("off", !soundOn); }
+$("tsnd").addEventListener("click", () => { soundOn = !soundOn; try { localStorage.setItem(SND_KEY, soundOn ? "1" : "0"); } catch (e) {} showSound(); if (soundOn) unlockAudio(); });
+showSound();
 function beep() {
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  if (!soundOn) return;
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    unlockAudio();
     [0, .28, .56].forEach((t, i) => {
       const o = actx.createOscillator(), g = actx.createGain();
       o.frequency.value = i === 2 ? 1175 : 880; o.connect(g); g.connect(actx.destination);
@@ -387,10 +399,13 @@ function beep() {
       o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .25);
     });
   } catch (e) {}
-  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} } // iPhone: Ton nur nach Antippen erlaubt
+function unlockAudio() { // iPhone: Ton nur nach Antippen erlaubt
+  if (!soundOn) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {} // Musik läuft weiter (Safari)
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== "running") actx.resume(); } catch (e) {}
+}
 function startTimer(sec, name, what) {
   unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
   tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + " · " + name;
@@ -486,7 +501,7 @@ function intro() {
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintippen.</b> Graue Zahlen sind dein letztes Mal. War's genauso, reicht der Haken.</p></li>
         <li><i class="mk">2</i><p><b>RIR ist dein Ziel für den Satz.</b> Was die Zahl heißt, kommt gleich.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht. Deine Musik läuft dabei weiter, den Ton schaltest du unten in der Pausenleiste aus.</p></li>
       </ol>`);
     slides.push(`<div class="k">RIR – Reps in Reserve</div>
       <h2>Wie schwer?</h2>

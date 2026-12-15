@@ -282,3 +282,6 @@ body.noscroll{overflow:hidden}
 #intro .cmp li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(242,193,78,.08)}
 #intro .cmp b{font:700 17px/1.1 var(--cond);white-space:nowrap}
 #intro .cmp span{font:600 14px/1.2 var(--sans);color:var(--gold);white-space:nowrap}
+#timer .snd{width:46px;padding:0;display:grid;place-items:center}
+#timer .snd svg{width:22px;height:22px}
+#timer .snd.off{background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--pale)}
