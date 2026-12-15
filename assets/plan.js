@@ -490,6 +490,21 @@ document.addEventListener("visibilitychange", () => {
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 /* WOD-Start: 10 Sekunden Countdown, Piep bei 3-2-1 und langer Ton beim Start (im Voraus eingeplant wie der Pausen-Piep) */
 let pre = null;
+/* Fortschrittsbalken flüssig: pro Bildschirm-Frame neu berechnen (die Ziffern laufen weiter im 1/4-Sekunden-Takt) */
+let barOn = false;
+function barFrac() {
+  const now = Date.now();
+  if (pre) return 1 - (pre.end - now) / 10000;
+  if (tUp) return tUp.cap ? (now - tUp.start) / (tUp.cap * 1000) : 0;
+  return 1 - (tEnd - now) / (tLen * 1000);
+}
+function barLoop() {
+  const t = $("timer");
+  if (!t.classList.contains("show")) { barOn = false; return; }
+  if (!paused) $("tbar").style.transform = t.classList.contains("end") ? "scaleX(1)" : `scaleX(${Math.min(1, Math.max(0, barFrac()))})`;
+  requestAnimationFrame(barLoop);
+}
+function runBar() { if (!barOn) { barOn = true; requestAnimationFrame(barLoop); } }
 function pip(at, f, len) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = "square"; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
@@ -500,7 +515,7 @@ function preCount(name, then) {
   unlockAudio(); cancelPlanned(); tUp = null; clearInterval(tInt);
   pre = {end: Date.now() + 10000, then, nodes: []};
   $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los · " + name;
-  $("timer").className = "show pre"; keepAwake(true);
+  $("timer").className = "show pre"; keepAwake(true); runBar();
   const plan = () => { if (!pre || !soundOn || !actx || actx.state !== "running") return;
     try { const base = actx.currentTime + (pre.end - Date.now()) / 1000;
       [3, 2, 1].forEach(k => pre.nodes.push(pip(base - k, 880, .15))); pre.nodes.push(pip(base, 1175, .5)); } catch (e) {} };
@@ -510,7 +525,6 @@ function preCount(name, then) {
     const ms = pre.end - Date.now();
     if (ms <= 0) { const f = pre.then; pre = null; f(); return; }
     $("tt").firstChild.nodeValue = String(Math.ceil(ms / 1000));
-    $("tbar").style.width = (100 - ms / 100) + "%";
   };
   tickPre(); tInt = setInterval(tickPre, 100);
 }
@@ -519,26 +533,24 @@ function startTimer(sec, name, what) {
   unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
   tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + " · " + name;
   paused = null; $("tpause").textContent = "Pause";
-  $("timer").className = what === "WOD" ? "show wod" : "show"; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+  $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
   planBeep(sec); keepAwake(true);
 }
 function startWatch(cap, name, e) {
   unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
   $("tl").textContent = "Stoppuhr · " + name + (cap ? " · Limit " + cap / 60 + " Min" : "");
   paused = null; $("tpause").textContent = "Pause";
-  $("timer").className = "show up wod"; clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
+  $("timer").className = "show up wod"; runBar(); clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
   cancelPlanned(); if (cap) planBeep(cap); keepAwake(true);
 }
 function tickUp() {
   const s = Math.floor((Date.now() - tUp.start) / 1000);
   $("tt").firstChild.nodeValue = mmss(s);
-  $("tbar").style.width = tUp.cap ? Math.min(100, s / tUp.cap * 100) + "%" : "0";
   if (tUp.cap && s >= tUp.cap && !tUp.capped) { tUp.capped = true; $("tl").textContent = "Zeitlimit erreicht · " + tUp.name; beep(); }
 }
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   $("tt").firstChild.nodeValue = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  $("tbar").style.width = (100 - ms / (tLen * 1000) * 100) + "%";
   if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter!"; beep(); keepAwake(false); }
 }
 /* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
@@ -555,7 +567,7 @@ $("tpause").addEventListener("click", () => {
 });
 function adjust(sec) {
   if (tUp || pre || paused) return;
-  if ($("timer").classList.contains("end")) { if (sec < 0) return; unlockAudio(); tEnd = Date.now(); tLen = sec; $("timer").className = "show"; clearInterval(tInt); tInt = setInterval(tick, 250); keepAwake(true); }
+  if ($("timer").classList.contains("end")) { if (sec < 0) return; unlockAudio(); tEnd = Date.now(); tLen = sec; $("timer").className = "show"; runBar(); clearInterval(tInt); tInt = setInterval(tick, 250); keepAwake(true); }
   else tLen = Math.max(1, tLen + sec);
   tEnd += sec * 1000; tick();
   if (timerRunning()) planBeep((tEnd - Date.now()) / 1000);
