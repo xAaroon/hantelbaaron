@@ -317,6 +317,6 @@ body.noscroll{overflow:hidden}
 @media (display-mode: standalone){
   .hd{padding-top:calc(env(safe-area-inset-top) + 54px)}
   #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 50px)}
-  #hist .hhd{top:calc(-1 * (env(safe-area-inset-top) + 50px));padding-top:calc(env(safe-area-inset-top) + 56px);margin-top:calc(-1 * (env(safe-area-inset-top) + 50px))}
+  #hist .hhd{position:static}
   #intro .in{padding-top:calc(env(safe-area-inset-top) + 50px)}
 }
