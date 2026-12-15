@@ -533,10 +533,10 @@ const KIND = {
   off:  {l: "Pause", i: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')}
 };
 const TECH = [
-  ["Drop-Set", "Nach dem Satz sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht."],
-  ["Myo-Reps", "Nach dem Satz fünf Atemzüge Pause, dann 3–5 Wiederholungen. So lange, bis keine 3 mehr gehen."],
-  ["Half-Reps", "Wenn keine volle Wiederholung mehr geht, mit halben weitermachen, im gedehnten Teil der Bewegung."],
-  ["Statisch halten", "Zum Schluss das Gewicht in der härtesten Position halten, etwa 20–30 Sekunden."]
+  ["Drop-Set", "Sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht."],
+  ["Myo-Reps", "Fünf Atemzüge Pause, dann 3–5 Wiederholungen. Weiter, bis keine 3 mehr gehen."],
+  ["Half-Reps", "Geht keine volle Wiederholung mehr, mit halben im gedehnten Teil weiter."],
+  ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten."]
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 const INTRO_KEY = "hb-" + P.id + "-intro2";
@@ -647,8 +647,20 @@ function intro() {
   document.body.appendChild(box); document.body.classList.add("noscroll");
   const sl = box.querySelector(".sl");
   const close = () => { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} box.classList.add("out"); document.body.classList.remove("noscroll"); setTimeout(() => box.remove(), 220); };
+  /* Jede Seite füllt genau den Bildschirm: Inhalt größer oder kleiner skalieren, bis er gerade so passt */
+  const fit = () => {
+    const fz = sl.querySelector(".fz"); if (!fz) return; fz.parentNode.style.height = "";
+    const cs = getComputedStyle(sl), room = sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const tall = z => { fz.style.width = 100 / z + "%"; return fz.offsetHeight * z; };
+    let lo = 0.72, hi = 1.3;
+    if (tall(hi) > room) { for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; if (tall(m) <= room) lo = m; else hi = m; } hi = lo; }
+    const h = tall(hi) / hi;
+    fz.style.transform = `scale(${hi})`; fz.parentNode.style.height = h * hi + "px";
+  };
+  addEventListener("resize", () => box.isConnected && fit());
+  if (document.fonts) document.fonts.ready.then(() => box.isConnected && fit());
   const show = dir => {
-    sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}">${slides[i]}</div>`; sl.scrollTop = 0;
+    sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}"><div class="fz">${slides[i]}</div></div>`; sl.scrollTop = 0; fit();
     box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
     box.querySelector(".skip").style.visibility = i < slides.length - 1 ? "visible" : "hidden";
