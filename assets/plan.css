@@ -352,3 +352,12 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 .sess-t{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .dur{flex:none;margin-top:8px;border:1px solid var(--line);color:var(--acc);border-radius:10px;min-height:40px;padding:0 10px;font:600 14px var(--sans);white-space:nowrap;display:flex;align-items:center;gap:5px}
 .dur svg{width:16px;height:16px}
+/* WOD-Countdown vor dem Start */
+#timer.pre #tminus,#timer.pre #tplus{display:none}
+#timer.pre .tb i{background:var(--gold)}
+/* Pause-Knopf nur bei WOD-Uhr */
+#tpause{display:none}
+#timer.wod #tpause{display:block}
+#timer.paused #tminus,#timer.paused #tplus{display:none}
+#timer.paused .t{opacity:.6}
+#timer.wod #tminus,#timer.wod #tplus{display:none}

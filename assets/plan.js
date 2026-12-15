@@ -241,7 +241,7 @@ document.body.innerHTML = `
 </main>
 <div id="timer" role="timer" aria-live="polite"><div class="tb"><i id="tbar"></i></div><div class="wrap">
   <div class="t" id="tt">0:00<small id="tl">Pause</small></div>
-  <button id="tsnd" class="snd" aria-label="Ton am Pausenende" aria-pressed="true"></button><button id="tminus" aria-label="15 Sekunden weniger">−15</button><button id="tplus" aria-label="15 Sekunden mehr">+15</button><button id="tstop">Fertig</button>
+  <button id="tsnd" class="snd" aria-label="Ton am Pausenende" aria-pressed="true"></button><button id="tminus" aria-label="15 Sekunden weniger">−15</button><button id="tplus" aria-label="15 Sekunden mehr">+15</button><button id="tpause">Pause</button><button id="tstop">Fertig</button>
 </div></div>`;
 
 /* ---------- Ansicht ---------- */
@@ -291,7 +291,7 @@ function renderWorkout(w, d, e, i) {
       <button class="chk${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}</button>
     </div>
     ${lw ? `<div class="last">Woche ${lw.w}: <b>${esc(lw.c[0])}</b>${lw.c[1] ? ` · Gefühl ${esc(lw.c[1])}` : ""}</div>` : ""}
-    ${s.h || e.h ? `<details class="more"><summary>Tipps</summary><p>${esc(s.h || e.h)}</p></details>` : ""}
+    ${s.h || e.h ? `<details class="more"><summary>Hinweise</summary><p>${esc(s.h || e.h)}</p></details>` : ""}
   </article>`;
 }
 
@@ -333,7 +333,7 @@ function renderSession() {
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
       <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span>✓</span></div>${rows}</div>
       ${pv ? `<div class="last prev">1. Durchgang: <b>${esc(pv.sets.map(c => (c[0] || "–") + "×" + (c[1] || "–")).join(" · "))}</b></div>` : ""}
-      <details class="more"><summary>Tipps &amp; Alternativen</summary>
+      <details class="more"><summary>Hinweise &amp; Alternativen</summary>
         <p>${esc(e.h)}</p>
         <div class="alts">
           ${[e.n].concat(e.a).map(a => `<button class="alt${a === label ? " on" : ""}" data-e="${esc(e.n)}" data-v="${esc(a)}">${esc(a)}</button>`).join("")}
@@ -404,7 +404,7 @@ $("view").addEventListener("click", ev => {
   }
   const r = ev.target.closest(".rest"); if (r) startTimer(+r.dataset.rest, r.dataset.name);
   const wt = ev.target.closest(".wo-t");
-  if (wt) { if (wt.dataset.tdown) startTimer(+wt.dataset.tdown, wt.dataset.name, "WOD"); else startWatch(+wt.dataset.tup, wt.dataset.name, wt.dataset.e); }
+  if (wt) { const d = wt.dataset; preCount(d.name, d.tdown ? () => startTimer(+d.tdown, d.name, "WOD") : () => startWatch(+d.tup, d.name, d.e)); } // WOD: erst 10 Sek Countdown
 });
 
 /* ---------- Pausen-Timer ---------- */
@@ -488,16 +488,45 @@ document.addEventListener("visibilitychange", () => {
 // Erste Berührung irgendwo schaltet den Ton schon frei
 ["touchend", "click"].forEach(t => document.addEventListener(t, function first() { unlockAudio(); document.removeEventListener(t, first, true); }, true));
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+/* WOD-Start: 10 Sekunden Countdown, Piep bei 3-2-1 und langer Ton beim Start (im Voraus eingeplant wie der Pausen-Piep) */
+let pre = null;
+function pip(at, f, len) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = "square"; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.9, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+  o.start(at); o.stop(at + len + .02); return o;
+}
+function preCount(name, then) {
+  unlockAudio(); cancelPlanned(); tUp = null; clearInterval(tInt);
+  pre = {end: Date.now() + 10000, then, nodes: []};
+  $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los · " + name;
+  $("timer").className = "show pre"; keepAwake(true);
+  const plan = () => { if (!pre || !soundOn || !actx || actx.state !== "running") return;
+    try { const base = actx.currentTime + (pre.end - Date.now()) / 1000;
+      [3, 2, 1].forEach(k => pre.nodes.push(pip(base - k, 880, .15))); pre.nodes.push(pip(base, 1175, .5)); } catch (e) {} };
+  if (actx && actx.state === "running") plan(); else { try { actx && actx.resume().then(plan, () => {}); } catch (e) {} }
+  const tickPre = () => {
+    if (!pre) return;
+    const ms = pre.end - Date.now();
+    if (ms <= 0) { const f = pre.then; pre = null; f(); return; }
+    $("tt").firstChild.nodeValue = String(Math.ceil(ms / 1000));
+    $("tbar").style.width = (100 - ms / 100) + "%";
+  };
+  tickPre(); tInt = setInterval(tickPre, 100);
+}
+function stopPre() { if (!pre) return; pre.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); pre = null; }
 function startTimer(sec, name, what) {
   unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
   tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + " · " + name;
-  $("timer").className = "show"; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+  paused = null; $("tpause").textContent = "Pause";
+  $("timer").className = what === "WOD" ? "show wod" : "show"; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
   planBeep(sec); keepAwake(true);
 }
 function startWatch(cap, name, e) {
   unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
   $("tl").textContent = "Stoppuhr · " + name + (cap ? " · Limit " + cap / 60 + " Min" : "");
-  $("timer").className = "show up"; clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
+  paused = null; $("tpause").textContent = "Pause";
+  $("timer").className = "show up wod"; clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
   cancelPlanned(); if (cap) planBeep(cap); keepAwake(true);
 }
 function tickUp() {
@@ -512,8 +541,20 @@ function tick() {
   $("tbar").style.width = (100 - ms / (tLen * 1000) * 100) + "%";
   if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter!"; beep(); keepAwake(false); }
 }
+/* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
+let paused = null;
+$("tpause").addEventListener("click", () => {
+  const t = $("timer");
+  if (!paused) {
+    paused = {at: Date.now()}; clearInterval(tInt); cancelPlanned(); t.classList.add("paused"); $("tpause").textContent = "Weiter";
+  } else {
+    const gap = Date.now() - paused.at; paused = null; t.classList.remove("paused"); $("tpause").textContent = "Pause"; unlockAudio();
+    if (tUp) { tUp.start += gap; tInt = setInterval(tickUp, 250); tickUp(); if (tUp.cap && !tUp.capped) planBeep(tUp.cap - (Date.now() - tUp.start) / 1000); }
+    else { tEnd += gap; tInt = setInterval(tick, 250); tick(); planBeep((tEnd - Date.now()) / 1000); }
+  }
+});
 function adjust(sec) {
-  if (tUp) return;
+  if (tUp || pre || paused) return;
   if ($("timer").classList.contains("end")) { if (sec < 0) return; unlockAudio(); tEnd = Date.now(); tLen = sec; $("timer").className = "show"; clearInterval(tInt); tInt = setInterval(tick, 250); keepAwake(true); }
   else tLen = Math.max(1, tLen + sec);
   tEnd += sec * 1000; tick();
@@ -522,7 +563,8 @@ function adjust(sec) {
 $("tplus").addEventListener("click", () => adjust(15));
 $("tminus").addEventListener("click", () => adjust(-15));
 $("tstop").addEventListener("click", () => {
-  clearInterval(tInt); $("timer").className = ""; cancelPlanned(); keepAwake(false);
+  if (paused && tUp) tUp.start += Date.now() - paused.at; // Pausenzeit zählt nicht mit
+  paused = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned(); keepAwake(false);
   if (tUp) { // gestoppte Zeit als Ergebnis eintragen, wenn das Feld noch leer ist
     const s = Math.floor((Date.now() - tUp.start) / 1000), [, d] = sched[ui.i];
     if (s >= 30 && !cell(ui.w, d, tUp.e, 0)[0]) { setCell(tUp.e, 0, 0, tUp.capped ? "Limit (" + mmss(tUp.cap) + ")" : mmss(s)); save(true); const y = window.scrollY; render(); window.scrollTo({top: y}); }
