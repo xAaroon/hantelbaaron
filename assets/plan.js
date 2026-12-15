@@ -634,8 +634,8 @@ function intro() {
     slides.push(`<div class="k">Letzter Schritt</div>
       <h2>Ab auf den<br><em>Home-Bildschirm.</em></h2>
       <p class="lead">Dann hast du den Plan wie eine App auf dem Handy.</p>
-      <div class="ostabs" role="tablist"><button role="tab" data-os="ios" aria-selected="${ios}">iPhone</button><button role="tab" data-os="android" aria-selected="${!ios}">Android</button></div>
-      ${list(IOS_STEPS, "ios", "In Safari. Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "In Chrome.")}`);
+      <div class="ostabs" role="tablist"><button role="tab" data-os="ios" aria-selected="${ios}">iPhone<small>Safari</small></button><button role="tab" data-os="android" aria-selected="${!ios}">Android<small>Chrome</small></button></div>
+      ${list(IOS_STEPS, "ios", "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.")}`);
   }
 
   let i = 0;
