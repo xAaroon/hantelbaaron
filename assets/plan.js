@@ -10,6 +10,7 @@ const P = window.PLAN;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ICON = {
+  hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M16 3v3M14.5 4.5h3M20 8v2M19 9h2"/></svg>',
@@ -104,6 +105,7 @@ function markDone() { // Tag merken, an dem eine Einheit fertig wurde (für die 
   const [, d] = sched[ui.i]; if (!d) return;
   const key = k(ui.w, d), [a, b] = progress(ui.w, d), f = S._fin = S._fin || {};
   if (a >= b) { if (!f[key]) f[key] = todayStr(); } else delete f[key];
+  const ds = S._date = S._date || {}; if (!ds[key]) ds[key] = todayStr(); // Tag des ersten Eintrags (für den Verlauf)
 }
 
 function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans (S._prev)
@@ -224,7 +226,8 @@ function setCell(name, j, f, v) {
 const days = P.days;
 document.body.innerHTML = `
 <header class="hd"><div class="wrap">
-  <a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a>
+  <div class="hdrow"><a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a>
+  <button class="histbtn" id="histopen" aria-label="Verlauf: vergangene Einheiten">${ICON.hist}Verlauf</button></div>
   <h1>${esc(P.title)}</h1>
   <div class="weeks" id="weeks" role="tablist" aria-label="Woche"></div>
   <div class="days" id="days" role="tablist" aria-label="Wochentag"></div>
@@ -661,6 +664,46 @@ function intro() {
   show(0);
 }
 $("introopen").addEventListener("click", intro);
+
+/* ---------- Verlauf: alle Einheiten mit Einträgen, neueste zuerst ---------- */
+function history() {
+  const fmtDate = t => { const [y, m, d] = t.split("-"); return `${+d}.${+m}.`; };
+  const cards = [];
+  for (let x = sessions.length - 1; x >= 0; x--) {
+    const [w, d] = sessions[x], day = S[k(w, d)] || {}, rows = [];
+    for (const e of exs(w, d)) {
+      const en = day[e.n];
+      if (e.m) {
+        const c = (en && en.s && en.s[0]) || [];
+        if (c[0] || c[1] || c[2]) rows.push(`<li><b>${esc(spec(w, e).n)}</b><span>${c[0] ? esc(c[0]) : "erledigt"}${c[1] ? ` · Gefühl ${esc(c[1])}/10` : ""}</span></li>`);
+        continue;
+      }
+      if (!en) continue;
+      const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
+      if (!sets.length) continue;
+      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => `${esc(c[0] || "–")}&nbsp;kg × ${esc(c[1] || "–")}`).join(" · ")}</span></li>`);
+    }
+    if (!rows.length) continue;
+    const i = sched.findIndex(([, y]) => y === d), t = (S._fin || {})[k(w, d)] || (S._date || {})[k(w, d)], [a, b] = progress(w, d);
+    cards.push(`<article class="hc"><div class="hc-hd"><div><div class="ey">Woche ${w} · Tag ${i + 1}${t ? " · " + fmtDate(t) : ""}</div>
+      <h3>${esc(days[d].t)}</h3></div>${a >= b ? `<span class="ok">fertig</span>` : ""}</div>
+      <ul>${rows.join("")}</ul><button class="hc-go" data-hw="${w}" data-hi="${i}">Einheit öffnen</button></article>`);
+  }
+  const el = document.createElement("div"); el.id = "hist"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Verlauf");
+  el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Verlauf</h2><button class="hx" aria-label="Schließen">✕</button></div>
+    ${cards.length ? cards.join("") : `<p class="hempty">Hier steht, was du in den letzten Einheiten eingetragen hast. Bisher ist noch nichts drin.</p>`}</div>`;
+  const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); };
+  const esc_ = ev => { if (ev.key === "Escape") close(); };
+  el.addEventListener("click", ev => {
+    if (ev.target.closest(".hx")) return close();
+    const g = ev.target.closest(".hc-go");
+    if (g) { ui.w = +g.dataset.hw; ui.i = +g.dataset.hi; close(); save(); render(); window.scrollTo({top: 0}); }
+  });
+  document.addEventListener("keydown", esc_);
+  document.documentElement.style.overflow = "hidden";
+  document.body.appendChild(el);
+}
+$("histopen").addEventListener("click", history);
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 
