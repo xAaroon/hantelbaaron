@@ -721,9 +721,14 @@ $("view").addEventListener("click", ev => {
       if (box) box.querySelectorAll("[data-x]").forEach(x => { if (!x.value && x.dataset.pv) setExtra(name, +x.dataset.x, +x.dataset.f, x.dataset.pv, x.dataset.kind); });
     }
     setCell(name, j, 2, now); save(true);
-    const pr = progress(ui.w, d), end = now && S._run && S._run.k === k(ui.w, d) && pr[0] === pr[1]; // letzter Haken beendet die Trainingszeit
+    const pr = progress(ui.w, d), key = k(ui.w, d);
+    // Erster Haken des Tages startet die Trainingszeit von selbst (a = von selbst gestartet)
+    const auto = now && !c.dataset.wo && pr[0] === 1 && pr[1] > 1 && !S._run && !(S._dur || {})[key];
+    if (auto) { S._run = {k: key, t: Date.now(), a: 1}; save(true); }
+    let end = now && S._run && S._run.k === key && pr[0] === pr[1]; // letzter Haken beendet sie
+    if (end && S._run.a && runSec() < 300) { delete S._run; save(true); end = false; $("tstop").click(); } // nur nachgetragen, nicht trainiert → keine Zeit speichern
     if (end) runEnd();
-    const y = window.scrollY; render(); window.scrollTo({top: y});
+    const y = window.scrollY; render(); window.scrollTo({top: y}); runFloat();
     if (end) { $("tstop").click(); runFloat(); runSheet("end"); } // alles abgehakt: Trainingszeit und laufende Pause sofort aus
     if (now && !c.dataset.wo) {
       const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
@@ -1074,7 +1079,7 @@ function intro(only) {
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
         <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, tipp auf die Zahl und ändere sie.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht. Beim ersten Haken startet auch die Trainingszeit.</p></li>
         <li><i class="mk">4</i><p><b>Steht „↑ KG“ neben der Übung, nimm mehr Gewicht.</b> Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg. Du hast letztes Mal überall das obere Ende geschafft.</p></li>
       </ol>`);
   }
