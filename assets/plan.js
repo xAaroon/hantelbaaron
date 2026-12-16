@@ -330,7 +330,7 @@ function renderWorkout(w, d, e, i) {
 }
 
 /* RIR antippen: eintragen, wie hart der Satz wirklich war. Weicht es ab, steht das Ziel klein darunter. */
-const rirCol = v => { const n = parseInt(v, 10); return isNaN(n) ? "" : n <= 1 ? " r-hi" : n <= 3 ? " r-mid" : " r-lo"; }; // 0 und 1 rot, 2 und 3 orange, ab 4 grün
+const rirCol = v => { const n = parseInt(v, 10); return isNaN(n) ? "" : n <= 1 ? " r-hi" : n === 2 ? " r-mid" : " r-lo"; }; // 0 und 1 rot, 2 orange, ab 3 grün
 function rirBtn(name, j, plan, real) {
   const diff = real != null && real !== "" && real !== String(plan);
   return `<button class="rir${diff ? " diff" : ""}${rirCol(diff ? real : plan)}" data-rir="${j}" data-e="${esc(name)}" data-plan="${esc(plan)}" aria-label="Satz ${j + 1}, RIR ${esc(diff ? real : plan)}${diff ? `, Ziel war ${esc(plan)}` : ""}, antippen zum Ändern">${esc(diff ? real : plan)}${diff ? `<small>Ziel ${esc(plan)}</small>` : ""}</button>`;
