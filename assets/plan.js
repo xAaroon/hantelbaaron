@@ -827,28 +827,24 @@ $("tstop").addEventListener("click", () => {
 });
 
 /* ---------- Workout-Timer bildschirmfüllend ----------
-   Spiegelt nur die Leiste unten (Ziffern, Zustand, Knöpfe). Eine Webseite darf das iPhone nicht ins Querformat zwingen,
-   deshalb drehen wir den Inhalt selbst. Dreht man das Handy wirklich, richtet sich die Anzeige danach. */
+   Spiegelt nur die Leiste unten (Ziffern, Zustand, Knöpfe). Dreht man das Handy, richtet sich die Anzeige danach. */
 function bigTimer() {
   if ($("big")) return;
   const el = document.createElement("div"); el.id = "big"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Timer groß");
   el.innerHTML = `<div class="bi"><div class="bh"><div><b></b><small></small></div><button data-b="min" aria-label="Timer verkleinern">${chev("M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6")}</button></div>
     <div class="bt"><span></span></div><div class="bp"><i></i></div>
-    <div class="bb"><button data-b="turn"></button><button data-b="pause"></button><button data-b="stop"></button></div></div>`;
+    <div class="bb"><button data-b="pause"></button><button data-b="stop"></button></div></div>`;
   document.body.appendChild(el);
-  const q = x => el.querySelector(x), bi = q(".bi"), num = q(".bt span"), isLand = () => el.clientWidth > el.clientHeight;
-  let real = isLand(), land = real, len = 0, seen = "";
+  const q = x => el.querySelector(x), bi = q(".bi"), num = q(".bt span");
+  let len = 0, seen = "";
   const txt = (n, t) => { if (n.textContent !== t) n.textContent = t; };
   const size = () => { // Ziffern so groß, wie es Breite und Höhe erlauben
     const box = q(".bt"); num.style.fontSize = "100px";
     num.style.fontSize = Math.floor(Math.min(box.clientWidth / num.offsetWidth * 100, box.clientHeight / 80 * 100, 560)) + "px";
   };
   const layout = () => {
-    const now = isLand(); if (now !== real) { real = now; land = now; } // Handy wirklich gedreht
-    const turned = land !== real, w = el.clientWidth, h = el.clientHeight; seen = w + "x" + h;
-    el.className = (land ? "land" : "port") + (turned ? " turned" : "");
-    bi.style.width = (turned ? h : w) + "px"; bi.style.height = (turned ? w : h) + "px";
-    q('[data-b="turn"]').innerHTML = chev(land ? "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" : "M3 8v8a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z") + (land ? "Hochkant" : "Quer");
+    const w = el.clientWidth, h = el.clientHeight; seen = w + "x" + h;
+    el.classList.toggle("land", w > h);
     size();
   };
   const close = () => { el.remove(); removeEventListener("resize", layout); document.removeEventListener("keydown", key); document.documentElement.style.overflow = ""; };
@@ -868,8 +864,7 @@ function bigTimer() {
   };
   el.addEventListener("click", ev => {
     const b = ev.target.closest("[data-b]"); if (!b) return;
-    if (b.dataset.b === "min") close(); else if (b.dataset.b === "turn") { land = !land; layout(); }
-    else if (b.dataset.b === "pause") $("tpause").click(); else { close(); $("tstop").click(); }
+    if (b.dataset.b === "min") close(); else if (b.dataset.b === "pause") $("tpause").click(); else { close(); $("tstop").click(); }
   });
   el.addEventListener("touchmove", ev => ev.preventDefault(), {passive: false});
   addEventListener("resize", layout); document.addEventListener("keydown", key); document.documentElement.style.overflow = "hidden";
