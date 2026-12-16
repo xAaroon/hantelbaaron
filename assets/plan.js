@@ -1309,7 +1309,8 @@ function hbBoot(boot, ms = 1300) { // Logo noch kurz stehen lassen, dann ausblen
 const HB_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const HB_AND = /Android/.test(navigator.userAgent);
 let hbPrompt = null; // Android: Installation direkt per Knopf
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); hbPrompt = e; const b = document.getElementById("inst"); if (b) b.hidden = false; });
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); hbPrompt = e; const b = document.querySelector("#intro.inst"); if (b) b.classList.add("can"); });
+addEventListener("appinstalled", () => { const b = document.getElementById("inst"); if (b) { b.textContent = "Installiert ✓"; b.disabled = true; } });
 function hbNeedsInstall() {
   const app = navigator.standalone || ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches);
   return (HB_IOS || HB_AND) && !app && !/[?&]ansicht=1/.test(location.search);
@@ -1318,21 +1319,34 @@ function hbInstall(plan, start) {
   const boot = document.querySelector(".boot"), svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const plus = svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>'), ok = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
   const open = ["<b>App öffnen</b>, dort geht es weiter", '<img src="/assets/wappen.svg" alt="" width="26" height="29">'];
-  const steps = HB_IOS ? [["Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b>☰</b></small>", svg('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')],
-      ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
-      ["<b>„Zum Home-Bildschirm“</b>", plus], ["Oben rechts <b>„Hinzufügen“</b>", ok], open]
-    : [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],
-      ["<b>„Zum Startbildschirm hinzufügen“</b>", plus], ["<b>„Installieren“</b> bestätigen", ok], open];
-  const note = HB_IOS ? (/Safari\//.test(navigator.userAgent) ? "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg." : "Klappt nur in <b>Safari</b>. Öffne den Link dort.")
-    : "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.";
-  document.body.innerHTML = `<div id="intro" class="inst"><div class="in"><div class="sl">
+  const dots = v => svg([5, 12, 19].map(x => `<circle cx="${v ? 12 : x}" cy="${v ? x : 12}" r="1.6" fill="currentColor"/>`).join("")), bars = svg('<path d="M5 7h14M5 12h14M5 17h9"/>');
+  const share = svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>');
+  /* Jeder Browser hat das Menü woanders, deshalb eigene Schritte. Geöffnet aus Instagram, Facebook usw. geht es gar nicht → Link kopieren. */
+  const ua = navigator.userAgent, inApp = /Instagram|FBAN|FBAV|GSA\/|Snapchat|TikTok|musical_ly|LinkedInApp|; wv\)/.test(ua) || (HB_IOS && !/Safari\//.test(ua));
+  const kind = inApp ? "inapp" : HB_IOS ? (/CriOS/.test(ua) ? "ios-chrome" : /FxiOS|EdgiOS|OPT\/|DuckDuckGo|Brave/.test(ua) ? "ios-other" : "safari") : /SamsungBrowser/.test(ua) ? "samsung" : "android";
+  const main = HB_IOS ? "Safari" : "Chrome", addIos = [["<b>„Zum Home-Bildschirm“</b><small>Nicht da? Erst auf <b>Mehr</b></small>", plus], ["Oben rechts <b>„Hinzufügen“</b>", ok], open];
+  const steps = {
+    safari: [["Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b>☰</b></small>", dots()], ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", share], ["<b>„Zum Home-Bildschirm“</b>", plus], ["Oben rechts <b>„Hinzufügen“</b>", ok], open],
+    "ios-chrome": [["In der Adressleiste auf <b>Teilen</b>", share], ...addIos],
+    "ios-other": [["Im Menü auf <b>Teilen</b>", share], ...addIos],
+    android: [["Oben rechts auf <b>⋮</b> tippen", dots(1)], ["<b>„Zum Startbildschirm hinzufügen“</b><small>Heißt manchmal auch <b>„Installieren“</b></small>", plus], ["<b>„Installieren“</b> bestätigen", ok], open],
+    samsung: [["Unten rechts auf <b>☰</b> tippen", bars], ["<b>„Seite hinzufügen zu“</b>", plus], ["<b>„Startbildschirm“</b>, dann <b>„Hinzufügen“</b>", ok], open],
+    inapp: [[`<b>${main}</b> öffnen`, svg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>')], ["Link in die <b>Adressleiste</b> einfügen", ok]]
+  }[kind];
+  const note = {safari: "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.", "ios-chrome": "Klappt es nicht? Öffne den Link in <b>Safari</b>.", "ios-other": "Klappt es nicht? Öffne den Link in <b>Safari</b>.", android: "", samsung: "", inapp: "In diesem Fenster lässt sich die App nicht hinzufügen."}[kind];
+  document.body.innerHTML = `<div id="intro" class="inst${hbPrompt ? " can" : ""}"><div class="in"><div class="sl">
     <div class="k"></div><h2>Ab auf den<br><em>${HB_IOS ? "Home-Bildschirm." : "Startbildschirm."}</em></h2>
     <p class="lead">Dein Plan läuft als App. Leg sie dir zuerst auf ${HB_IOS ? "den Home-Bildschirm" : "den Startbildschirm"}.</p>
-    <button class="btn go" id="inst"${hbPrompt ? "" : " hidden"}>App installieren</button>
+    <button class="btn go" id="inst">App installieren</button>${inApp ? '<button class="btn go" id="cplink">Link kopieren</button>' : ""}
     <ol class="steps">${steps.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
-    <p class="fine">${note}</p>${HB_AND && !("onbeforeinstallprompt" in window) ? '<button class="btn ghost" id="noinst">Klappt nicht? Im Browser öffnen</button>' : ""}</div></div></div>`;
+    ${note ? `<p class="fine">${note}</p>` : ""}${HB_AND && !("onbeforeinstallprompt" in window) ? '<button class="btn ghost" id="noinst">Klappt nicht? Im Browser öffnen</button>' : ""}</div></div></div>`;
   document.querySelector(".inst .k").textContent = plan.title || "Dein Plan";
   document.getElementById("inst").onclick = () => { if (hbPrompt) hbPrompt.prompt(); };
+  const cp = document.getElementById("cplink");
+  if (cp) cp.onclick = () => {
+    const done = () => { cp.textContent = "Kopiert ✓"; }, old = () => { const t = document.createElement("textarea"); t.value = location.href; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); done(); };
+    navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(location.href).then(done, old) : old();
+  };
   const no = document.getElementById("noinst"); if (no) no.onclick = start; // nur Browser, die keine Apps installieren können
   if (boot) hbBoot(boot, 2000); // Aarons Wunsch: hier 2 Sekunden
 }
@@ -1372,8 +1386,19 @@ function hbInstall(plan, start) {
       return call("hb_save", {p_data: {v: 2, m: o.m, S: o.S}}).then(() => { o.dirty = false; localStorage.setItem(plan.key, JSON.stringify(o)); });
     }).catch(() => {});
   };
-  const msg = t => { document.body.innerHTML = `<main class="wrap" style="padding:48px 18px;text-align:center"><img src="/assets/wappen.svg" alt="" width="48" height="55"><p style="margin-top:16px">${t}</p></main>`; };
-  if (!code || !C.url || !C.key) { const c = cached(); return c ? go(c) : msg("Dieser Plan ist privat. Bitte öffne ihn über deinen persönlichen Link."); }
+  const msg = t => { document.body.innerHTML = `<main class="wrap" style="padding:48px 18px;text-align:center"><img src="/assets/wappen.svg" alt="" width="48" height="55" style="display:block;margin:0 auto"><p style="margin-top:16px">${t}</p></main>`; };
+  const ask = t => { // falls ein Browser den Code beim Hinzufügen zum Home-Bildschirm verliert
+    msg(t); const m = document.querySelector("main");
+    m.insertAdjacentHTML("beforeend", '<input id="lk" class="lk" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://hantelbaaron.de/…" aria-label="Persönlicher Link"><button class="btn lkb" id="lkb">Plan öffnen</button>');
+    document.getElementById("lkb").onclick = () => {
+      const v = document.getElementById("lk").value.trim(), k = v.match(/[#&]k=([\w-]+)/), p = v.match(/[?&]p=([a-z0-9-]+)/) || v.match(/hantelbaaron\.de\/(?!plan\/)([a-z0-9-]+)\//);
+      if (!k) { m.querySelector("p").textContent = "Das ist nicht der ganze Link. Kopier ihn nochmal komplett."; return; }
+      const id = p ? p[1] : P0.id; try { localStorage.setItem("hb-" + id + "-code", k[1]); } catch (e) {}
+      if (id === P0.id) { history.replaceState(null, "", location.pathname + location.search + "#k=" + k[1]); location.reload(); }
+      else location.href = (/^(aaron|rudi)$/.test(id) ? "/" + id + "/" : "/plan/?p=" + id) + "#k=" + k[1];
+    };
+  };
+  if (!code || !C.url || !C.key) { const c = cached(); return c ? go(c) : ask("Füg einmal den Link ein, den du von mir bekommen hast."); }
   window.HB_PK = PK;
   const have = cached(); if (have) return go(have); // schon mal geöffnet → sofort zeigen, Änderungen holt pull() im Hintergrund
   // erstes Öffnen: Das Logo steht schon da (class="boot"), bis der Plan geladen ist
