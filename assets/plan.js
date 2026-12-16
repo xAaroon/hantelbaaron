@@ -235,12 +235,15 @@ function setExtra(name, j, f, v, kind) { // Zusatz zum letzten Satz (Drop-Set, H
 if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("app"); // vom Home-Bildschirm geöffnet
 /* ---------- Grundgerüst ---------- */
 const days = P.days;
+const chev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 document.body.innerHTML = `
 <header class="hd"><div class="wrap">
-  <div class="hdrow"><a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a>
-</div>
-  <h1>${esc(P.title)}</h1>
-  <div class="weeks" id="weeks" role="tablist" aria-label="Woche"></div>
+  <div class="hdrow"><a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a><h1>${esc(P.title)}</h1></div>
+  <div class="wkbar"><button id="wprev" class="wa" aria-label="Eine Woche zurück">${chev("M15 5l-7 7 7 7")}</button>
+    <button id="wsel" class="wsel" aria-expanded="false" aria-controls="weeks"></button>
+    <button id="wnext" class="wa" aria-label="Eine Woche weiter">${chev("M9 5l7 7-7 7")}</button></div>
+  <div class="wsegs" id="wsegs" aria-hidden="true"></div>
+  <div class="weeks" id="weeks" role="tablist" aria-label="Alle Wochen" hidden></div>
   <div class="days" id="days" role="tablist" aria-label="Wochentag"></div>
 </div></header>
 <main class="wrap">
@@ -256,8 +259,13 @@ document.body.innerHTML = `
 
 /* ---------- Ansicht ---------- */
 function renderNav() {
+  /* Kopf: eine Zeile für die Woche, darunter ein Strich je Woche. Antippen klappt die Übersicht aller Wochen auf. */
+  const doneW = P.weeks.map((x, i) => { const w = i + 1; return sched.every(([, d]) => { if (!d) return true; const [a, b] = progress(w, d); return a === b; }); });
+  $("wsel").innerHTML = `<span><b>Woche ${ui.w}</b> von ${W}</span><small>${esc(week(ui.w).l)}</small>${chev("M6 9l6 6 6-6")}`;
+  $("wprev").disabled = ui.w <= 1; $("wnext").disabled = ui.w >= W;
+  $("wsegs").innerHTML = P.weeks.map((x, i) => `<i class="${i + 1 === ui.w ? "on" : doneW[i] ? "done" : x.r === "deload" ? "dl" : ""}"></i>`).join("");
   $("weeks").innerHTML = P.weeks.map((x, i) => {
-    const w = i + 1, all = sched.every(([, d]) => { if (!d) return true; const [a, b] = progress(w, d); return a === b; });
+    const w = i + 1, all = doneW[i];
     return `<button class="wk${w === ui.w ? " on" : ""}${all ? " done" : ""}${x.r === "deload" ? " dl" : ""}" role="tab" aria-selected="${w === ui.w}" data-w="${w}"><b>${w}</b>${esc(x.l)}</button>`;
   }).join("");
   const nx = sessions.find(([w, d]) => { const [a, b] = progress(w, d); return a < b; }) || [];
@@ -268,14 +276,12 @@ function renderNav() {
     return `<button class="day${i === ui.i ? " on" : ""}${next ? " today" : ""}${full ? " full" : ""}" role="tab" aria-selected="${i === ui.i}" data-i="${i}" aria-label="Tag ${n}: ${esc(days[d].t)}">
       <span class="wd">Tag ${n}</span><span class="dn">${esc(days[d].s || days[d].t)}</span><span class="bar"><i style="width:${Math.round(a / b * 100)}%"></i></span></button>`;
   }).join("");
-  const on = $("weeks").querySelector(".on");
-  if (on) on.scrollIntoView({block: "nearest", inline: "center"});
 }
 
 function renderRest() {
   const next = sched.slice(ui.i + 1).concat(sched.slice(0, ui.i + 1)).find(([, d]) => d);
   $("view").innerHTML = `
-  <div class="sess"><div class="ey">Woche ${ui.w} · Tag ${dayNo(ui.i)}</div><h2>Pause</h2></div>
+  <div class="sess"><h2>Pause</h2></div>
   <div class="restday">${ICON.moon}<h3>Pausentag</h3>
     ${next ? `<button class="btn ghost" data-go="${sched.indexOf(next)}">Nächste Einheit: ${esc(days[next[1]].t)}</button>` : ""}
   </div>`;
@@ -337,7 +343,7 @@ function extraRows(w, d, e, tq, n, label, lt, ok) {
 function renderSession() {
   const w = ui.w, [wd, d] = sched[ui.i], list = exs(w, d), [ok, tot] = progress(w, d), wk = week(w);
   const wo = isWorkoutDay(w, d);
-  let h = `<div class="sess"><div class="ey">Woche ${w} · Tag ${dayNo(ui.i)} · ${esc(wk.l)}</div>
+  let h = `<div class="sess">
     <div class="sess-t"><div><h2>${esc(days[d].t)}</h2>
     <div class="meta">${wo ? esc(days[d].f || "") : list.length + " Übungen"}</div></div>
     <span class="dur" aria-label="Dauer etwa ${minutes(w, d)} Minuten">${ICON.clock}≈ ${minutes(w, d)} Min</span></div>
@@ -391,9 +397,13 @@ function render() {
 }
 
 /* ---------- Bedienung ---------- */
+const weekList = open => { $("weeks").hidden = !open; $("wsel").setAttribute("aria-expanded", open); };
+$("wsel").addEventListener("click", () => weekList($("weeks").hidden));
+$("wprev").addEventListener("click", () => { if (ui.w > 1) { ui.w--; save(); render(); } });
+$("wnext").addEventListener("click", () => { if (ui.w < W) { ui.w++; save(); render(); } });
 $("weeks").addEventListener("click", ev => {
   const b = ev.target.closest("[data-w]"); if (!b) return;
-  ui.w = +b.dataset.w; save(); render();
+  ui.w = +b.dataset.w; weekList(false); save(); render();
 });
 $("days").addEventListener("click", ev => {
   const b = ev.target.closest("[data-i]"); if (!b) return;
