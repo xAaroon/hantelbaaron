@@ -1299,9 +1299,9 @@ if (last && last.y) { try { history.scrollRestoration = "manual"; } catch (e) {}
 bootOut(); pull();
 }
 
-function hbBoot(boot) { // Logo noch kurz stehen lassen, dann ausblenden
+function hbBoot(boot, ms = 1300) { // Logo noch kurz stehen lassen, dann ausblenden
   document.body.appendChild(boot);
-  setTimeout(() => { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); }, Math.max(400, 1300 - performance.now()));
+  setTimeout(() => { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); }, Math.max(400, ms - performance.now()));
 }
 
 /* ---------- Im Handy-Browser: nur die Anleitung für den Home-Bildschirm ----------
@@ -1334,7 +1334,7 @@ function hbInstall(plan, start) {
   document.querySelector(".inst .k").textContent = plan.title || "Dein Plan";
   document.getElementById("inst").onclick = () => { if (hbPrompt) hbPrompt.prompt(); };
   const no = document.getElementById("noinst"); if (no) no.onclick = start; // nur Browser, die keine Apps installieren können
-  if (boot) hbBoot(boot);
+  if (boot) hbBoot(boot, 3000); // Aarons Wunsch: hier 3 Sekunden
 }
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
