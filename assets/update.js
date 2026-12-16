@@ -19,17 +19,17 @@
 })();
 /* Hantelbaaron – neue Version laden, ohne dass man davon etwas merkt.
    Jede Seite trägt <meta name="hb-version">. Weicht /assets/version.json davon ab, wird die neue Fassung
-   im Hintergrund komplett in den Offline-Speicher geladen. Erst dann startet die App einmal kurz neu. */
+   im Hintergrund komplett in den Offline-Speicher geladen und gilt ab dem nächsten Öffnen. Sichtbar neu geladen wird nie
+   (das sah wie Flackern aus) – außer die App lag über 10 Minuten im Hintergrund. */
 (function () {
   var meta = document.querySelector('meta[name="hb-version"]');
   if (!meta || !window.fetch) return;
   if (/[?&]u=/.test(location.search)) { var l = new URL(location.href); l.searchParams.delete("u"); history.replaceState(null, "", l.toString()); } // Adresse sauber halten
-  var mine = meta.content, busy = false, tries = 0;
-  // Anleitung zum Hinzufügen (#intro.inst) darf neu laden: das iPhone übernimmt beim Anlegen des Symbols, was die geöffnete Seite vorgibt.
+  var mine = meta.content, busy = false, tries = 0, ready = "", away = 0;
   // Nicht mitten in etwas neu starten: laufendes Training (dann erst beim nächsten Öffnen), Zahlenfeld, Pausenuhr, offene Fenster, Texteingabe, Coach mit ungespeicherten Änderungen
   function idle() {
     var a = document.activeElement;
-    return !document.documentElement.classList.contains("running") && !document.querySelector("#pad,#timer.show,#intro:not(.inst),#big,#rirs,#hist") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(window.hbBusy && window.hbBusy());
+    return !document.documentElement.classList.contains("running") && !document.querySelector("#pad,#timer.show,.boot,#intro,#big,#rirs,#hist") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(window.hbBusy && window.hbBusy());
   }
   window.hbRestart = function (key, go) { // je Anlass höchstens einmal
     try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
@@ -43,7 +43,7 @@
   function load(v) {
     if (busy) return; busy = true;
     var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
-    if (!sw || !window.caches) { window.hbRestart("hb-upd-" + v, function () { location.replace(fresh(v).toString()); }); return; }
+    if (!sw || !window.caches) return; // ohne Offline-Speicher kommt die Seite sowieso frisch aus dem Netz
     var u = fresh(v), html; u.hash = "";
     fetch(u.toString(), {cache: "no-store"}).then(function (r) { return r.text(); }).then(function (t) {
       if (t.indexOf('name="hb-version" content="' + v + '"') < 0) throw 0; // Server liefert noch die alte Seite
@@ -58,7 +58,7 @@
       }).then(function () { return c.keys(); }).then(function (ks) { // alte Fassungen aufräumen
         ks.forEach(function (k) { var m = k.url.match(/\?v=(\d+)$/); if (m && m[1] !== v && m[1] !== mine) c.delete(k); });
       });
-    }).then(function () { window.hbRestart("hb-upd-" + v); })
+    }).then(function () { ready = v; })
       .catch(function () { busy = false; if (++tries < 5) setTimeout(check, 15000); });
   }
   function check() {
@@ -68,6 +68,12 @@
       .catch(function () {});
   }
   check();
+  // Merkzeichen für sw.js: Hier läuft die App vom Home-Bildschirm → Seite sofort aus dem Speicher. Im Browser kommt sie immer frisch aus dem Netz.
+  if (window.caches && (navigator.standalone || matchMedia("(display-mode: standalone)").matches)) caches.open("hb-app-1").then(function (c) { return c.put("/hb-app", new Response("1")); }).catch(function () {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {}); // Plan auch ohne Netz öffnen
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") { away = Date.now(); return; }
+    if (ready && away && Date.now() - away > 6e5 && idle()) { window.hbRestart("hb-upd-" + ready); return; }
+    check();
+  });
 })();

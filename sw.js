@@ -1,5 +1,6 @@
 /* Hantelbaaron – Offline-Speicher: Der Plan öffnet sich auch ohne Netz (z. B. im Keller-Gym).
-   Seiten: sofort aus dem Speicher, wenn vorhanden. Neue Fassungen holt assets/update.js im Hintergrund (Aufruf mit ?u=… geht immer ins Netz).
+   Seiten in der App vom Home-Bildschirm (Merkzeichen /hb-app): sofort aus dem Speicher, neue Fassungen holt assets/update.js im Hintergrund.
+   Seiten im Browser: immer frisch aus dem Netz, Speicher nur ohne oder bei sehr langsamem Netz. Sonst legt man das Symbol mit einer alten Seite an.
    Dateien unter /assets/ (mit ?v=Version): aus dem Speicher, sonst Netz.
    version.json und die Datenbank (Supabase) laufen immer übers Netz. */
 const CACHE = "hb-app-1";
@@ -17,9 +18,9 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       const key = new Request(u.origin + u.pathname); // ohne ?u=… und #k=…
-      if (!u.searchParams.has("u")) { const hit = await caches.match(key); if (hit) return hit; }
+      if (!u.searchParams.has("u") && await caches.match("/hb-app")) { const hit = await caches.match(key); if (hit) return hit; }
       try {
-        const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error("langsam")), 4000))]);
+        const res = await Promise.race([fetch(req.url, {cache: "no-cache", redirect: "manual", credentials: "same-origin"}), new Promise((_, rej) => setTimeout(() => rej(new Error("langsam")), 4000))]);
         if (res && (res.ok || res.status === 404)) e.waitUntil(put(key, res.clone()));
         return res;
       } catch (err) {
