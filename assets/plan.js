@@ -1334,7 +1334,7 @@ function hbInstall(plan, start) {
   document.querySelector(".inst .k").textContent = plan.title || "Dein Plan";
   document.getElementById("inst").onclick = () => { if (hbPrompt) hbPrompt.prompt(); };
   const no = document.getElementById("noinst"); if (no) no.onclick = start; // nur Browser, die keine Apps installieren können
-  if (boot) hbBoot(boot, 3000); // Aarons Wunsch: hier 3 Sekunden
+  if (boot) hbBoot(boot, 2000); // Aarons Wunsch: hier 2 Sekunden
 }
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
