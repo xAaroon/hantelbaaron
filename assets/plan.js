@@ -1279,33 +1279,43 @@ function techPage(tapped) {
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 
-/* Logo: bei jedem echten Öffnen der App kurz zeigen. Nicht bei laufendem Training und nicht, wenn die App sich nur selbst neu lädt. */
+/* Logo: nur zeigen, wenn die App länger nicht offen war. Nicht bei laufendem Training, nicht kurz nach dem letzten Mal, nicht beim Selbst-Neuladen. */
 function bootOut() {
   let again = false; try { again = !!sessionStorage.getItem("hb-boot"); sessionStorage.setItem("hb-boot", "1"); } catch (e) {}
   if (!boot) return;
-  if (again || S._run) return boot.remove();
-  hbBoot(boot);
+  if (again) return boot.remove();
+  if (!S._run && !last) return hbBoot(boot);
+  const t0 = Date.now(), full = () => Math.max(screen.width, screen.height) - innerHeight < 20; // gleich weiter, sobald das Fenster seine volle Höhe hat (sonst zuckt es)
+  (function go() { if (!navigator.standalone || full() || Date.now() - t0 > 400) { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); } else setTimeout(go, 30); })();
 }
 /* iPhone beendet Apps im Hintergrund gern. Deshalb beim Verlassen merken, wo man war, und beim Öffnen genau dort weitermachen:
-   gleicher Tag, gleiche Stelle, laufende Satzpause. Gilt 1 Stunde, bei laufendem Training 4 Stunden. */
+   gleicher Tag, gleiche Stelle, laufende Satzpause. Gilt 15 Minuten, bei laufendem Training 4 Stunden. Danach: Logo, Tag der nächsten Einheit, ganz oben. */
+const KEEP = () => (S._run ? 240 : 15) * 6e4;
+let gone = 0;
 const LAST_KEY = "hb-" + P.id + "-last";
 function leave() {
+  if (gone < 0) return; // Neustart nach langer Pause: alte Stelle nicht wieder merken
   const rest = timerRunning() && !tUp && !pre && !wo && tEnd > Date.now() ? {end: tEnd, len: tLen, name: restName} : null;
   try { localStorage.setItem(LAST_KEY, JSON.stringify({t: Date.now(), w: ui.w, i: ui.i, y: window.scrollY, rest})); } catch (e) {}
 }
 addEventListener("pagehide", leave);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") return leave();
+  if (document.visibilityState === "hidden") { gone = Date.now(); return leave(); }
+  if (navigator.standalone && gone > 0 && Date.now() - gone > KEEP() && !(timerRunning() && !tUp)) { // lag lange im Hintergrund → wie frisch geöffnet
+    gone = -1; try { localStorage.removeItem(LAST_KEY); sessionStorage.removeItem("hb-boot"); } catch (e) {}
+    return location.reload();
+  }
   runBar();
   document.body.style.opacity = ".999"; requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.opacity = ""; })); // Bild sicher neu zeichnen, sonst bleibt es auf dem iPhone manchmal schwarz
 });
 let last = null; try { last = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (e) {}
-if (last && !(Date.now() - last.t < (S._run ? 4 : 1) * 36e5 && last.w >= 1 && last.w <= W && sched[last.i])) last = null;
+if (last && !(Date.now() - last.t < KEEP() && last.w >= 1 && last.w <= W && sched[last.i])) last = null;
 goNext(); if (last) { ui.w = last.w; ui.i = last.i; }
 save(); render(); woRestore();
 if (last && last.rest && last.rest.end > Date.now() + 1000 && !wo) startTimer(last.rest.len, last.rest.name, "", last.rest.len - (last.rest.end - Date.now()) / 1000);
 runFloat();
-if (last && last.y) { try { history.scrollRestoration = "manual"; } catch (e) {} window.scrollTo(0, last.y); requestAnimationFrame(() => window.scrollTo(0, last.y)); }
+try { history.scrollRestoration = "manual"; } catch (e) {} // sonst springt der Browser selbst an die alte Stelle
+const y0 = (last && last.y) || 0; window.scrollTo(0, y0); requestAnimationFrame(() => window.scrollTo(0, y0));
 bootOut(); pull();
 }
 
