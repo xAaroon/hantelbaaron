@@ -486,20 +486,20 @@ function runSheet(kind) {
   });
   document.addEventListener("keydown", key_); document.body.appendChild(el);
 }
-/* Leiste unten, solange das Training läuft: immer gleich hoch. In der Satzpause kommt die Pausenuhr (#timer) in dieselbe Leiste,
-   rechts neben die Trainingszeit, an die Stelle von Anhalten/Beenden (dann: auf die Trainingszeit tippen). */
+/* Leiste unten, solange das Training läuft. Kommt eine Satzpause dazu, sitzt die Pausenuhr direkt darüber und diese Zeile wird schmal. */
 const runBar_ = document.createElement("div"); runBar_.id = "run"; runBar_.hidden = true; runBar_.setAttribute("role", "timer"); runBar_.setAttribute("aria-label", "Training läuft");
 runBar_.innerHTML = '<div class="wrap"><div class="t"><div class="tr"><i></i><span class="rt"></span></div><small></small></div><button class="hold"></button><button>Beenden</button></div>'; document.body.appendChild(runBar_);
 runBar_.addEventListener("click", ev => { if (S._run) ev.target.closest(".hold") ? runHold() : runSheet("open"); });
 function runFloat() {
   const on = !!S._run; runBar_.hidden = !on;
-  const tc = $("timer").classList; runBar_.classList.toggle("inrest", tc.contains("show")); runBar_.classList.toggle("ended", tc.contains("end"));
-  if (on) { runBar_.querySelector(".rt").textContent = hms(runSec()); runBar_.querySelector("small").textContent = S._run.p ? "Angehalten" : "Training"; }
+  runBar_.classList.toggle("mini", $("timer").classList.contains("show"));
+  if (on) { runBar_.querySelector(".rt").textContent = hms(runSec()); runBar_.querySelector("small").textContent = (S._run.p ? "Angehalten · " : "Training · ") + (days[S._run.k.split("|")[1]] || {}).t; }
   const held = !!(on && S._run.p), hb = runBar_.querySelector(".hold");
   runBar_.classList.toggle("held", held);
   if (hb.dataset.p !== String(held)) { hb.dataset.p = held; hb.innerHTML = held ? PLAY : PAUSE; hb.setAttribute("aria-label", held ? "Training fortsetzen" : "Training anhalten"); }
   document.documentElement.classList.toggle("running", on);
-  document.documentElement.style.setProperty("--runh", (on ? runBar_.offsetHeight : $("timer").classList.contains("show") ? $("timer").offsetHeight : 0) + "px");
+  document.documentElement.style.setProperty("--runh", on ? runBar_.offsetHeight + "px" : "0px");
+  document.documentElement.style.setProperty("--barh", (on ? runBar_.offsetHeight : 0) + ($("timer").classList.contains("show") ? $("timer").offsetHeight : 0) + "px"); // Platz unter dem Inhalt
 }
 function runTick() {
   if (S._run && S._run.p && Date.now() - S._run.p > 4 * 36e5) { runEnd(); if (!pad.el) reRender(); } // angehalten und vergessen → Zeit bis dahin zählt
@@ -764,7 +764,7 @@ function pip(at, f, len) {
 function preCount(name, then) {
   unlockAudio(); cancelPlanned(); tUp = null; clearInterval(tInt);
   pre = {end: Date.now() + 10000, then, nodes: []};
-  $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los" + tName(name);
+  $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los · " + name;
   $("timer").className = "show pre"; keepAwake(true); runBar();
   const plan = () => { if (!pre || !soundOn || !actx || actx.state !== "running") return;
     try { const base = actx.currentTime + (pre.end - Date.now()) / 1000;
@@ -778,18 +778,17 @@ function preCount(name, then) {
   };
   tickPre(); tInt = setInterval(tickPre, 100);
 }
-const tName = n => S._run ? "" : " · " + n; // neben der Trainingszeit ist kein Platz für den Namen
 function stopPre() { if (!pre) return; pre.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); pre = null; }
 function startTimer(sec, name, what) {
   unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
-  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + tName(name); // in der gemeinsamen Leiste nur „Pause“
+  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + " · " + name;
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
   planBeep(sec); keepAwake(true);
 }
 function startWatch(cap, name, e) {
   unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
-  $("tl").textContent = "Stoppuhr" + tName(name) + (cap && !S._run ? " · Limit " + cap / 60 + " Min" : "");
+  $("tl").textContent = "Stoppuhr · " + name + (cap ? " · Limit " + cap / 60 + " Min" : "");
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = "show up wod"; runBar(); clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
   cancelPlanned(); if (cap) planBeep(cap); keepAwake(true);
@@ -797,7 +796,7 @@ function startWatch(cap, name, e) {
 function tickUp() {
   const s = Math.floor((Date.now() - tUp.start) / 1000);
   $("tt").firstChild.nodeValue = mmss(s);
-  if (tUp.cap && s >= tUp.cap && !tUp.capped) { tUp.capped = true; $("tl").textContent = (S._run ? "Zeitlimit" : "Zeitlimit erreicht · " + tUp.name); beep(); }
+  if (tUp.cap && s >= tUp.cap && !tUp.capped) { tUp.capped = true; $("tl").textContent = "Zeitlimit erreicht · " + tUp.name; beep(); }
 }
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
