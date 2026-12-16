@@ -837,7 +837,7 @@ function bigTimer() {
     <div class="bb"><button data-b="turn"></button><button data-b="pause"></button><button data-b="stop"></button></div></div>`;
   document.body.appendChild(el);
   const q = x => el.querySelector(x), bi = q(".bi"), num = q(".bt span"), isLand = () => el.clientWidth > el.clientHeight;
-  let real = isLand(), land = real, len = 0;
+  let real = isLand(), land = real, len = 0, seen = "";
   const txt = (n, t) => { if (n.textContent !== t) n.textContent = t; };
   const size = () => { // Ziffern so groß, wie es Breite und Höhe erlauben
     const box = q(".bt"); num.style.fontSize = "100px";
@@ -845,7 +845,7 @@ function bigTimer() {
   };
   const layout = () => {
     const now = isLand(); if (now !== real) { real = now; land = now; } // Handy wirklich gedreht
-    const turned = land !== real, w = el.clientWidth, h = el.clientHeight;
+    const turned = land !== real, w = el.clientWidth, h = el.clientHeight; seen = w + "x" + h;
     el.className = (land ? "land" : "port") + (turned ? " turned" : "");
     bi.style.width = (turned ? h : w) + "px"; bi.style.height = (turned ? w : h) + "px";
     q('[data-b="turn"]').innerHTML = chev(land ? "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" : "M3 8v8a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z") + (land ? "Hochkant" : "Quer");
@@ -856,6 +856,7 @@ function bigTimer() {
   const loop = () => {
     if (!el.isConnected) return;
     const t = $("timer").classList; if (!t.contains("show")) return close();
+    if (el.clientWidth + "x" + el.clientHeight !== seen) layout(); // iPhone meldet das Drehen, bevor die neuen Maße gelten – deshalb laufend prüfen
     const v = $("tt").firstChild.nodeValue, lb = $("tl").textContent;
     txt(num, v); if (v.length !== len) { len = v.length; size(); }
     txt(q(".bh b"), tName); txt(q(".bh small"), lb.startsWith(tName) ? lb.slice(tName.length).replace(/^ · /, "") : lb.replace(" · " + tName, ""));
