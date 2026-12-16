@@ -391,8 +391,7 @@ button.tag.x::after{content:" ›";opacity:.8}
 .rr{display:grid;grid-template-columns:28px 1fr;gap:8px 12px;align-items:center;margin:10px 0 8px;font-size:16px;line-height:1.4;color:#c9d5ee}
 .rr b{font:800 26px/1 var(--cond);text-align:center;color:var(--gold)}
 .rr b:nth-of-type(2){color:#ff7a59}
-.techp .hc p b,#intro .heavy b{color:#fff}
-#intro .fine.heavy{margin:0 0 12px}
+.techp .hc p b{color:#fff}
 /* „↑ kg“ neben dem Übungsnamen */
 .ex h3 .tag.up{display:inline-block;padding:4px 8px;margin:-4px 0 -4px 4px;vertical-align:3px;white-space:nowrap}
 /* RIR antippbar, Auswahl unten am Bildschirm */

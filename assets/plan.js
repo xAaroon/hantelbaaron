@@ -683,14 +683,14 @@ const KIND = {
 const TECH = [
   ["Drop-Set", "Sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht.", "Drop-Set", "Wdh"],
   ["Myo-Reps", "Fünf Atemzüge Pause, dann 3–5 Wiederholungen. Weiter, bis keine 3 mehr gehen.", "Myo-Reps", "Wdh"],
-  ["Half-Reps", "Geht keine volle Wiederholung mehr, versuch noch eine. Dann direkt mit halben weiter, bis nichts mehr geht.", "Half-Reps", "Wdh"],
+  ["Half-Reps", "Geht keine volle Wiederholung mehr, direkt mit halben weiter, bis nichts mehr geht.", "Half-Reps", "Wdh"],
   ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten.", "Halten", "Sek"]
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
-const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr sauber geht. <b>Dann versuch noch eine</b>, auch wenn du weißt, dass du sie nicht mehr schaffst.</p>
-  <p><b>Danach direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
-const HEAVY = "<b>Ausnahme:</b> Bei schweren Übungen wie Kniebeugen und Bankdrücken lässt du den Fehlversuch weg. Da ist Schluss, wenn keine volle mehr geht.";
+const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr geht.</p>
+  <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
+const HEAVY = "<b>Ausnahme:</b> Schwere Übungen wie Kniebeugen und Bankdrücken machst du ohne Half-Reps. Da ist Schluss, wenn keine volle mehr geht.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
@@ -740,9 +740,9 @@ function intro() {
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
         [1, "Sehr hart", "Eine ginge noch, mehr nicht."],
-        [0, "Alles", "Du versuchst noch eine, auch wenn du sie nicht mehr schaffst."]
+        [0, "Alles", "Es geht keine mehr."]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
-      <p class="fine heavy">${HEAVY}</p></div>`);
+</div>`);
     slides.push(`<div class="k">Training eintragen</div>
       <h2>Satz für Satz.</h2>
       <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ kg</span> <i class="mk">4</i></h3>
@@ -774,7 +774,7 @@ function intro() {
     slides.push(`<div class="k">Die anderen Tage</div>
       <h2>${kinds.has("run") && kinds.has("wod") ? "Lauf &amp; <em>WOD.</em>" : kinds.has("run") ? "<em>Lauf.</em>" : "<em>WOD.</em>"}</h2>
       <p class="lead">Du machst, was auf dem Plan steht, und trägst dann noch zwei Sachen ein:</p>
-      <div class="pair"><div><b>Ergebnis</b><span>Zeit, Runden oder Pace, je nach Karte.</span></div>
+      <div class="pair"><div><b>Ergebnis</b><span>Zeit, Runden oder Pace, je nach Plan.</span></div>
         <div><b>Gefühl 1–10</b><span>1 = easy, 10 = am Limit.</span></div></div>
       ${reps.length ? `<div class="hint gold">${ICON.trophy}<div><p>${reps.length > 1 ? "Diese Workouts kommen zweimal:" : "Dieses Workout kommt zweimal:"}</p>
         <ul class="cmp">${reps.map(([n, ws]) => `<li><b>${esc(n)}</b><span>Woche ${ws.join(" → ")}</span></li>`).join("")}</ul>
@@ -898,7 +898,7 @@ function techPage(tapped) {
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
     <div class="tpb"><div class="tpi">${list.map(x => { const big = hit(x) || list.length === 1; // ausführlich nur die angetippte Technik
       return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? HALF_TEXT : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
-    ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Eine ginge noch, mehr nicht. Schon das ist sehr hart.</span><b>0</b><span>Die letzte Wiederholung schaffst du nicht mehr.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
+    ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Eine ginge noch, mehr nicht. Schon das ist sehr hart.</span><b>0</b><span>Es geht keine volle mehr.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
   const fitTech = () => { // so weit verkleinern, bis alles auf den Bildschirm passt
     const box = el.querySelector(".tpb"), inn = el.querySelector(".tpi");
     for (let z = 1; z >= .55; z -= .02) {
