@@ -1278,7 +1278,8 @@ if (!introSeen) intro();
 /* Logo: bei jedem echten Öffnen der App kurz zeigen. Nicht bei laufendem Training und nicht, wenn die App sich nur selbst neu lädt. */
 function bootOut() {
   let again = false; try { again = !!sessionStorage.getItem("hb-boot"); sessionStorage.setItem("hb-boot", "1"); } catch (e) {}
-  if (!boot || again || S._run) return;
+  if (!boot) return;
+  if (again || S._run) return boot.remove();
   hbBoot(boot);
 }
 /* iPhone beendet Apps im Hintergrund gern. Deshalb beim Verlassen merken, wo man war, und beim Öffnen genau dort weitermachen:
@@ -1305,7 +1306,6 @@ bootOut(); pull();
 }
 
 function hbBoot(boot, ms = 1300) { // Logo noch kurz stehen lassen, dann ausblenden
-  document.body.appendChild(boot);
   setTimeout(() => { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); }, Math.max(400, ms - performance.now()));
 }
 
@@ -1392,7 +1392,7 @@ function hbInstall(plan, start) {
       return call("hb_save", {p_data: {v: 2, m: o.m, S: o.S}}).then(() => { o.dirty = false; localStorage.setItem(plan.key, JSON.stringify(o)); });
     }).catch(() => {});
   };
-  const msg = t => { document.body.innerHTML = `<main class="wrap" style="padding:48px 18px;text-align:center"><img src="/assets/wappen.svg" alt="" width="48" height="55" style="display:block;margin:0 auto"><p style="margin-top:16px">${t}</p></main>`; };
+  const msg = t => { const b = document.querySelector(".boot"); if (b) b.remove(); document.body.innerHTML = `<main class="wrap" style="padding:48px 18px;text-align:center"><img src="/assets/wappen.svg" alt="" width="48" height="55" style="display:block;margin:0 auto"><p style="margin-top:16px">${t}</p></main>`; };
   const ask = t => { // falls ein Browser den Code beim Hinzufügen zum Home-Bildschirm verliert
     msg(t); const m = document.querySelector("main");
     m.insertAdjacentHTML("beforeend", '<input id="lk" class="lk" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://hantelbaaron.de/…" aria-label="Persönlicher Link"><button class="btn lkb" id="lkb">Plan öffnen</button>');
