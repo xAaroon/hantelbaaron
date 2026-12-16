@@ -439,10 +439,11 @@ function render() {
 }
 
 /* ---------- Trainingszeit (Krafttage) ----------
-   S._run = {k: "w|Tag", t: Startzeit} läuft weiter, auch wenn die App zu ist. S._dur["w|Tag"] = Sekunden des fertigen Trainings.
+   S._run = {k: "w|Tag", t: Startzeit, p: angehalten seit} läuft weiter, auch wenn die App zu ist. S._dur["w|Tag"] = Sekunden des fertigen Trainings.
    Endet von selbst mit dem letzten Haken. Vergessen und nach 4 Stunden noch offen → wird verworfen. */
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
-const runSec = () => S._run ? Math.max(0, Math.floor((Date.now() - S._run.t) / 1000)) : 0;
+const runSec = () => S._run ? Math.max(0, Math.floor(((S._run.p || Date.now()) - S._run.t) / 1000)) : 0;
+const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.3"/></svg>';
 const hms = s => { const h = Math.floor(s / 3600), p = x => String(x).padStart(2, "0"); return h ? `${h}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`; };
 const durMin = s => Math.max(1, Math.round(s / 60)) + " Min";
 function runBtn(key, full) {
@@ -459,12 +460,18 @@ function runStart(sec) {
   S._run = {k: key, t: Date.now() - (sec || 0) * 1000}; save(true); reRender();
 }
 function runEnd() { const x = runSec(); (S._dur = S._dur || {})[S._run.k] = Math.max(1, x); delete S._run; save(true); return x; }
+function runHold() { // Training anhalten / weiterlaufen lassen
+  const x = S._run; if (!x) return;
+  if (x.p) { x.t += Date.now() - x.p; delete x.p; }
+  else { x.p = Date.now(); if (!tUp && $("timer").classList.contains("show")) $("tstop").click(); } // laufende Satzpause geht mit aus
+  save(true); runFloat();
+}
 function runSheet(kind) {
   const key = k(ui.w, sched[ui.i][1]), el = document.createElement("div"), live = kind === "open";
   el.id = "rirs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Trainingszeit");
-  el.innerHTML = `<div class="rs"><h3>${live ? "Training läuft" : kind === "end" ? "Training geschafft" : "Trainingszeit"}</h3>
+  el.innerHTML = `<div class="rs"><h3>${live ? (S._run.p ? "Training angehalten" : "Training läuft") : kind === "end" ? "Training geschafft" : "Trainingszeit"}</h3>
     <div class="rbig${live ? " rt" : ""}">${live ? hms(runSec()) : durMin((S._dur || {})[key] || 0)}</div>
-    <div class="rb">${live ? '<button data-a="stop">Beenden</button><button class="gh" data-a="drop">Verwerfen</button>'
+    <div class="rb">${live ? `<button data-a="stop">Beenden</button><button class="sec" data-a="hold">${S._run.p ? "Weiter trainieren" : "Anhalten"}</button><button class="gh" data-a="drop">Verwerfen</button>`
       : kind === "end" ? '<button data-a="ok">Fertig</button>' : '<button data-a="more">Weiterlaufen lassen</button><button class="gh" data-a="drop">Zeit löschen</button>'}</div></div>`;
   const close = () => { el.remove(); document.removeEventListener("keydown", key_); };
   const key_ = ev => { if (ev.key === "Escape") close(); };
@@ -474,22 +481,27 @@ function runSheet(kind) {
     close();
     if (a === "stop" && S._run) { runEnd(); reRender(); }
     else if (a === "drop") { if (live) delete S._run; else if (S._dur) delete S._dur[key]; save(true); reRender(); }
+    else if (a === "hold") runHold();
     else if (a === "more") runStart((S._dur || {})[key]);
   });
   document.addEventListener("keydown", key_); document.body.appendChild(el);
 }
 /* Leiste unten, solange das Training läuft. Kommt eine Satzpause dazu, sitzt die Pausenuhr direkt darüber und diese Zeile wird schmal. */
 const runBar_ = document.createElement("div"); runBar_.id = "run"; runBar_.hidden = true; runBar_.setAttribute("role", "timer"); runBar_.setAttribute("aria-label", "Training läuft");
-runBar_.innerHTML = '<div class="wrap"><i></i><div class="t"><span class="rt"></span><small></small></div><button>Beenden</button></div>'; document.body.appendChild(runBar_);
-runBar_.addEventListener("click", () => { if (S._run) runSheet("open"); });
+runBar_.innerHTML = '<div class="wrap"><i></i><div class="t"><span class="rt"></span><small></small></div><button class="hold"></button><button>Beenden</button></div>'; document.body.appendChild(runBar_);
+runBar_.addEventListener("click", ev => { if (S._run) ev.target.closest(".hold") ? runHold() : runSheet("open"); });
 function runFloat() {
   const on = !!S._run; runBar_.hidden = !on;
   runBar_.classList.toggle("mini", $("timer").classList.contains("show"));
-  if (on) { runBar_.querySelector(".rt").textContent = hms(runSec()); runBar_.querySelector("small").textContent = "Training · " + (days[S._run.k.split("|")[1]] || {}).t; }
+  if (on) { runBar_.querySelector(".rt").textContent = hms(runSec()); runBar_.querySelector("small").textContent = (S._run.p ? "Angehalten · " : "Training · ") + (days[S._run.k.split("|")[1]] || {}).t; }
+  const held = !!(on && S._run.p), hb = runBar_.querySelector(".hold");
+  runBar_.classList.toggle("held", held);
+  if (hb.dataset.p !== String(held)) { hb.dataset.p = held; hb.innerHTML = held ? PLAY : PAUSE; hb.setAttribute("aria-label", held ? "Training fortsetzen" : "Training anhalten"); }
   document.documentElement.classList.toggle("running", on);
   document.documentElement.style.setProperty("--runh", on ? runBar_.offsetHeight + "px" : "0px");
 }
 function runTick() {
+  if (S._run && S._run.p && Date.now() - S._run.p > 4 * 36e5) { runEnd(); if (!pad.el) reRender(); } // angehalten und vergessen → Zeit bis dahin zählt
   if (S._run && runSec() > 4 * 3600) { delete S._run; save(true); if (!pad.el) reRender(); }
   if (S._run) { const t = hms(runSec()); document.querySelectorAll(".rt").forEach(x => { x.textContent = t; }); }
   runFloat();

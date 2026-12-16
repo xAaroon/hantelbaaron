@@ -464,3 +464,12 @@ button.dur.go{background:var(--acc);border-color:var(--acc);color:#fff}
 .botbtns .snd{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
 .botbtns .snd svg{width:19px;height:19px;flex:none}
 .botbtns .snd.off{color:var(--mut)}
+/* Training anhalten */
+#run .wrap{gap:8px}#run .t{margin-left:4px}
+#run .hold{width:46px;padding:0;display:grid;place-items:center}
+#run .hold svg{width:22px;height:22px}
+#run.mini .hold{display:none}
+#run.held .rt{opacity:.55}
+#run.held i{animation:none;opacity:.4}
+#run.held .hold{background:var(--gold);color:var(--navy-d)}
+#rirs .rb .sec{background:var(--inp)}
