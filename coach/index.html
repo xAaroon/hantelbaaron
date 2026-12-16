@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Coach · Hantelbaaron</title>
-<meta name="hb-version" content="119">
+<meta name="hb-version" content="120">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/base.css?v=119">
+<link rel="stylesheet" href="/assets/base.css?v=120">
 <style>
 /* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
 .w{max-width:760px;margin:0 auto;padding:0 16px}
@@ -83,7 +83,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .wkt{width:100%;border-collapse:collapse}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
 </style>
-<script src="/assets/update.js?v=119"></script>
+<script src="/assets/update.js?v=120"></script>
 </head>
 <body>
 <header class="hd"><div class="w">
@@ -92,7 +92,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </div></header>
 <main class="w" id="app"><p class="mut">Lädt …</p></main>
 <div class="toast" id="toast"></div>
-<script src="/assets/hb-config.js?v=119"></script>
+<script src="/assets/hb-config.js?v=120"></script>
 <script>
 "use strict";
 const C = window.HB_CONFIG, KEY = "hb-coach-code";
@@ -229,15 +229,14 @@ function renderLog(c) {
   pane.innerHTML = `<div class="chips" id="wk">${P.weeks.map((x, i) => `<button class="${i + 1 === w ? "on" : ""} ${trainDays(P).some(([, d]) => hasEntries(S, i + 1, d)) ? "has" : ""}" data-w="${i + 1}">${i + 1}</button>`).join("")}</div>
    <div class="mut sm">Woche ${w} · ${esc(P.weeks[w - 1].l || "")}</div>
    ${trainDays(P).map(([wd, d]) => {
-     const list = exList(P, w, d), day = S[w + "|" + d] || {}, prev = (S._prev || {})[w + "|" + d] || {};
+     const list = exList(P, w, d), day = S[w + "|" + d] || {};
      return `<div class="card sess"><h3>Tag ${P.schedule.findIndex(([, x]) => x === d) + 1} · ${esc((P.days[d] || {}).t || d)}${(S._dur || {})[w + "|" + d] ? ` <span class="mut sm">${Math.max(1, Math.round(S._dur[w + "|" + d] / 60))} Min</span>` : ""}</h3>${list.map(e => {
-       const en = day[e.n], pv = prev[e.n], sets = (en && en.s) || [];
+       const en = day[e.n], sets = (en && en.s) || [];
        if (e.m) { const sp = (e.wk || [])[w - 1] || {}, c = sets[0] || [];
          return `<div class="exr"><b>${esc(sp.n || e.n)}</b> <span class="mut sm">${e.m === "run" ? "Lauf" : "WOD"}${sp.f ? " · " + esc(sp.f) : ""}</span>
           <div class="s">${c[0] || c[1] ? `<span class="${c[2] ? "d" : ""}">${esc(sp.r || "Ergebnis")}: ${esc(c[0] || "–")} · Gefühl ${esc(c[1] || "–")}</span>` : '<span class="mut">–</span>'}</div></div>`; }
        return `<div class="exr"><b>${esc((en && en.v) || e.n)}</b> <span class="mut sm">${e.s} × ${esc(e.r)}</span>
-        <div class="s">${sets.length ? sets.map(s => s ? `<span class="${s[2] ? "d" : ""}">${esc(s[0] || "–")} kg × ${esc(s[1] || "–")}${s[3] ? ` · RIR ${esc(s[3])}` : ""}</span>` : "").join("") + (en.t || []).filter(t => t && (t[0] || t[1])).map(t => `<span class="x">${t[2] === "Drop-Set" ? `Drop-Set: ${esc(t[0] || "–")} kg × ${esc(t[1] || "–")}` : t[2] === "Statisch halten" ? `${esc(t[1])} Sek. gehalten` : `${esc(t[1])} ${esc(t[2] || "Wdh")}`}</span>`).join("") : '<span class="mut">–</span>'}</div>
-        ${pv && pv.s ? `<div class="pv">${esc(P.prevLabel || "Letzter Durchgang")}: ${esc(pv.s.filter(Boolean).map(s => (s[0] || "–") + " × " + (s[1] || "–")).join(" · "))}</div>` : ""}</div>`;
+        <div class="s">${sets.length ? sets.map(s => s ? `<span class="${s[2] ? "d" : ""}">${esc(s[0] || "–")} kg × ${esc(s[1] || "–")}${s[3] ? ` · RIR ${esc(s[3])}` : ""}</span>` : "").join("") + (en.t || []).filter(t => t && (t[0] || t[1])).map(t => `<span class="x">${t[2] === "Drop-Set" ? `Drop-Set: ${esc(t[0] || "–")} kg × ${esc(t[1] || "–")}` : t[2] === "Statisch halten" ? `${esc(t[1])} Sek. gehalten` : `${esc(t[1])} ${esc(t[2] || "Wdh")}`}</span>`).join("") : '<span class="mut">–</span>'}</div></div>`;
      }).join("")}${(S._notes || {})[w + "|" + d] ? `<div class="pv" style="white-space:pre-wrap">Notiz: ${esc(S._notes[w + "|" + d])}</div>` : ""}</div>`;
    }).join("")}`;
   pane.querySelector("#wk").onclick = ev => { const b = ev.target.closest("[data-w]"); if (b) { view.w = +b.dataset.w; renderLog(c); } };

@@ -670,7 +670,9 @@ if (PAD) {
   // Offenes Zahlenfeld: Tippen daneben schließt nur und löst sonst nichts aus. Ausnahme: ein anderes Zahlenfeld, dahin wird gewechselt.
   const outside = t => pad.el && t.closest && !t.closest("#pad,[data-pad],#intro");
   document.addEventListener("mousedown", ev => { if (outside(ev.target)) ev.preventDefault(); }, true); // Textfelder bekommen so keinen Fokus
-  document.addEventListener("click", ev => { if (outside(ev.target)) { ev.preventDefault(); ev.stopImmediatePropagation(); closePad(); runFloat(); } }, true);
+  document.addEventListener("click", ev => {
+    if (outside(ev.target) && ev.target.closest("#view .chk")) { closePad(); return; } // Haken geht auch bei offenem Zahlenfeld und schließt es
+    if (outside(ev.target)) { ev.preventDefault(); ev.stopImmediatePropagation(); closePad(); runFloat(); } }, true);
   document.addEventListener("click", ev => { const x = ev.target.closest && ev.target.closest("[data-pad]"); if (x) openPad(x); });
   document.addEventListener("keydown", ev => { // angeschlossene Tastatur (iPad)
     if (!pad.el || ev.metaKey || ev.ctrlKey) return;
