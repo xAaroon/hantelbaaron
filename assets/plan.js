@@ -547,10 +547,10 @@ new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeF
    und wir blenden ein eigenes Feld ein. Freitext (WOD-/Lauf-Ergebnis, Notizen) behält die normale Tastatur. */
 const PAD = matchMedia("(pointer:coarse)").matches;
 /* Ergebnis bei Lauf und WOD: Art der Eingabe → Sondertaste im Zahlenfeld. Leer = Freitext (z. B. „lief gut“), dafür bleibt die normale Tastatur */
-const SEP = {zt: ":", pace: ":", rw: "+", sk: "skaliert", km: ","};
+const SEP = {zt: ":", pace: ":", rw: "+", km: ","}; // rd = nur Runden: reine Zahl mit −1/+1. Skalierung gehört in die Notizen
 function resKind(s) {
   const a = s.r || "Zeit", b = s.ph || "24:30";
-  return /Notiz/.test(a) ? "" : /Runden \+/.test(a) ? "rw" : /Skalierung/.test(a) ? "sk" : /\d:\d\d \/km/.test(b) ? "pace" : /\d:\d\d/.test(b) ? "zt" : /\d km/.test(b) ? "km" : "";
+  return /Notiz/.test(a) ? "" : /Runden \+/.test(a) ? "rw" : /Runden/.test(a) ? "rd" : /\d:\d\d \/km/.test(b) ? "pace" : /\d:\d\d/.test(b) ? "zt" : /\d km/.test(b) ? "km" : "";
 }
 const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, die erste Ziffer ersetzt ihn
 const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
@@ -649,13 +649,11 @@ function padKey(key) {
   const x = pad.inp; if (!x) return;
   const at = x.getBoundingClientRect(); if (at.top < 0 || at.bottom > pad.el.getBoundingClientRect().top) padScroll(); // weggescrollt und weitergetippt → zurück zum Feld
   const kg = x.dataset.pad === "kg", ten = !!x.closest(".wres") && !x.dataset.res; let v = x.value;
-  const res = x.dataset.res;
-  if (key === "del") v = pad.fresh ? "" : res ? v.replace(/( \+ | \(skaliert\)| \/km| km|.)$/, "") : v.slice(0, -1);
+  const res = x.dataset.res === "rd" ? "" : x.dataset.res;
+  if (key === "del") v = pad.fresh ? "" : res ? v.replace(/( \+ | \/km| km|.)$/, "") : v.slice(0, -1);
   else if (res) {
-    const sep = SEP[res]; if (pad.fresh && key !== "skaliert") v = "";
-    if (key === "skaliert") v = v.includes(" (skaliert)") ? v.replace(" (skaliert)", "") : v ? v + " (skaliert)" : v;
-    else if (key === sep) { if (!v || /[:,+] ?$/.test(v) || (v.split(sep).length > (sep === ":" ? 2 : 1))) return; v += sep === "+" ? " + " : sep; }
-    else if (res === "sk") v = v.replace(/^(\d*)/, "$1" + key);
+    const sep = SEP[res]; if (pad.fresh) v = "";
+    if (key === sep) { if (!v || /[:,+] ?$/.test(v) || (v.split(sep).length > (sep === ":" ? 2 : 1))) return; v += sep === "+" ? " + " : sep; }
     else v += key;
     if (v.length > 14) return;
   }
