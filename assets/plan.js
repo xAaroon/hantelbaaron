@@ -450,7 +450,7 @@ function runBtn(key, full) {
   if (S._run && S._run.k === key) return ""; // Zeit steht unten in der Leiste
   const t = (S._dur || {})[key];
   if (t) return `<button class="dur fin" data-run="fin" aria-label="Trainingszeit ${durMin(t)}">${ICON.check}${durMin(t)}</button>`;
-  return full ? "" : `<button class="dur go" data-run="start" aria-label="Training starten">${PLAY}Starten</button>`;
+  return full ? "" : `<button class="dur go" data-run="start" >${PLAY}Training starten</button>`;
 }
 function reRender() { const y = window.scrollY; render(); window.scrollTo({top: y}); runFloat(); }
 function runStart(sec) {
@@ -548,6 +548,7 @@ function openPad(x) {
     pad.el.addEventListener("click", ev => {
       const b = ev.target.closest("button"); if (!b) return;
       if (b.dataset.r) return padRirSet(b.dataset.r);
+      if (b.dataset.a === "rir") return intro("rirs"); // Erklärung öffnen, Zahlenfeld bleibt dahinter offen
       if (b.dataset.k) { if (!b.dataset.t) padKey(b.dataset.k); delete b.dataset.t; return; } // ohne Zeigergerät (Vorlesefunktion)
       b.dataset.a === "go" ? padGo() : closePad();
     });
@@ -556,7 +557,7 @@ function openPad(x) {
   pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh);
   const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x);
   const n = v => `<button data-k="${v}">${v}</button>`;
-  pad.el.innerHTML = `${padRir(x) ? `<div class="pr"><span>RIR</span>${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}">${v}</button>`).join("")}</div>` : ""}<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
+  pad.el.innerHTML = `${padRir(x) ? `<div class="pr"><span>RIR</span>${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}">${v}</button>`).join("")}<button class="q" data-a="rir" aria-label="Was bedeutet RIR?">?</button></div>` : ""}<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
     ${n(4)}${n(5)}${n(6)}<button class="fn" data-k="-" aria-label="${st} weniger">−${st}</button>
     ${n(7)}${n(8)}${n(9)}<button class="fn" data-k="+" aria-label="${st} mehr">+${st}</button>
     <button class="fn" data-a="close" aria-label="Zahlenfeld schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
@@ -590,7 +591,7 @@ if (PAD) {
   $("view").addEventListener("mousedown", ev => { if (ev.target.closest("[data-pad]")) ev.preventDefault(); }); // kein Fokus, also auch keine iOS-Leiste
   $("view").addEventListener("focusin", ev => { if (ev.target.dataset.pad) { const x = ev.target; openPad(x); x.blur(); } });
   // Offenes Zahlenfeld: Tippen daneben schließt nur und löst sonst nichts aus. Ausnahme: ein anderes Zahlenfeld, dahin wird gewechselt.
-  const outside = t => pad.el && t.closest && !t.closest("#pad,[data-pad]");
+  const outside = t => pad.el && t.closest && !t.closest("#pad,[data-pad],#intro");
   document.addEventListener("mousedown", ev => { if (outside(ev.target)) ev.preventDefault(); }, true); // Textfelder bekommen so keinen Fokus
   document.addEventListener("click", ev => { if (outside(ev.target)) { ev.preventDefault(); ev.stopImmediatePropagation(); closePad(); runFloat(); } }, true);
   document.addEventListener("click", ev => { const x = ev.target.closest && ev.target.closest("[data-pad]"); if (x) openPad(x); });
@@ -920,7 +921,8 @@ function exampleRows(kind, n, kg, wdh, rir, tag) {
     <div class="set sx"><span class="n">${kind === "Drop-Set" ? n + ".5" : "+"}</span>${kind === "Drop-Set" ? fi(Math.round(kg * .75), "kg") + fi(Math.round(wdh * .6), "Wdh") : `<span class="xt do"><span class="tag x">${T[2]}</span></span>${fi(val, T[3])}`}${kind === "Drop-Set" && tag ? `<span class="xt"><span class="tag x">${T[2]}</span></span>` : ""}</div></div>`;
 }
 const INTRO_KEY = "hb-" + P.id + "-intro2";
-function intro() {
+/* only = nur diese eine Seite zeigen (z. B. "rirs" über das Fragezeichen im Zahlenfeld) */
+function intro(only) {
   const name = P.name || (P.title.match(/^(\S+?)s? Plan$/) || [])[1] || "";
   const all = [], techs = new Set(); let ss = false, firstTech = 0, techEx = null;
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => {
@@ -1019,9 +1021,10 @@ function intro() {
       ${list(IOS_STEPS, "ios", "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.")}`);
   }
 
+  if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
   let i = 0;
   const box = document.createElement("div");
-  box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "So funktioniert dein Plan");
+  box.id = "intro"; if (only) box.className = "one"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "So funktioniert dein Plan");
   box.innerHTML = `<div class="in">
     <div class="bar"><div class="segs">${slides.map(() => "<i></i>").join("")}</div></div>
     <div class="sl" aria-live="polite"></div>
@@ -1045,7 +1048,7 @@ function intro() {
     sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}"><div class="fz">${slides[i]}</div></div>`; sl.scrollTop = 0; fit();
     box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
-    box.querySelector(".go").textContent = i === slides.length - 1 ? "Plan öffnen" : "Weiter";
+    box.querySelector(".go").textContent = only ? "Alles klar" : i === slides.length - 1 ? "Plan öffnen" : "Weiter";
   };
   const nav = d => { if (i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(+b.dataset.nav); });
