@@ -133,6 +133,7 @@ function lastWorkout(w, d, e, name) { // gleiches Workout (z. B. Test) in einer 
   }
   return null;
 }
+const didSet = c => c && (c[1] !== "" || (c[2] && c[0] !== "")); // nur (vor-)eingetragenes Gewicht zählt nicht als gemachter Satz
 function lastTime(w, d, label) { // letzte Einheit davor mit derselben (angezeigten) Übung
   const pos = sessions.findIndex(([a, b]) => a === w && b === d);
   for (let x = pos - 1; x >= 0; x--) {
@@ -141,7 +142,7 @@ function lastTime(w, d, label) { // letzte Einheit davor mit derselben (angezeig
     for (const name in day) {
       const en = day[name];
       if ((en.v || name) !== label) continue;
-      const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
+      const sets = (en.s || []).filter(didSet);
       if (sets.length) return {w: lw, d: ld, sets, t: en.t || []};
     }
   }
@@ -187,6 +188,10 @@ const uploadSoon = () => { clearTimeout(upT); upT = setTimeout(upload, 1200); };
 function pull() { // neueren Stand von anderem Gerät holen bzw. eigenen hochladen
   if (!online()) return Promise.resolve();
   return rpc("hb_load", {}).then(r => {
+    if (window.HB_PK && r && r.plan) { // Plan im Coach-Bereich geändert → merken und einmal neu starten
+      const neu = JSON.stringify(r.plan); let alt = ""; try { alt = localStorage.getItem(window.HB_PK) || ""; } catch (e) {}
+      if (neu !== alt) { try { localStorage.setItem(window.HB_PK, neu); } catch (e) {} if (window.hbRestart) window.hbRestart("hb-plan-" + [...neu].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)); }
+    }
     const d = (r && r.data) || {}, rm = +d.m || 0;
     if (!dirty && (rm > M ? true : hasData(d.S) && !hasData(S))) { // anderes Gerät ist neuer – auch wenn der Plan online bewusst geleert wurde
       const fresh = !hasData(S) || !hasData(d.S); S = d.S || {}; M = rm;
@@ -623,6 +628,7 @@ function openPad(x) {
     });
     document.body.appendChild(pad.el);
   }
+  fol = {inp: null, list: []};
   pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh);
   const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x), sep = SEP[x.dataset.res];
   const n = v => `<button data-k="${v}">${v}</button>`;
@@ -702,9 +708,24 @@ $("view").addEventListener("input", ev => {
     if (t.value.trim()) n[nk] = t.value; else delete n[nk]; saveSoon(); return; }
   if (t.dataset.f == null) return;
   if (t.dataset.x != null) setExtra(t.dataset.e, +t.dataset.x, +t.dataset.f, t.value.trim(), t.dataset.kind);
-  else setCell(t.dataset.e, +t.dataset.j, +t.dataset.f, t.value.trim());
+  else {
+    const v = t.value.trim(), fol = t.dataset.f === "0" && !t.closest(".wres") ? followers(t) : [];
+    setCell(t.dataset.e, +t.dataset.j, +t.dataset.f, v);
+    fol.forEach(x => { x.value = v; setCell(x.dataset.e, +x.dataset.j, 0, v); });
+  }
   saveSoon();
 });
+/* Gewicht gilt auch für die folgenden Sätze: für alle direkt danach, die noch offen sind und leer waren oder dasselbe Gewicht hatten.
+   Wird einmal beim ersten Tippen in ein Feld festgelegt, damit Zwischenstände („8“ auf dem Weg zu „80“) nichts durcheinanderbringen. */
+let fol = {inp: null, list: []};
+function followers(t) {
+  if (fol.inp === t) return fol.list;
+  const [, d] = sched[ui.i], name = t.dataset.e, old = cell(ui.w, d, name, +t.dataset.j)[0], list = [];
+  const all = [...t.closest(".sets").querySelectorAll('input[data-f="0"][data-j]')].filter(x => +x.dataset.j > +t.dataset.j);
+  for (const x of all) { const c = cell(ui.w, d, name, +x.dataset.j); if (c[2] || (c[0] !== "" && c[0] !== old)) break; list.push(x); }
+  fol = {inp: t, list}; return list;
+}
+$("view").addEventListener("focusin", () => { fol = {inp: null, list: []}; });
 $("view").addEventListener("keydown", ev => { // „Weiter“ auf der Tastatur springt ins nächste Feld
   if (ev.key !== "Enter" || ev.target.tagName !== "INPUT") return;
   ev.preventDefault();
@@ -1205,7 +1226,7 @@ function history() {
         continue;
       }
       if (!en) continue;
-      const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
+      const sets = (en.s || []).filter(didSet);
       if (!sets.length) continue;
       rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => (c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`) + (c[3] ? ` (RIR&nbsp;${esc(c[3])})` : "")).concat(extraText(en)).join(" · ")}</span></li>`);
     }
@@ -1287,6 +1308,8 @@ goNext(); save(); render(); runFloat(); woRestore(); pull();
   const go = plan => { window.PLAN = expand(Object.assign({}, plan, {id: P0.id})); hbMain(); };
   const msg = t => { document.body.innerHTML = `<main class="wrap" style="padding:48px 18px;text-align:center"><img src="/assets/wappen.svg" alt="" width="48" height="55"><p style="margin-top:16px">${t}</p></main>`; };
   if (!code || !C.url || !C.key) { const c = cached(); return c ? go(c) : msg("Dieser Plan ist privat. Bitte öffne ihn über deinen persönlichen Link."); }
+  window.HB_PK = PK;
+  const have = cached(); if (have) return go(have); // schon mal geöffnet → sofort zeigen, Änderungen holt pull() im Hintergrund
   msg("Plan wird geladen …");
   fetch(C.url.replace(/\/$/, "") + "/rest/v1/rpc/hb_load", {method: "POST", headers: {"apikey": C.key, "Content-Type": "application/json"}, body: JSON.stringify({p_plan: P0.id, p_code: code})})
     .then(r => r.ok ? r.json() : Promise.reject(r.status))

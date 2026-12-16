@@ -1,19 +1,50 @@
-/* Hantelbaaron – neue Version sofort laden.
-   Jede Seite trägt <meta name="hb-version">. Weicht /assets/version.json davon ab, lädt die Seite
-   einmal unter neuer Adresse neu – das umgeht den Zwischenspeicher von Handy und Home-Bildschirm-App. */
+/* Hantelbaaron – neue Version laden, ohne dass man davon etwas merkt.
+   Jede Seite trägt <meta name="hb-version">. Weicht /assets/version.json davon ab, wird die neue Fassung
+   im Hintergrund komplett in den Offline-Speicher geladen. Erst dann startet die App einmal kurz neu. */
 (function () {
   var meta = document.querySelector('meta[name="hb-version"]');
   if (!meta || !window.fetch) return;
-  var mine = meta.content;
+  if (/[?&]u=/.test(location.search)) { var l = new URL(location.href); l.searchParams.delete("u"); history.replaceState(null, "", l.toString()); } // Adresse sauber halten
+  var mine = meta.content, busy = false, tries = 0;
+  // Nicht mitten in etwas neu starten: Zahlenfeld, Pausenuhr, offene Fenster, Texteingabe, Coach mit ungespeicherten Änderungen
+  function idle() {
+    var a = document.activeElement;
+    return !document.querySelector("#pad,#timer.show,#intro,#big,#rirs,#hist") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(window.hbBusy && window.hbBusy());
+  }
+  window.hbRestart = function (key, go) { // je Anlass höchstens einmal
+    try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
+    if (!idle()) { setTimeout(function () { window.hbRestart(key, go); }, 3000); return; }
+    sessionStorage.setItem(key, "1");
+    go ? go() : location.reload();
+  };
+  function fresh(v) { // Seite unter neuer Adresse, umgeht den Zwischenspeicher
+    var u = new URL(location.href); u.searchParams.set("u", v); return u;
+  }
+  function load(v) {
+    if (busy) return; busy = true;
+    var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!sw || !window.caches) { window.hbRestart("hb-upd-" + v, function () { location.replace(fresh(v).toString()); }); return; }
+    var u = fresh(v), html; u.hash = "";
+    fetch(u.toString(), {cache: "no-store"}).then(function (r) { return r.text(); }).then(function (t) {
+      if (t.indexOf('name="hb-version" content="' + v + '"') < 0) throw 0; // Server liefert noch die alte Seite
+      html = t;
+      return caches.open("hb-app-1");
+    }).then(function (c) {
+      var files = (html.match(/\/assets\/[\w.\-\/]+\?v=\d+/g) || []);
+      return Promise.all(files.map(function (f) {
+        return fetch(f, {cache: "no-store"}).then(function (r) { if (!r.ok) throw 0; return c.put(f, r); });
+      })).then(function () {
+        return c.put(location.origin + location.pathname, new Response(html, {headers: {"Content-Type": "text/html; charset=utf-8"}}));
+      }).then(function () { return c.keys(); }).then(function (ks) { // alte Fassungen aufräumen
+        ks.forEach(function (k) { var m = k.url.match(/\?v=(\d+)$/); if (m && m[1] !== v && m[1] !== mine) c.delete(k); });
+      });
+    }).then(function () { window.hbRestart("hb-upd-" + v); })
+      .catch(function () { busy = false; if (++tries < 5) setTimeout(check, 15000); });
+  }
   function check() {
     fetch("/assets/version.json?t=" + Date.now(), {cache: "no-store"})
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.v || String(j.v) === mine) return;
-        var key = "hb-upd-" + j.v;
-        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) { return; } // nur ein Versuch je Version
-        var u = new URL(location.href); u.searchParams.set("u", j.v); location.replace(u.toString());
-      })
+      .then(function (j) { if (j && j.v && String(j.v) !== mine) load(String(j.v)); })
       .catch(function () {});
   }
   check();
