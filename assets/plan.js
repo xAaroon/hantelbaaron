@@ -519,6 +519,19 @@ const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, d
 const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
 const padNext = x => { const l = [...padScope(x).querySelectorAll("[data-pad]")]; return l[l.indexOf(x) + 1]; };
 const padChk = x => { const b = padScope(x).querySelector(".chk"); return b && !b.classList.contains("on") ? b : null; };
+/* RIR-Reihe über den Ziffern: nur beim Wdh-Feld eines normalen Satzes */
+const padRir = x => x.dataset.pad === "kg" ? null : x.closest(".set") && x.closest(".set").querySelector("[data-rir]");
+function padRirMark() {
+  const b = pad.inp && padRir(pad.inp); if (!b) return;
+  const now = cell(ui.w, sched[ui.i][1], b.dataset.e, +b.dataset.rir)[3] || b.dataset.plan;
+  pad.el.querySelectorAll("[data-r]").forEach(o => { o.classList.toggle("on", o.dataset.r === now); o.setAttribute("aria-pressed", o.dataset.r === now); });
+}
+function padRirSet(v) {
+  const b = padRir(pad.inp); if (!b) return;
+  const name = b.dataset.e, j = +b.dataset.rir, plan = b.dataset.plan;
+  setCell(name, j, 3, v === plan ? "" : v); save(true);
+  b.outerHTML = rirBtn(name, j, plan, v === plan ? "" : v); padRirMark(); // nur den Knopf tauschen, das Zahlenfeld bleibt offen
+}
 function closePad() {
   if (!pad.el) return;
   if (pad.inp) pad.inp.classList.remove("pf", "fresh");
@@ -534,6 +547,7 @@ function openPad(x) {
     pad.el.addEventListener("touchstart", () => {}, {passive: true}); // sonst zeigt iOS das Drücken der Tasten nicht
     pad.el.addEventListener("click", ev => {
       const b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.r) return padRirSet(b.dataset.r);
       if (b.dataset.k) { if (!b.dataset.t) padKey(b.dataset.k); delete b.dataset.t; return; } // ohne Zeigergerät (Vorlesefunktion)
       b.dataset.a === "go" ? padGo() : closePad();
     });
@@ -542,12 +556,13 @@ function openPad(x) {
   pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh);
   const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x);
   const n = v => `<button data-k="${v}">${v}</button>`;
-  pad.el.innerHTML = `<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
+  pad.el.innerHTML = `${padRir(x) ? `<div class="pr"><span>RIR</span>${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}">${v}</button>`).join("")}</div>` : ""}<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
     ${n(4)}${n(5)}${n(6)}<button class="fn" data-k="-" aria-label="${st} weniger">−${st}</button>
     ${n(7)}${n(8)}${n(9)}<button class="fn" data-k="+" aria-label="${st} mehr">+${st}</button>
     <button class="fn" data-a="close" aria-label="Zahlenfeld schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
     ${n(0)}${kg ? `<button data-k="," aria-label="Komma">,</button>` : "<span></span>"}
     <button class="go${ck ? " ck" : ""}" data-a="go"${ck ? ` aria-label="Fertig und abhaken">${ICON.check}` : nx ? ">Weiter" : ">Fertig"}</button></div>`;
+  padRirMark();
   const h = pad.el.offsetHeight; document.body.style.paddingBottom = h + "px";
   const b = padScope(x).getBoundingClientRect(), lim = innerHeight - h - 14; // ganze Zeile über dem Zahlenfeld halten
   if (b.bottom > lim) window.scrollBy({top: b.bottom - lim, behavior: "smooth"});

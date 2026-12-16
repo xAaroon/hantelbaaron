@@ -508,3 +508,9 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #big .bh button{width:52px;height:52px;padding:0;flex:none}
 #big svg{width:24px;height:24px}
 #big.land .bh b{font-size:26px}#big.land .bb button{height:50px}#big.land .bp{margin:8px 0 14px}
+/* RIR-Reihe im Zahlenfeld */
+#pad .pr{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));align-items:center;gap:8px;max-width:520px;margin:0 auto 10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
+#pad .pr span{font:600 13px/1 var(--sans);color:var(--pale);padding:0 6px 0 4px}
+#pad .pr button,#pad .pr button:active{height:44px;border:2px solid transparent;background:rgba(5,19,47,.6);font-size:23px}
+#pad .pr .r-hi{color:#ff5f5f}#pad .pr .r-mid{color:#ff9f43}#pad .pr .r-lo{color:var(--ok)}
+#pad .pr .on,#pad .pr .on:active{border-color:#fff;background:#0a1839}
