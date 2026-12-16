@@ -6,8 +6,6 @@
 .brand{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-size:21px}
 .brand img{width:30px;height:34px}
 .hd h1{font:700 19px/1.1 var(--cond);margin:0;color:var(--pale);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
-.chips li{font:600 13px/1 var(--sans);color:var(--pale);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 10px}
 
 /* Woche: eine Zeile mit Pfeilen, Striche für alle Wochen, aufklappbare Übersicht */
 .wkbar{display:flex;align-items:center;gap:6px;margin-top:12px}
@@ -51,11 +49,6 @@
 .pg{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:12px 0 4px}
 .pg i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .25s}
 .pg.full i{background:var(--ok)}
-.note{background:var(--accs);border-radius:12px;padding:10px 14px;font-size:15px;margin:12px 0 4px}
-.note b{font-weight:700}
-.note.gold{background:rgba(242,193,78,.18)}
-.doneb{display:flex;align-items:center;gap:10px;background:var(--ok);color:#fff;border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:600}
-.doneb svg{width:22px;height:22px;flex:none}
 
 /* Übungskarte */
 .ex{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 8px;margin:12px 0;transition:border-color .2s}
@@ -115,18 +108,6 @@ details.more p{margin:0 0 10px;font-size:15px}
 .btn{border:0;border-radius:11px;background:var(--acc);color:#fff;font:600 15px var(--sans);min-height:44px;padding:0 16px;cursor:pointer;margin:6px 6px 12px 0}
 .btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
 
-/* Infos */
-.info{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0;padding:0 16px}
-.info summary{cursor:pointer;font:700 19px/1 var(--cond);min-height:54px;display:flex;align-items:center;justify-content:space-between;list-style:none}
-.info summary::-webkit-details-marker{display:none}
-.info summary::after{content:"+";font:600 24px/1 var(--sans);color:var(--acc)}
-.info[open] summary::after{content:"–"}
-.info ul{padding-left:18px;margin:0 0 14px}.info li{margin:7px 0;font-size:15px}
-.info p{font-size:15px;margin:0 0 10px}
-.info textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--line);background:var(--inp);font:13px/1.4 ui-monospace,monospace;padding:8px}
-.wkplan{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:0 0 14px}
-.wkplan b{font-weight:600}
-.wkplan span{color:var(--mut)}
 .status{color:var(--mut);font-size:13px;text-align:center;margin:10px 0 18px}
 .foot{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--mut);font-size:14px;margin:0 0 120px;text-decoration:none}
 .foot img{width:20px;height:23px}
@@ -152,9 +133,6 @@ details.more p{margin:0 0 10px;font-size:15px}
  .rest{padding:0 8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.codebox{display:flex;gap:8px;align-items:center;margin:4px 0 6px}
-.codebox input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:inherit;font:14px ui-monospace,monospace;padding:0 10px}
-.codebox .btn{margin:0;flex:none}
 .last.prev{opacity:.75}
 /* Lauf- und WOD-Karten */
 .wo{padding:16px 16px 8px;position:relative;overflow:hidden}
@@ -162,11 +140,8 @@ details.more p{margin:0 0 10px;font-size:15px}
 .wo.run::before{background:var(--ok)}
 .wo.fin::before{background:var(--ok)}
 .wo-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.wo-k{font:700 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
-.wo.run .wo-k{color:var(--ok)}
 .wo-f{font:600 12px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--inp);color:var(--ink)}
 .wo-n{font:800 34px/.95 var(--cond);text-transform:uppercase;letter-spacing:.01em;margin:10px 0 4px}
-.wo-sub{color:var(--mut);font-size:14px;margin:4px 0 0}
 .wo-l{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
 .wo-l li{padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35;color:#c9d5ee}
 .wo-l li b{font:700 20px/1 var(--cond);color:#fff;margin-right:3px}
@@ -302,8 +277,6 @@ body.noscroll{overflow:hidden}
 
 /* Verlauf */
 .hdrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.histbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;min-height:36px;padding:0 13px 0 10px;font:600 14px var(--sans);cursor:pointer}
-.histbtn svg{width:17px;height:17px}
 #hist{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #hist .hwrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 60px}
 #hist .hhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1}
@@ -354,7 +327,6 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 .daynote textarea::placeholder{color:var(--mut);opacity:.7}
 .daynote textarea:focus{outline:2px solid var(--acc);outline-offset:0}
 #hist .hnote{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--inp);font-size:14px;line-height:1.45;color:var(--ink);white-space:pre-wrap}
-/* WOD: Zeilen wie "3 Runden:" / "EMOM 30 Minuten:" als Ueberschrift */
 /* Ablauf als einzelne Kästen */
 .wo-b{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:12px 14px 2px;margin:12px 0 0}
 .wo-bh{font:800 18px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:4px}

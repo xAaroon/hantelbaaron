@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Coach · Hantelbaaron</title>
-<meta name="hb-version" content="68">
+<meta name="hb-version" content="69">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/base.css?v=68">
+<link rel="stylesheet" href="/assets/base.css?v=69">
 <style>
 /* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
 .w{max-width:760px;margin:0 auto;padding:0 16px}
@@ -80,7 +80,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .wkt{width:100%;border-collapse:collapse}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
 </style>
-<script src="/assets/update.js?v=68"></script>
+<script src="/assets/update.js?v=69"></script>
 </head>
 <body>
 <header class="hd"><div class="w">
@@ -89,7 +89,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </div></header>
 <main class="w" id="app"><p class="mut">Lädt …</p></main>
 <div class="toast" id="toast"></div>
-<script src="/assets/hb-config.js?v=68"></script>
+<script src="/assets/hb-config.js?v=69"></script>
 <script>
 "use strict";
 const C = window.HB_CONFIG, KEY = "hb-coach-code";
@@ -227,7 +227,7 @@ function renderLog(c) {
    <div class="mut sm">Woche ${w} · ${esc(P.weeks[w - 1].l || "")}</div>
    ${trainDays(P).map(([wd, d]) => {
      const list = exList(P, w, d), day = S[w + "|" + d] || {}, prev = (S._prev || {})[w + "|" + d] || {};
-     return `<div class="card sess"><h3>${esc(wd)} · ${esc((P.days[d] || {}).t || d)}</h3>${list.map(e => {
+     return `<div class="card sess"><h3>Tag ${P.schedule.findIndex(([, x]) => x === d) + 1} · ${esc((P.days[d] || {}).t || d)}</h3>${list.map(e => {
        const en = day[e.n], pv = prev[e.n], sets = (en && en.s) || [];
        if (e.m) { const sp = (e.wk || [])[w - 1] || {}, c = sets[0] || [];
          return `<div class="exr"><b>${esc(sp.n || e.n)}</b> <span class="mut sm">${e.m === "run" ? "Lauf" : "WOD"}${sp.f ? " · " + esc(sp.f) : ""}</span>
@@ -257,9 +257,8 @@ function renderEdit(c) {
   $("#pane").innerHTML = `
   <div class="card"><h2>Allgemein</h2>
    <label class="f">Titel</label><input data-k="title" value="${esc(P.title)}">
-   <label class="f">Stichworte (mit Komma getrennt)</label><input data-k="chips" value="${esc((P.chips || []).join(", "))}">
-   <label class="f">Wochenplan</label>
-   <div class="g4">${P.schedule.map(([wd, x], i) => `<div><span class="mut sm">${esc(wd)}</span><select data-sch="${i}"><option value="">Pause</option>${dayIds.map(id => `<option value="${esc(id)}" ${id === x ? "selected" : ""}>${esc(P.days[id].s || P.days[id].t)}</option>`).join("")}</select></div>`).join("")}</div>
+   <label class="f">Reihenfolge der Tage</label>
+   <div class="g4">${P.schedule.map(([wd, x], i) => `<div><span class="mut sm">Tag ${i + 1}</span><select data-sch="${i}"><option value="">Pause</option>${dayIds.map(id => `<option value="${esc(id)}" ${id === x ? "selected" : ""}>${esc(P.days[id].s || P.days[id].t)}</option>`).join("")}</select></div>`).join("")}</div>
   </div>
 
   <div class="card"><h2>Trainingstag</h2>
@@ -284,7 +283,7 @@ function renderEdit(c) {
     <label class="f">Ablauf</label><textarea data-wo="${k}" data-wf="d">${esc((sp.d || []).join("\n"))}</textarea>
     <label class="f">Ziel</label><input data-wo="${k}" data-wf="z" value="${esc(sp.z || "")}">
     <div class="g2"><div><label class="f">Ergebnis-Art</label><input data-wo="${k}" data-wf="r" value="${esc(sp.r || "")}" placeholder="z. B. Zeit"></div><div><label class="f">Dauer (Min)</label><input data-wo="${k}" data-wf="min" inputmode="numeric" value="${esc(sp.min || "")}"></div></div>
-    <label class="f">Tipps &amp; Skalierung</label><textarea data-wo="${k}" data-wf="h">${esc(sp.h || "")}</textarea></details>`; }).join("")}
+    <label class="f">Hinweise</label><textarea data-wo="${k}" data-wf="h">${esc(sp.h || "")}</textarea></details>`; }).join("")}
   </div>` : `<div class="card ex" data-j="${j}">
    <div class="hdr"><span class="no">${j + 1}</span><h3>${esc(e.n || "Neue Übung")}</h3>
     <button data-mv="-1" aria-label="nach oben">↑</button><button data-mv="1" aria-label="nach unten">↓</button></div>
@@ -298,7 +297,7 @@ function renderEdit(c) {
    <div class="g2">
     <div><label class="f">Art</label><select data-e="t"><option value="C" ${e.t === "C" ? "selected" : ""}>Grundübung</option><option value="I" ${e.t !== "C" ? "selected" : ""}>Isolation</option></select></div>
     ${base ? `<div><label class="f">RIR Woche ${view.w} (je Satz)</label><input data-q="1" value="${esc(qOf(j))}" placeholder="z. B. 1, 0"></div>`
-           : `<div><label class="f">Technik letzter Satz</label><input data-e="x" value="${esc(e.x || "")}" placeholder="z. B. Drop-Set"></div>`}
+           : `<div><label class="f">Technik letzter Satz</label><input data-e="x" value="${esc(e.x || "")}" placeholder="z. B. Half-Reps (gedehnt)"></div>`}
    </div>
    ${base ? `<label class="f">Technik letzter Satz (Woche ${view.w})</label><input data-tq="1" value="${esc(tOf(j))}" placeholder="leer = keine">` : ""}
    <details><summary>Hinweis, Alternativen, Supersatz</summary>
@@ -332,7 +331,6 @@ function renderEdit(c) {
   pane.oninput = ev => {
     const t = ev.target;
     if (t.dataset.k === "title") P.title = t.value;
-    else if (t.dataset.k === "chips") P.chips = t.value.split(",").map(s => s.trim()).filter(Boolean);
     else if (t.dataset.day) { P.days[d][t.dataset.day] = t.value; }
     else if (t.dataset.wk) P.weeks[+t.dataset.wk][t.dataset.f] = t.value;
     else if (t.dataset.wn) wk.n = t.value;
@@ -405,7 +403,7 @@ function emptyPlan(name) {
   return {title: name + "s Plan", chips: ["8 Wochen"], schedule: [["Mo", "A"], ["Di", null], ["Mi", "B"], ["Do", null], ["Fr", "A"], ["Sa", null], ["So", null]],
     scheduleNote: "", days: {A: {t: "Training A", s: "A", f: ""}, B: {t: "Training B", s: "B", f: ""}},
     weeks: Array.from({length: 8}, (_, i) => ({l: i === 0 ? "Einstieg" : "Woche", b: "B1", r: i === 0 ? "intro" : i === 7 ? "deload" : "mid", x: true, n: ""})),
-    blocks: {B1: {A: [], B: []}}, howto: ["<b>RIR</b> (rechte Spalte) = Wiederholungen im Tank. RIR 0 = nichts geht mehr, RIR 2 = zwei saubere Wdh wären noch drin.",
+    blocks: {B1: {A: [], B: []}}, howto: ["<b>RIR</b> (rechte Spalte) = Wiederholungen im Tank. RIR 0 = noch eine versuchen, auch wenn sie nicht mehr klappt. RIR 2 = zwei saubere Wdh wären noch drin.",
       "<b>Eintragen:</b> Gewicht und Wdh eingeben, Haken setzen – der Pausen-Timer startet automatisch. Graue Zahlen = Werte vom letzten Mal."],
     restTips: ["Spazieren gehen oder 20–30 Min lockeres Cardio ist ideal – muss aber nicht.", "Genug Eiweiß essen (ca. 1,6–2 g pro kg Körpergewicht).", "7–9 Stunden Schlaf – da passiert der Muskelaufbau."]};
 }

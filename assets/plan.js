@@ -38,6 +38,7 @@ const rirFor = (w, e, n) => {
   return q;
 };
 const restSec = p => { if (!p || p === "0") return 0; const n = p.replace(/[^\d.\-]/g, "").split("-").map(Number); return Math.round(n.reduce((a, b) => a + b, 0) / n.length * 60); };
+const wuLabel = e => e.wu && e.wu !== "0" ? ` · ${dash(e.wu)} ${e.wu === "1" ? "Aufwärmsatz" : "Aufwärmsätze"}` : "";
 const restLabel = p => p === "0" ? "direkt" : p.replace(" min", "′").replace("-", "–");
 const topRep = r => Number(String(r).split("-").pop());
 const dash = s => String(s).replace("-", "–");
@@ -108,7 +109,9 @@ function markDone() { // Tag merken, an dem eine Einheit fertig wurde (für die 
   const [, d] = sched[ui.i]; if (!d) return;
   const key = k(ui.w, d), [a, b] = progress(ui.w, d), f = S._fin = S._fin || {};
   if (a >= b) { if (!f[key]) f[key] = todayStr(); } else delete f[key];
-  const ds = S._date = S._date || {}; if (!ds[key]) ds[key] = todayStr(); // Tag des ersten Eintrags (für den Verlauf)
+  const ds = S._date = S._date || {}; 
+  const any = Object.values(S[key] || {}).some(used) || (S._notes || {})[key]; // alles wieder gelöscht → auch kein Datum
+  if (!any) delete ds[key]; else if (!ds[key]) ds[key] = todayStr(); // Tag des ersten Eintrags (für den Verlauf)
 }
 
 function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans (S._prev)
@@ -212,7 +215,7 @@ function writeLocal() {
 }
 function save(changed) {
   if (changed) { M = Date.now(); dirty = true; markDone(); }
-  if (!writeLocal()) { status("Speichern nicht möglich – bitte Backup kopieren."); return; }
+  if (!writeLocal()) { status("Speichern nicht möglich. Ist der Speicher auf dem Handy voll?"); return; }
   if (online()) { if (changed) { status("Speichert …"); uploadSoon(); } }
   else status("Gespeichert auf diesem Gerät · " + clock());
 }
@@ -244,7 +247,7 @@ document.body.innerHTML = `
     <button id="wnext" class="wa" aria-label="Eine Woche weiter">${chev("M9 5l7 7-7 7")}</button></div>
   <div class="wsegs" id="wsegs" aria-hidden="true"></div>
   <div class="weeks" id="weeks" role="tablist" aria-label="Alle Wochen" hidden></div>
-  <div class="days" id="days" role="tablist" aria-label="Wochentag"></div>
+  <div class="days" id="days" role="tablist" aria-label="Trainingstag"></div>
 </div></header>
 <main class="wrap">
   <div id="view"></div>
@@ -282,7 +285,7 @@ function renderRest() {
   const next = sched.slice(ui.i + 1).concat(sched.slice(0, ui.i + 1)).find(([, d]) => d);
   $("view").innerHTML = `
   <div class="sess"><h2>Pause</h2></div>
-  <div class="restday">${ICON.moon}<h3>Pausentag</h3>
+  <div class="restday">${ICON.moon}
     ${next ? `<button class="btn ghost" data-go="${sched.indexOf(next)}">Nächste Einheit: ${esc(days[next[1]].t)}</button>` : ""}
   </div>`;
 }
@@ -374,7 +377,7 @@ function renderSession() {
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
       <div class="top"><span class="num">${i + 1}</span><div class="tt">
         <h3>${esc(label)}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
-        <div class="tgt"><b>${n} × ${dash(e.r)}</b>${e.side ? " pro Seite" : ""}${e.wu && e.wu !== "0" ? ` · ${dash(e.wu)} Aufwärmsätze` : ""}</div>
+        <div class="tgt"><b>${n} × ${dash(e.r)}</b>${e.side ? " pro Seite" : ""}${wuLabel(e)}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
       <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span>✓</span></div>${rows}</div>
@@ -674,7 +677,7 @@ function intro() {
   const all = [], techs = new Set(); let ss = false, firstTech = 0, techEx = null;
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => {
     all.push([w, e]); if (e.ss) ss = true;
-    const t = tech(w, e); if (t) { techs.add(t); if (!firstTech) firstTech = w; if (!techEx && !e.m && TECH.some(([k]) => hasTech(t, k))) techEx = [w, e, t]; }
+    const t = tech(w, e); if (t) { techs.add(t); if (!firstTech) firstTech = w; if (!techEx && !e.m && TECH.some(([k]) => hasTech(t, k))) techEx = [w, e, t, exs(w, d).indexOf(e) + 1]; }
   }); });
   const techList = TECH.filter(([t]) => [...techs].some(x => hasTech(x, t)));
   const workouts = all.filter(([, e]) => e.m), names = {};
@@ -704,7 +707,7 @@ function intro() {
     slides.push(`<div class="k">Training eintragen</div>
       <h2>Satz für Satz.</h2>
       <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)}</h3>
-        <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${ex0.wu && ex0.wu !== "0" ? ` · ${dash(ex0.wu)} Aufwärmsätze` : ""}</div></div></div>
+        <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${wuLabel(ex0)}</div></div></div>
         <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
@@ -725,11 +728,11 @@ function intro() {
       <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div></div>`);
   }
 
-  if (techList.length || ss) slides.push(`<div class="k">Intensitätstechniken</div>
+  if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
     <h2>Der letzte Satz.</h2>
     <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt. Darunter trägst du ein, was du noch geschafft hast.</p>
-    ${techEx ? (() => { const [w, e, t] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
-      return `<div class="mock ex tmock"><div class="top"><span class="num">4</span><div class="tt"><h3>${esc(e.n)}</h3>
+    ${techEx ? (() => { const [w, e, t, no] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
+      return `<div class="mock ex tmock"><div class="top"><span class="num">${no}</span><div class="tt"><h3>${esc(e.n)}</h3>
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
           <span class="fi">20</span><span class="fi">${top}</span><span class="rir">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="68">
+<meta name="hb-version" content="69">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=68">
+<link rel="stylesheet" href="/assets/base.css?v=69">
 <style>
 /* VOICE: selbstbewusst, persönlich, auf Augenhöhe – wie ein guter Coach, kein Fitness-Geschrei.
    IDEA: „Dein Plan, kein Standard“ – das Produkt (der Plan als App) zeigt sich selbst.
@@ -61,7 +61,11 @@ h1,h2,h3{font-family:var(--cond);margin:0;letter-spacing:.005em}
 .screen{border-radius:34px;overflow:hidden;background:#07122a;color:#e8eefb;font-size:12px;line-height:1.4;position:relative;height:590px}
 .ph-hd{background:#0d2c6b;color:#fff;padding:34px 14px 10px}
 .ph-hd .wm{font-size:15px;display:flex;align-items:center;gap:6px}.ph-hd .wm img{width:17px;height:19px}
-.ph-hd b.t{display:block;font:700 23px/1 var(--cond);margin:10px 0 9px}
+.ph-hd b.t{margin-left:auto;font:700 12px/1 var(--cond);color:#b9c8ea}
+.ph-wk{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px;font:600 12px/1 var(--cond);color:#dbe5fb}
+.ph-wk b{font-size:16px;color:#fff}.ph-wk small{font:600 8px/1 var(--sans);color:#b9c8ea;background:rgba(255,255,255,.1);border-radius:99px;padding:3px 6px;margin-left:3px;vertical-align:1px}
+.ph-wk s{text-decoration:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font:700 16px/1 var(--sans);color:#fff}
+.ph-sg{display:flex;gap:3px;margin:0 0 7px}.ph-sg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22)}.ph-sg i.d{background:#2fc488}.ph-sg i.on{background:#fff}
 .ph-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:rgba(0,0,0,.2);border-radius:10px;padding:3px}
 .ph-days span{border-radius:7px;text-align:center;padding:5px 0 6px;font:700 11px/1.1 var(--cond);color:#dbe5fb}
 .ph-days span small{display:block;font:600 8px/1 var(--sans);opacity:.7;margin-bottom:2px;text-transform:uppercase}
@@ -71,7 +75,7 @@ h1,h2,h3{font-family:var(--cond);margin:0;letter-spacing:.005em}
 .ph-b .h{font:700 19px/1 var(--cond);margin:2px 0 3px}
 .ph-b .m{color:#97a7c6;font-size:10.5px}
 .ph-pg{height:4px;background:#1e3260;border-radius:2px;margin:8px 0 2px}.ph-pg i{display:block;height:100%;width:42%;background:#4f8dff;border-radius:2px}
-.ph-ex{background:#0e1f44;border:1px solid #1e3260;border-radius:13px;padding:10px;margin-top:9px}
+.ph-ex{background:#0e1f44;border:1px solid #1e3260;border-radius:13px;padding:8px 10px;margin-top:7px}
 .ph-ex.f{border-color:#2fc488}
 .ph-ex .n{display:flex;gap:8px;align-items:center}
 .ph-ex .n i{font:700 12px/1 var(--cond);font-style:normal;width:21px;height:21px;border-radius:7px;background:#15306b;color:#4f8dff;display:grid;place-items:center}
@@ -84,6 +88,8 @@ h1,h2,h3{font-family:var(--cond);margin:0;letter-spacing:.005em}
 .ph-s>span{font:700 12px/1 var(--cond);color:#97a7c6;text-align:center}
 .ph-s>em{font-style:normal;height:26px;border-radius:7px;background:#132a59;display:grid;place-items:center;font-weight:600;font-size:12px}
 .ph-s>em.p{color:#6f82a8;font-weight:500}
+.ph-l{border:1.5px solid #4f8dff;border-radius:11px;background:rgba(79,141,255,.1);padding:4px;margin:5px -5.5px 0}.ph-l .ph-s:first-child{margin-top:0}.ph-l em{background:#0a1839}
+.ph-s>em.x{background:#4f8dff;color:#fff;font-size:10px}
 .ph-s.ok>em{background:transparent;box-shadow:inset 0 0 0 1px #1e3260}
 .ph-s>u{text-decoration:none;font:700 12px/1 var(--cond);color:#4f8dff;text-align:center}
 .ph-s>s{width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 1.5px #1e3260;display:grid;place-items:center}
@@ -208,7 +214,7 @@ footer .logo{font-size:20px}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style>
-<script src="/assets/update.js?v=68"></script>
+<script src="/assets/update.js?v=69"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -240,28 +246,28 @@ footer .logo{font-size:20px}
  <div class="phone" role="img" aria-label="Vorschau der Trainings-App: Übungskarte mit eingetragenen Sätzen und Pausen-Timer">
   <div class="screen" aria-hidden="true">
    <div class="ph-hd">
-    <span class="wm"><img src="/assets/wappen.svg" alt=""><span><i>HANTEL</i>BAARON</span></span>
-    <b class="t">Dein Plan</b>
-    <div class="ph-days"><span class="on"><small>Mo</small>Push</span><span><small>Di</small>Pull</span><span><small>Mi</small>Beine</span><span class="r"><small>Do</small>Pause</span><span><small>Fr</small>Oben</span><span><small>Sa</small>Unten</span><span class="r"><small>So</small>Pause</span></div>
+    <span class="wm"><img src="/assets/wappen.svg" alt=""><span><i>HANTEL</i>BAARON</span><b class="t">Dein Plan</b></span>
+    <div class="ph-wk"><s>‹</s><span><b>Woche 3</b> von 12 <small>Block 1</small></span><s>›</s></div>
+    <div class="ph-sg"><i class="d"></i><i class="d"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ph-days"><span class="on"><small>Tag 1</small>Push</span><span><small>Tag 2</small>Pull</span><span><small>Tag 3</small>Beine</span><span class="r"><small>Tag 4</small>Pause</span><span><small>Tag 5</small>Oben</span><span><small>Tag 6</small>Unten</span><span class="r"><small>Tag 7</small>Pause</span></div>
    </div>
    <div class="ph-b">
-    <div class="m">WOCHE 3 · MO · BLOCK 1</div>
     <div class="h">Push</div>
-    <div class="m">Brust · Schultern · Trizeps · ≈ 60 Min</div>
+    <div class="m">5 Übungen · ≈ 60 Min</div>
     <div class="ph-pg"><i></i></div>
     <div class="ph-ex f">
      <div class="n"><i>1</i><b>Schrägbankdrücken</b></div>
-     <div class="g"><b>3 × 6–8</b> Wdh · Pause 3′</div>
-     <div class="ph-tag">↑ Gewicht steigern</div>
-     <div class="ph-s ok"><span>1</span><em>72,5</em><em>8</em><u>2</u><s><svg><use href="#i-ok"/></svg></s></div>
+     <div class="g"><b>2 × 6–8</b> Wdh · Pause 3′</div>
+     <div class="ph-tag">↑ Gewicht</div>
+     <div class="ph-s ok"><span>1</span><em>72,5</em><em>8</em><u>1</u><s><svg><use href="#i-ok"/></svg></s></div>
      <div class="ph-s ok"><span>2</span><em>72,5</em><em>7</em><u>1</u><s><svg><use href="#i-ok"/></svg></s></div>
-     <div class="ph-s ok"><span>3</span><em>72,5</em><em>7</em><u>1</u><s><svg><use href="#i-ok"/></svg></s></div>
     </div>
     <div class="ph-ex">
      <div class="n"><i>2</i><b>Brustpresse</b></div>
      <div class="g"><b>2 × 8–10</b> Wdh · Pause 2′</div>
      <div class="ph-s ok"><span>1</span><em>80</em><em>10</em><u>1</u><s><svg><use href="#i-ok"/></svg></s></div>
-     <div class="ph-s"><span>2</span><em class="p">80</em><em class="p">9</em><u>1</u><s></s></div>
+     <div class="ph-l"><div class="ph-s"><span>2</span><em class="p">80</em><em class="p">9</em><u>0</u><s></s></div>
+      <div class="ph-s"><span>+</span><em class="x">Half-Reps</em><em class="p">Wdh</em></div></div>
     </div>
    </div>
    <div class="ph-tm"><div class="tb"><i></i></div><div><b>1:14<small>Pause · Brustpresse</small></b><span>+15</span><span>Fertig</span></div></div>
@@ -338,7 +344,7 @@ footer .logo{font-size:20px}
  <div class="feat">
   <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Woche für Woche</h3><p>Jede Woche und jeder Trainingstag mit einem Tipp.</p></div>
   <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><h3>Fortschritt sichtbar</h3><p>Deine Werte vom letzten Mal stehen schon im Feld. Bleibt es gleich, reicht ein Haken.</p></div>
-  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><h3>Wann steigern?</h3><p>Schaffst du überall das obere Ende, zeigt die App „Gewicht steigern“.</p></div>
+  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><h3>Wann steigern?</h3><p>Schaffst du überall das obere Ende, zeigt die App „↑ Gewicht“.</p></div>
   <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><h3>Pausen-Timer</h3><p>Startet nach jedem Satz von selbst und piept, wenn's weitergeht.</p></div>
   <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/></svg><h3>Gerät besetzt?</h3><p>Zu jeder Übung gibt es Alternativen.</p></div>
   <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6M9 10h6"/></svg><h3>Wie eine echte App</h3><p>Liegt auf dem Home-Bildschirm, ohne App Store. <a href="/howto/">So geht’s</a></p></div>
