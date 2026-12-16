@@ -1128,7 +1128,7 @@ function intro(only) {
 
   slides.push(`<div class="k">Geschafft</div>
     <h2>Noch Fragen?</h2>
-    <div class="qa"><b>Schau dir das Tutorial nochmal an</b>
+    <div class="qa"><b>Tutorial nochmal ansehen</b>
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
       <div class="qb" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span><span>Ton an</span></div>
       <button class="btn ghost" data-again>Jetzt nochmal von vorn</button></div>
