@@ -19,7 +19,7 @@ const ICON = {
 const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
 const RIR = {
   intro:  {C:[3,3,2], I:[2,2,1]},
-  mid:    {C:[2,1,1], I:[1,1,0]},
+  mid:    {C:[1,1,1], I:[1,1,0]}, // wenig Volumen: außer Einstieg und Deload jeder Satz RIR 1 oder 0
   hard:   {C:[1,1,0], I:[1,0,0]},
   deload: {C:[3,3,3], I:[3,3,3]}
 };
@@ -229,7 +229,7 @@ function setExtra(name, j, f, v, kind) { // Zusatz zum letzten Satz (Drop-Set, H
   setCell(name, 0, 2, cell(ui.w, sched[ui.i][1], name, 0)[2]); // legt den Eintrag an, falls noch keiner da ist
   const en = S[k(ui.w, sched[ui.i][1])][name], t = en.t = en.t || [];
   for (let x = 0; x < j; x++) if (!t[x]) t[x] = ["", "", kind];
-  const c = (t[j] || ["", "", kind]).slice(); c[f] = v; c[2] = kind; t[j] = c;
+  const c = (t[j] && t[j][2] === kind ? t[j] : ["", "", kind]).slice(); c[f] = v; c[2] = kind; t[j] = c;
 }
 
 if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("app"); // vom Home-Bildschirm geöffnet
@@ -325,7 +325,7 @@ function extraRows(w, d, e, tq, n, label, lt, ok) {
   const kind = kindOf(tq), T = TECH.find(([t]) => t === kind) || [], t = (entry(w, d, e.n) || {}).t || [];
   const tag = kind ? `<button class="tag x" data-tech="${esc(kind)}" aria-label="${esc(kind)} erklären">${esc(T[2])}</button>` : `<span class="tag x">${esc(tq)}</span>`;
   return Array.from({length: kind === "Drop-Set" ? nDrops(tq) : 1}, (_, j, m = nDrops(tq)) => {
-    const c = t[j] || ["", ""], pv = lt && lt.t[j] && lt.t[j][2] === kind ? lt.t[j] : ["", ""];
+    const c = t[j] && t[j][2] === kind ? t[j] : ["", ""], pv = lt && lt.t[j] && lt.t[j][2] === kind ? lt.t[j] : ["", ""];
     const inp = (f, ph, what, mode) => `<input inputmode="${mode}" enterkeyhint="next" autocomplete="off" placeholder="${esc(pv[f] || ph)}" aria-label="${esc(label)}, ${esc(kind || tq)}, ${what}" data-e="${esc(e.n)}" data-x="${j}" data-f="${f}" data-kind="${esc(kind)}" data-pv="${esc(pv[f] || "")}" value="${esc(c[f] || "")}">`;
     return `<div class="set sx${ok ? " ok" : ""}"><span class="n">${kind === "Drop-Set" ? `${n}.${m > 1 ? j + 1 : 5}` : "+"}</span>
       ${kind === "Drop-Set" ? inp(0, "kg", "Gewicht in kg", "decimal") + inp(1, "Wdh", "Wiederholungen", "numeric")
@@ -640,10 +640,16 @@ const KIND = {
 const TECH = [
   ["Drop-Set", "Sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht.", "Drop-Set", "Wdh"],
   ["Myo-Reps", "Fünf Atemzüge Pause, dann 3–5 Wiederholungen. Weiter, bis keine 3 mehr gehen.", "Myo-Reps", "Wdh"],
-  ["Half-Reps", "Geht keine volle Wiederholung mehr, mit halben im gedehnten Teil weiter.", "Half-Reps", "Wdh"],
+  ["Half-Reps", "Geht keine volle Wiederholung mehr, versuch noch eine. Dann direkt mit halben weiter, bis nichts mehr geht.", "Half-Reps", "Wdh"],
   ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten.", "Halten", "Sek"]
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
+/* Half-Reps Schritt für Schritt (Tutorial und Seite „Der letzte Satz“) */
+const HALF_STEPS = `<ol class="hsteps">
+  <li><b>Volle Wiederholungen</b><span>Bis keine mehr sauber geht.</span></li>
+  <li><b>Noch eine versuchen</b><span>Auch wenn du weißt, dass du sie nicht mehr schaffst. Das ist RIR 0.</span></li>
+  <li><b>Halbe Wiederholungen</b><span>Ohne Pause weiter, nur im gedehnten Teil. Etwas Schwung ist hier erlaubt. Schluss ist, wenn sich nichts mehr bewegt.</span></li></ol>`;
+const HEAVY = "<b>Ausnahme:</b> Bei schweren Übungen wie Kniebeugen und Bankdrücken lässt du den Fehlversuch weg. Da ist Schluss, wenn keine volle mehr geht.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
@@ -702,9 +708,10 @@ function intro() {
       <div class="scale">${[
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
-        [1, "Hart", "Eine ginge noch, aber knapp."],
-        [0, "Voll", "Die nächste klappt nicht mehr."]
+        [1, "Sehr hart", "Eine ginge noch, mehr nicht."],
+        [0, "Alles", "Du versuchst noch eine, auch wenn du sie nicht mehr schaffst."]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
+      <p class="fine heavy">${HEAVY}</p>
       <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div></div>`);
   }
 
@@ -716,7 +723,7 @@ function intro() {
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
           <span class="fi">20</span><span class="fi">${top}</span><span class="rir">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
-    <div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
+    <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? HALF_STEPS : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
     ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 
   if (workouts.length) {
@@ -838,7 +845,7 @@ function history() {
   document.body.appendChild(el);
 }
 $("histopen").addEventListener("click", history);
-/* Eigene Seite zu den Intensitätstechniken (beim Antippen einer blauen Markierung). Die Karten füllen zusammen den ganzen Bildschirm. */
+/* Eigene Seite zu den Intensitätstechniken (beim Antippen einer blauen Markierung). Alles passt immer ohne Scrollen auf einen Bildschirm (fitTech verkleinert bei Bedarf). */
 function techPage(tapped) {
   const used = new Set();
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => { const t = tech(w, e); if (t) used.add(t); }); });
@@ -847,13 +854,23 @@ function techPage(tapped) {
   list.sort((a, b) => hit(b) - hit(a)); // die angetippte zuerst
   const el = document.createElement("div"); el.id = "hist"; el.className = "techp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Der letzte Satz");
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
-    ${list.map(x => `<article class="hc${hit(x) ? " on" : ""}"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p><div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div></article>`).join("")}</div>`;
-  const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); };
+    <div class="tpb"><div class="tpi">${list.map(x => { const big = hit(x) || list.length === 1; // ausführlich nur die angetippte Technik
+      return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? HALF_STEPS : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
+    ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Eine ginge noch, mehr nicht. Schon das ist sehr hart.</span><b>0</b><span>Die letzte Wiederholung schaffst du nicht mehr.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
+  const fitTech = () => { // so weit verkleinern, bis alles auf den Bildschirm passt
+    const box = el.querySelector(".tpb"), inn = el.querySelector(".tpi");
+    for (let z = 1; z >= .55; z -= .02) {
+      inn.style.width = 100 / z + "%"; inn.style.minHeight = box.clientHeight / z + "px"; inn.style.transform = `scale(${z})`;
+      if (inn.offsetHeight * z <= box.clientHeight + 1) break;
+    }
+  };
+  const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); removeEventListener("resize", fitTech); };
   const esc_ = ev => { if (ev.key === "Escape") close(); };
   el.addEventListener("click", ev => { if (ev.target.closest(".hx")) close(); });
   document.addEventListener("keydown", esc_);
   document.documentElement.style.overflow = "hidden";
-  document.body.appendChild(el);
+  document.body.appendChild(el); fitTech(); addEventListener("resize", fitTech);
+  if (document.fonts) document.fonts.ready.then(() => el.isConnected && fitTech());
 }
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();

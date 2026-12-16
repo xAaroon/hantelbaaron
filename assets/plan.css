@@ -372,7 +372,10 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) e
 button.tag{border:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 button.tag.x::after{content:" ›";opacity:.8}
 /* Seite „Der letzte Satz“ */
-#hist.techp .hwrap{min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#hist.techp{overflow:hidden}
+.tpb{flex:1;min-height:0;overflow:hidden}
+.tpi{display:flex;flex-direction:column;transform-origin:0 0}
+#hist.techp .hwrap{height:100%;display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #hist.techp .hhd{margin-bottom:10px}
 .techp .hc{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:12px 16px 14px;margin-bottom:10px}
 .techp .hc .lset{padding:5px}
@@ -398,6 +401,22 @@ button.tag.x::after{content:" ›";opacity:.8}
 .techp .fi{height:clamp(32px,4.6vh,42px);grid-auto-flow:column;place-content:center;border-radius:11px;background:var(--inp);display:grid;place-items:center;font:600 17px var(--sans)}
 .techp .chk{height:clamp(32px,4.6vh,42px)}
 .techp .lset{margin-bottom:0}
-@media (max-height:700px){.techp .lset>.set:first-child{display:none}#hist.techp .hwrap{padding-top:calc(env(safe-area-inset-top) + 6px)}#hist.techp .hhd{margin-bottom:4px}.techp .hc{padding:8px 16px 10px;margin-bottom:8px}.techp .sets{margin-top:6px}}
+@media (max-height:700px){#hist.techp .hwrap{padding-top:calc(env(safe-area-inset-top) + 6px)}#hist.techp .hhd{margin-bottom:4px}.techp .hc{padding:8px 16px 10px;margin-bottom:8px}.techp .sets{margin-top:6px}}
 /* Leere Felder: Platzhalter (–, kg, Wdh) verschwindet beim Antippen, graue Werte vom letzten Mal bleiben stehen */
 .sx input[data-pv=""]:focus::placeholder,.wres input[placeholder="–"]:focus::placeholder,.set input[placeholder="kg"]:focus::placeholder,.set input[placeholder="Wdh"]:focus::placeholder{color:transparent}
+/* Half-Reps in drei Schritten */
+.hsteps{list-style:none;counter-reset:h;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.hsteps li{counter-increment:h;display:grid;grid-template-columns:28px 1fr;column-gap:12px}
+.hsteps li::before{content:counter(h);grid-row:span 2;width:28px;height:28px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 16px/1 var(--cond)}
+.hsteps b{font:700 19px/1.2 var(--cond);color:#fff}
+.hsteps span{font-size:16px;line-height:1.4;color:#c9d5ee}
+.techp .hsteps + .sets{margin-top:16px}
+.rr{display:grid;grid-template-columns:28px 1fr;gap:8px 12px;align-items:center;margin:10px 0 8px;font-size:16px;line-height:1.4;color:#c9d5ee}
+.rr b{font:800 26px/1 var(--cond);text-align:center;color:var(--gold)}
+.rr b:nth-of-type(2){color:#ff7a59}
+.techp .hc p b,#intro .heavy b{color:#fff}
+#intro .techs .hsteps{margin:0;padding:14px}
+#intro .fine.heavy{margin:0 0 12px}
+.hc .hsteps li{padding:0;border:0;gap:0 12px}
+.hc .hsteps li b{font:700 19px/1.2 var(--cond);color:#fff}
+.hc .hsteps li span{font-size:16px;line-height:1.4;color:#c9d5ee}
