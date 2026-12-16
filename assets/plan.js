@@ -60,6 +60,9 @@ for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w,
 /* ---------- Speicher ---------- */
 // S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt, tatsächliche RIR falls anders als geplant], …], v:"gewählte Alternative", t:[[kg, wert, art], …]}
 // t = Zusatz zum letzten Satz: Drop-Set (kg + Wdh), Half-Reps (Wdh), statisch halten (Sekunden), Myo-Reps
+/* Ton ist seit 16.12.2026 auf Aarons Wunsch komplett aus (Piep, Knopf „Ton an“, Texte im Tutorial).
+   Zurückholen: hier true setzen – und den Satz zum Timer auf der Startseite (index.html) anpassen. */
+const SOUND = false;
 let S = {}, ui = {w: 1, i: 0, date: ""};
 const k = (w, d) => w + "|" + d;
 function fromV1(old) { // altes Format: Einträge nach Position statt Name (Plan bis Dez. 2026)
@@ -268,7 +271,7 @@ document.body.innerHTML = `
 </div></header>
 <main class="wrap">
   <div id="view"></div>
-  <div class="botbtns"><button class="btn ghost" id="introopen">Tutorial</button><button class="btn ghost" id="histopen" aria-label="Verlauf: vergangene Einheiten">Verlauf</button><button class="btn ghost snd" id="tsnd" aria-pressed="true"></button></div>
+  <div class="botbtns${SOUND ? "" : " two"}"><button class="btn ghost" id="introopen">Tutorial</button><button class="btn ghost" id="histopen" aria-label="Verlauf: vergangene Einheiten">Verlauf</button>${SOUND ? '<button class="btn ghost snd" id="tsnd" aria-pressed="true"></button>' : ""}</div>
   <div class="status" id="status"></div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
@@ -791,17 +794,17 @@ let tEnd = 0, tLen = 1, tInt, actx, tUp = null; // tUp = laufende Stoppuhr {star
    Spotify läuft weiter; im Stummmodus kommt kein Piep (Apple-Regel) – dann zeigt die grüne Leiste das Ende. */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const SND_KEY = "hb-sound2";
-let soundOn = true; try { const v = localStorage.getItem(SND_KEY); if (v) soundOn = v === "1"; } catch (e) {}
+let soundOn = SOUND; if (SOUND) try { const v = localStorage.getItem(SND_KEY); if (v) soundOn = v === "1"; } catch (e) {}
 const SND_ICON = on => on
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function showSound() { const b = $("tsnd"); b.innerHTML = SND_ICON(soundOn) + (soundOn ? "Ton an" : "Ton aus"); b.setAttribute("aria-pressed", soundOn); b.setAttribute("aria-label", soundOn ? "Ton an – antippen zum Stummschalten" : "Ton aus – antippen zum Einschalten"); b.classList.toggle("off", !soundOn); }
-$("tsnd").addEventListener("click", () => {
+if (SOUND) $("tsnd").addEventListener("click", () => {
   soundOn = !soundOn; try { localStorage.setItem(SND_KEY, soundOn ? "1" : "0"); } catch (e) {} showSound();
   if (soundOn) { unlockAudio(); try { tones(actx.currentTime + .05); } catch (e) {} if (timerRunning() && !tUp) planBeep((tEnd - Date.now()) / 1000); } // Probeton
   else cancelPlanned();
 });
-showSound();
+if (SOUND) showSound();
 /* Ton (iPhone-fest):
    - Audio wird beim Antippen freigeschaltet (stiller Mini-Ton), sonst blockiert Safari jeden Ton.
    - Der Piep wird beim Start der Pause im Voraus eingeplant: Die Audio-Engine spielt ihn pünktlich,
@@ -865,7 +868,7 @@ document.addEventListener("visibilitychange", () => {
   // Deshalb beim Verlassen abbestellen und beim Zurückkommen nur neu einplanen, wenn noch Zeit übrig ist.
   if (document.visibilityState !== "visible") { if (IOS) { cancelPlanned(); if (pre) pre.nodes.splice(0).forEach(o => { try { o.stop(); } catch (e) {} }); } return; }
   keepAwake();
-  try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {} // Stummschalter gilt auch nach der Rückkehr
+  try { if (SOUND && navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {} // Stummschalter gilt auch nach der Rückkehr
   const left = paused || !timerRunning() || pre ? 0 : tUp ? (tUp.cap && !tUp.capped ? tUp.cap - (Date.now() - tUp.start) / 1000 : 0) : (tEnd - Date.now()) / 1000;
   if (left > 0) { if (IOS) planBeep(left); } else if (actx && actx.state !== "running") { try { actx.resume(); } catch (e) {} }
 });
@@ -1113,7 +1116,7 @@ function intro(only) {
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
         <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, tipp auf die Zahl und ändere sie.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht. Beim ersten Haken startet auch die Trainingszeit.</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> ${SOUND ? "Die Pausenuhr startet von selbst und piept, wenn's weitergeht." : "Die Pausenuhr startet von selbst und wird grün, wenn's weitergeht."} Beim ersten Haken startet auch die Trainingszeit.</p></li>
         <li><i class="mk">4</i><p><b>Steht „↑ KG“ neben der Übung, nimm mehr Gewicht.</b> Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg. Du hast letztes Mal überall das obere Ende geschafft.</p></li>
       </ol>`);
   }
@@ -1146,7 +1149,7 @@ function intro(only) {
     <h2>Noch Fragen?</h2>
     <div class="qa"><b>Tutorial nochmal ansehen</b>
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
-      <div class="qb" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span><span>Ton an</span></div>
+      <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div>
       <button class="btn ghost" data-again>Jetzt nochmal von vorn</button></div>
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
       <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);

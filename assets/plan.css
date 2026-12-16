@@ -167,6 +167,7 @@ details.more p{margin:0 0 10px;font-size:15px}
 
 /* Einführung */
 .botbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.botbtns.two,#intro .qb.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .botbtns .btn{width:100%}
 body.noscroll{overflow:hidden}
 #intro{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;background:radial-gradient(130% 55% at 50% -12%,#17408f 0%,rgba(13,44,107,.5) 38%,rgba(7,18,42,0) 72%),var(--bg);animation:ifade .28s ease}
