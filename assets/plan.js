@@ -115,11 +115,6 @@ function markDone() { // Tag merken, an dem eine Einheit fertig wurde (für die 
   if (!any) delete ds[key]; else if (!ds[key]) ds[key] = todayStr(); // Tag des ersten Eintrags (für den Verlauf)
 }
 
-function prevRun(w, d, name) { // Werte aus einem früheren Durchgang des Plans (S._prev)
-  const en = ((S._prev || {})[k(w, d)] || {})[name];
-  const sets = en && (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
-  return sets && sets.length ? {v: en.v, sets} : null;
-}
 const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
 const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
 /* Getauschte Übung: gilt ab dann für alle weiteren Einheiten (S._alt, liegt mit in der Datenbank).
@@ -424,7 +419,6 @@ function renderSession() {
     const ss = e.ss ? (list[i + 1] && list[i + 1].ss === e.ss ? 1 : 2) : 0;
     const rs = restSec(e.p);
     let fin = true;
-    const pv = prevRun(w, d, e.n);
     const rowL = Array.from({length: n}, (_, j) => {
       const c = cell(w, d, e.n, j), prev = lt && lt.sets[j]; if (!c[2]) fin = false;
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
@@ -446,7 +440,6 @@ function renderSession() {
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
       <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span></div>${rows}</div>
-      ${pv ? `<div class="last prev">1. Durchgang: <b>${esc(pv.sets.map(c => (c[0] || "–") + "×" + (c[1] || "–")).join(" · "))}</b></div>` : ""}
       <details class="more"><summary>Hinweise &amp; Alternativen</summary>
         <p>${esc(e.h)}</p>
         <div class="alts">
