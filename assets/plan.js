@@ -1147,6 +1147,8 @@ function intro(only) {
 
   slides.push(`<div class="k">Geschafft</div>
     <h2>Noch Fragen?</h2>
+    <div class="qa"><b>Beachte die Hinweise</b>
+      <p>${workouts.length ? "Sie stehen unter jeder Übung und jedem Workout. Bei Übungen findest du dort auch Alternativen." : "Sie stehen unter jeder Übung, zusammen mit den Alternativen."}</p></div>
     <div class="qa"><b>Tutorial nochmal ansehen</b>
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
       <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div>
