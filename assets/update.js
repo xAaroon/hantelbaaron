@@ -25,10 +25,11 @@
   if (!meta || !window.fetch) return;
   if (/[?&]u=/.test(location.search)) { var l = new URL(location.href); l.searchParams.delete("u"); history.replaceState(null, "", l.toString()); } // Adresse sauber halten
   var mine = meta.content, busy = false, tries = 0;
+  // Anleitung zum Hinzufügen (#intro.inst) darf neu laden: das iPhone übernimmt beim Anlegen des Symbols, was die geöffnete Seite vorgibt.
   // Nicht mitten in etwas neu starten: laufendes Training (dann erst beim nächsten Öffnen), Zahlenfeld, Pausenuhr, offene Fenster, Texteingabe, Coach mit ungespeicherten Änderungen
   function idle() {
     var a = document.activeElement;
-    return !document.documentElement.classList.contains("running") && !document.querySelector("#pad,#timer.show,#intro,#big,#rirs,#hist") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(window.hbBusy && window.hbBusy());
+    return !document.documentElement.classList.contains("running") && !document.querySelector("#pad,#timer.show,#intro:not(.inst),#big,#rirs,#hist") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(window.hbBusy && window.hbBusy());
   }
   window.hbRestart = function (key, go) { // je Anlass höchstens einmal
     try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
