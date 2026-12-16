@@ -65,7 +65,8 @@
 .tt{flex:1;min-width:0}
 .ex h3{font:700 21px/1.15 var(--cond);margin:3px 0 0}
 .ex h3 small{display:block;font:500 13px/1.3 var(--sans);color:var(--mut);margin-top:2px}
-.tgt{color:var(--mut);font-size:14px;margin-top:4px}
+.tgt{color:var(--mut);font-size:14px;margin-top:4px;white-space:nowrap}
+.tgt .dot{font-style:normal;white-space:pre}.tgt.two .dot{display:none}.tgt.two .wu{display:block;margin-top:2px}
 .tgt b{color:var(--ink);font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font:600 12px/1 var(--sans);border-radius:999px;padding:5px 9px;background:var(--inp);color:var(--mut)}

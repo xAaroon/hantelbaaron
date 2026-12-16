@@ -39,7 +39,7 @@ const rirFor = (w, e, n) => {
   return q;
 };
 const restSec = p => { if (!p || p === "0") return 0; const n = p.replace(/[^\d.\-]/g, "").split("-").map(Number); return Math.round(n.reduce((a, b) => a + b, 0) / n.length * 60); };
-const wuLabel = e => e.wu && e.wu !== "0" ? ` · ${dash(e.wu)} ${e.wu === "1" ? "Aufwärmsatz" : "Aufwärmsätze"}` : "";
+const wuLabel = e => e.wu && e.wu !== "0" ? `<i class="dot"> · </i><span class="wu">${dash(e.wu)} ${e.wu === "1" ? "Aufwärmsatz" : "Aufwärmsätze"}</span>` : "";
 const restLabel = p => p === "0" ? "direkt" : p.replace(" min", "′").replace("-", "–");
 const topRep = r => Number(String(r).split("-").pop());
 const dash = s => String(s).replace("-", "–");
@@ -362,6 +362,16 @@ function fitNames() {
     const h = t.parentNode; h.style.fontSize = ""; t.style.display = "none"; const full = h.offsetHeight; t.style.display = "";
     for (let s = 20; h.offsetHeight > full && s >= 15; s--) h.style.fontSize = s + "px";
   });
+  fitTargets();
+}
+/* „2 × 10–12 Wdh · 1–2 Aufwärmsätze“ bleibt einzeilig: auf schmalen Handys alle Zeilen des Tages gleich etwas kleiner.
+   Passt eine selbst dann nicht, stehen die Aufwärmsätze sauber darunter. */
+function fitTargets() {
+  const l = [...document.querySelectorAll("#view .tgt")]; let size = 14;
+  l.forEach(x => { x.className = "tgt"; x.style.fontSize = "14px"; });
+  const need = l.map(x => x.scrollWidth > x.clientWidth ? Math.floor(14 * x.clientWidth / x.scrollWidth * 10) / 10 : 14);
+  need.forEach(n => { if (n >= 12.5) size = Math.min(size, n); });
+  l.forEach((x, i) => { x.style.fontSize = size + "px"; x.classList.toggle("two", need[i] < 12.5); });
 }
 addEventListener("resize", fitNames);
 if (document.fonts) document.fonts.ready.then(fitNames);
@@ -414,7 +424,7 @@ function renderSession() {
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
       <div class="top"><span class="num">${i + 1}</span><div class="tt">
         <h3>${esc(label)}${up && wk.r !== "deload" ? ` <span class="tag up" aria-label="Gewicht erhöhen">↑ KG</span>` : ""}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
-        <div class="tgt"><b>${n} × ${dash(e.r)}</b>${e.side ? " pro Seite" : ""}${wuLabel(e)}</div>
+        <div class="tgt"><b>${n} × ${dash(e.r)} Wdh</b>${e.side ? " pro Seite" : ""}${wuLabel(e)}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
       <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span></div>${rows}</div>
@@ -987,7 +997,7 @@ function intro(only) {
     slides.push(`<div class="k">Training eintragen</div>
       <h2>Satz für Satz.</h2>
       <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ KG</span> <i class="mk">4</i></h3>
-        <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${wuLabel(ex0)}</div></div></div>
+        <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)} Wdh</b>${wuLabel(ex0)}</div></div></div>
         <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span><i class="mk">3</i></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
@@ -1003,7 +1013,7 @@ function intro(only) {
     <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt. Darunter trägst du ein, was du noch geschafft hast.</p>
     ${techEx ? (() => { const [w, e, t, no] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
       return `<div class="mock ex tmock"><div class="top"><span class="num">${no}</span><div class="tt"><h3>${esc(e.n)}</h3>
-        <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div></div></div>
+        <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)} Wdh</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
           <span class="fi">20</span><span class="fi">${top}</span><span class="rir${rirCol(r[j])}">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
     <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? HALF_TEXT : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
