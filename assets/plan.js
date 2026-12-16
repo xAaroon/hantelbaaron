@@ -895,7 +895,7 @@ const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
 const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr geht.</p>
   <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
-const HEAVY = "<b>Ausnahme:</b> Schwere Übungen wie Kniebeugen und Bankdrücken machst du ohne Half-Reps. Da ist Schluss, wenn keine volle mehr geht.";
+const HEAVY = "<b>Ausnahme:</b> Bei schweren Übungen wie Kniebeugen und Bankdrücken machst du Half-Reps nur, wenn du einen Spotter hast. Sonst ist Schluss, wenn keine volle mehr geht.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
