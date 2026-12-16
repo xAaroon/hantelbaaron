@@ -57,7 +57,7 @@ const sessions = []; // chronologische Reihenfolge aller Einheiten
 for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w, d]); });
 
 /* ---------- Speicher ---------- */
-// S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt], …], v:"gewählte Alternative", t:[[kg, wert, art], …]}
+// S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt, tatsächliche RIR falls anders als geplant], …], v:"gewählte Alternative", t:[[kg, wert, art], …]}
 // t = Zusatz zum letzten Satz: Drop-Set (kg + Wdh), Half-Reps (Wdh), statisch halten (Sekunden), Myo-Reps
 let S = {}, ui = {w: 1, i: 0, date: ""};
 const k = (w, d) => w + "|" + d;
@@ -123,7 +123,7 @@ const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
 const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
 /* Getauschte Übung: gilt ab dann für alle weiteren Einheiten (S._alt, liegt mit in der Datenbank).
    Einheiten, in denen schon etwas eingetragen ist, behalten die Übung, mit der sie gemacht wurden. */
-const used = en => en && (en.v || (en.t || []).some(c => c && (c[0] || c[1])) || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2])));
+const used = en => en && (en.v || (en.t || []).some(c => c && (c[0] || c[1])) || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2] || c[3])));
 const shown = (w, d, e) => { const en = entry(w, d, e.n); return used(en) ? en.v || e.n : (S._alt || {})[e.n] || e.n; };
 function progress(w, d) {
   let tot = 0, ok = 0;
@@ -328,6 +328,36 @@ function renderWorkout(w, d, e, i) {
   </article>`;
 }
 
+/* RIR antippen: eintragen, wie hart der Satz wirklich war. Weicht es ab, steht das Ziel klein darunter. */
+function rirBtn(name, j, plan, real) {
+  const diff = real != null && real !== "" && real !== String(plan);
+  return `<button class="rir${diff ? " diff" : ""}" data-rir="${j}" data-e="${esc(name)}" data-plan="${esc(plan)}" aria-label="Satz ${j + 1}, RIR ${esc(diff ? real : plan)}${diff ? `, Ziel war ${esc(plan)}` : ""}, antippen zum Ändern">${esc(diff ? real : plan)}${diff ? `<small>Ziel ${esc(plan)}</small>` : ""}</button>`;
+}
+function rirSheet(b) {
+  const name = b.dataset.e, j = +b.dataset.rir, plan = b.dataset.plan, w = ui.w, [, d] = sched[ui.i];
+  const now = cell(w, d, name, j)[3] || plan, el = document.createElement("div");
+  el.id = "rirs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "RIR ändern");
+  el.innerHTML = `<div class="rs"><h3>Satz ${j + 1}: Wie viele wären noch gegangen?</h3>
+    <div class="ro">${["0", "1", "2", "3", "4+"].map(v => `<button data-v="${v}" class="${v === now ? "on" : ""}"><b>${v}</b>${v === plan ? "<small>Ziel</small>" : ""}</button>`).join("")}</div></div>`;
+  const close = () => { el.remove(); document.removeEventListener("keydown", key); };
+  const key = ev => { if (ev.key === "Escape") close(); };
+  el.addEventListener("click", ev => {
+    const o = ev.target.closest("[data-v]");
+    if (o) { setCell(name, j, 3, o.dataset.v === plan ? "" : o.dataset.v); save(true); const y = window.scrollY; render(); window.scrollTo({top: y}); }
+    if (o || !ev.target.closest(".rs")) close();
+  });
+  document.addEventListener("keydown", key); document.body.appendChild(el);
+}
+/* „↑ kg“ steht neben dem Übungsnamen. Passt es nicht mehr in die Zeile, wird der Name etwas kleiner – die Karte wird nie höher. */
+function fitNames() {
+  document.querySelectorAll("#view .ex h3 .tag.up").forEach(t => {
+    const h = t.parentNode; h.style.fontSize = ""; t.style.display = "none"; const full = h.offsetHeight; t.style.display = "";
+    for (let s = 20; h.offsetHeight > full && s >= 15; s--) h.style.fontSize = s + "px";
+  });
+}
+addEventListener("resize", fitNames);
+if (document.fonts) document.fonts.ready.then(fitNames);
+
 /* Letzter Satz mit Technik: blauer Rahmen um den Satz, darunter die Zeile zum Eintragen */
 const nDrops = x => Math.min(4, +(String(x).match(/^(\d+)\s*Drop/i) || [])[1] || 1);
 function extraRows(w, d, e, tq, n, label, lt, ok) {
@@ -364,7 +394,7 @@ function renderSession() {
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
         <input inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[0] ? esc(prev[0]) : "kg"}" aria-label="${esc(label)}, Satz ${j + 1}, Gewicht in kg" data-e="${esc(e.n)}" data-j="${j}" data-f="0" value="${esc(c[0])}">
         <input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">
-        <span class="rir" aria-label="RIR ${r[j]}">${r[j]}</span>
+        ${rirBtn(e.n, j, r[j], c[3])}
         <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
     });
     if (tq) rowL.push(`<div class="lset">${rowL.pop()}${extraRows(w, d, e, tq, n, label, lt, cell(w, d, e.n, n - 1)[2])}</div>`);
@@ -372,11 +402,10 @@ function renderSession() {
     const up = lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
     const tags = [
       ss ? `<span class="tag ss">Supersatz</span>` : "",
-      up && wk.r !== "deload" ? `<span class="tag up">↑ Gewicht</span>` : ""
     ].join("");
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
       <div class="top"><span class="num">${i + 1}</span><div class="tt">
-        <h3>${esc(label)}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
+        <h3>${esc(label)}${up && wk.r !== "deload" ? ` <span class="tag up" aria-label="Gewicht erhöhen">↑ kg</span>` : ""}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
         <div class="tgt"><b>${n} × ${dash(e.r)}</b>${e.side ? " pro Seite" : ""}${wuLabel(e)}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
@@ -391,7 +420,7 @@ function renderSession() {
   }).join("");
   const note = (S._notes || {})[k(w, d)] || ""; // Notizen zum Tag (S._notes, liegt mit in der Datenbank)
   h += `<div class="daynote"><label for="note">Notizen</label><textarea id="note" data-note="1" rows="3" placeholder="z. B. ab Runde 3 skaliert">${esc(note)}</textarea></div>`;
-  $("view").innerHTML = h;
+  $("view").innerHTML = h; fitNames();
 }
 
 function render() {
@@ -431,6 +460,7 @@ $("view").addEventListener("click", ev => {
   const go = ev.target.closest("[data-go]");
   if (go) { ui.i = +go.dataset.go; save(); render(); window.scrollTo({top: 0}); return; }
 
+  const rb = ev.target.closest("[data-rir]"); if (rb) return rirSheet(rb);
   const c = ev.target.closest(".chk");
   if (c) {
     const name = c.dataset.e, j = +c.dataset.j, [, d] = sched[ui.i], now = !cell(ui.w, d, name, j)[2];
@@ -712,7 +742,7 @@ function intro() {
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
-        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b></p></li>
+        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er härter oder leichter, tipp drauf und ändere es.</p></li>
         <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
       </ol>`);
     slides.push(`<div class="k">RIR · Reps in Reserve</div><div class="rirs">
@@ -725,7 +755,7 @@ function intro() {
         [0, "Alles", "Du versuchst noch eine, auch wenn du sie nicht mehr schaffst."]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
       <p class="fine heavy">${HEAVY}</p>
-      <div class="hint"><span class="tag up">↑ Gewicht</span><p>Steht das auf einer Karte, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div></div>`);
+      <div class="hint"><span class="tag up">↑ kg</span><p>Steht das neben einer Übung, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div></div>`);
   }
 
   if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
@@ -834,7 +864,7 @@ function history() {
       if (!en) continue;
       const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
       if (!sets.length) continue;
-      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`).concat(extraText(en)).join(" · ")}</span></li>`);
+      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => (c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`) + (c[3] ? ` (RIR&nbsp;${esc(c[3])})` : "")).concat(extraText(en)).join(" · ")}</span></li>`);
     }
     const note = ((S._notes || {})[k(w, d)] || "").trim();
     if (!rows.length && !note) continue;

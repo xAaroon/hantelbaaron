@@ -404,3 +404,17 @@ button.tag.x::after{content:" ›";opacity:.8}
 .hc .hsteps li{padding:0;border:0;gap:0 12px}
 .hc .hsteps li b{font:700 19px/1.2 var(--cond);color:#fff}
 .hc .hsteps li span{font-size:16px;line-height:1.4;color:#c9d5ee}
+/* „↑ kg“ neben dem Übungsnamen */
+.ex h3 .tag.up{display:inline-block;padding:4px 8px;margin:-4px 0 -4px 4px;vertical-align:3px;white-space:nowrap}
+/* RIR antippbar, Auswahl unten am Bildschirm */
+button.rir{width:100%;height:46px;border:0;border-radius:11px;background:rgba(79,141,255,.1);padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+button.rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap}
+.set button.rir.diff{color:var(--gold);background:rgba(242,193,78,.12)}
+#rirs{position:fixed;inset:0;z-index:30;background:rgba(3,10,26,.65);display:flex;align-items:flex-end;justify-content:center;animation:ifade .15s ease}
+#rirs .rs{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px)}
+#rirs h3{font:700 22px/1.15 var(--cond);margin:0 0 14px;text-align:center;color:#fff}
+#rirs .ro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#rirs .ro button{height:68px;border:2px solid transparent;border-radius:14px;background:var(--inp);color:#fff;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#rirs .ro b{font:700 26px/1 var(--cond)}
+#rirs .ro small{font:600 11px/1 var(--sans);color:var(--pale)}
+#rirs .ro .on{background:var(--acc);border-color:var(--acc)}#rirs .ro .on small{color:#fff}
