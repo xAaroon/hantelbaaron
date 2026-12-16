@@ -2,6 +2,7 @@
    und man kam aus dem Verlauf nicht mehr raus. Deshalb Mindestwerte für iPhones ohne Home-Button (--satmin setzt plan.js). */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 @media (orientation:portrait){html.notch{--sat:max(env(safe-area-inset-top,0px),var(--satmin,47px));--sab:max(env(safe-area-inset-bottom,0px),34px)}}
+@media (orientation:portrait){html.notch.below{--sat:0px}html.below #intro{box-shadow:inset 0 70px 50px -20px var(--navy-dd)}} /* Seite beginnt schon unter der Statusleiste */
 /* Hantelbaaron – Trainingsplan-App (für alle Pläne gleich) */
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 

@@ -1,3 +1,22 @@
+/* iPhone, App vom Home-Bildschirm: Beginnt die Seite erst UNTER der Statusleiste? Ergebnis = deren Höhe, sonst 0 (Seite liegt dahinter).
+   Die gemeldeten Ränder (safe-area) helfen nicht: iOS nennt auch darunter manchmal 59. innerHeight ist beim Start oft zu klein, 100lvh kennt meist
+   gleich die volle Höhe. Nur wenn beide zu klein sind, gilt „darunter“; war eine davon einmal voll, bleibt es bei „dahinter“. */
+(function () {
+  var full = false, nums = {};
+  function px(css, prop) {
+    var e = document.createElement("div"), v; e.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;top:0;width:0;" + css;
+    document.documentElement.appendChild(e); v = parseFloat(getComputedStyle(e)[prop]) || 0; e.remove(); return v;
+  }
+  window.hbTop = function () {
+    var a = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
+    if (!navigator.standalone || a > 500 || h < 812 || innerWidth > innerHeight) return 0;
+    var l = px("height:100vh;height:100lvh", "height"), gap = h - Math.max(innerHeight, l);
+    nums = {h: h, i: innerHeight, l: l, d: px("height:100dvh", "height"), e: px("padding-top:env(safe-area-inset-top,0px)", "paddingTop"), o: outerHeight, y: screenY};
+    if (gap < 20) full = true;
+    return full || gap > 80 ? 0 : gap;
+  };
+  window.hbTopNums = function () { window.hbTop(); return nums; };
+})();
 /* Hantelbaaron – neue Version laden, ohne dass man davon etwas merkt.
    Jede Seite trägt <meta name="hb-version">. Weicht /assets/version.json davon ab, wird die neue Fassung
    im Hintergrund komplett in den Offline-Speicher geladen. Erst dann startet die App einmal kurz neu. */
