@@ -476,8 +476,8 @@ main.wrap{padding-bottom:var(--barh,0px)}
 /* Punkt genau auf Höhe der Zeit, weniger Leerraum nach unten */
 #run .tr{display:flex;align-items:center;gap:8px}
 #run .t{margin-left:0}
-#run .wrap{padding-bottom:max(10px,calc(var(--sab) - 14px))}
-#run.mini .wrap{padding-bottom:max(8px,calc(var(--sab) - 14px))}
+#run .wrap{padding-bottom:max(12px,var(--sab))}
+#run.mini .wrap{padding-bottom:max(10px,var(--sab))}
 #run.mini .t{flex-direction:row;align-items:center;justify-content:space-between}
 #run.mini .tr{order:2}#run.mini .tr i{order:-1}
-#timer .wrap{padding-bottom:max(10px,calc(var(--sab) - 14px))}
+#timer .wrap{padding-bottom:max(12px,var(--sab))}
