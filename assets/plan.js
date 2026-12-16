@@ -307,8 +307,14 @@ function woBlocks(d) {
 }
 function renderWorkout(w, d, e, i) {
   const s = spec(w, e), c = cell(w, d, e.n, 0), lw = lastWorkout(w, d, e, s.n), tm = s.tm || {};
-  const tbtn = tm.down ? `<button class="wo-t" data-tdown="${tm.down * 60}" data-name="${esc(s.n)}">${ICON.clock}Timer ${tm.down}:00 starten</button>`
+  let tbtn = tm.down ? `<button class="wo-t" data-tdown="${tm.down * 60}" data-e="${esc(e.n)}" data-name="${esc(s.n)}">${ICON.clock}Timer ${tm.down}:00 starten</button>`
     : tm.up ? `<button class="wo-t" data-tup="${tm.cap ? tm.cap * 60 : 0}" data-e="${esc(e.n)}" data-name="${esc(s.n)}">${ICON.clock}Stoppuhr starten${tm.cap ? ` <small>Limit ${tm.cap} Min</small>` : ""}</button>` : "";
+  // Gestoppte Zeit bleibt gespeichert: ab dort weiterlaufen lassen oder neu starten
+  const wt = tbtn && (S._wt || {})[k(w, d)];
+  if (wt && !(c[2] && c[0] === mmss(wt))) {
+    const open = !c[2] && !(tm.down && wt >= tm.down * 60), fresh = tbtn.replace(/<svg[\s\S]*<\/button>$/, "Neu starten</button>");
+    tbtn = `<div class="wo-2">${open ? fresh.replace(" data-name", ` data-from="${wt}" data-name`).replace("Neu starten", `${PLAY}Weiter ab ${mmss(wt)}`) : `<span class="wo-r">${ICON.check}Zeit ${mmss(wt)}</span>`}${fresh}</div>`;
+  }
   // Warm-up steht vor dem Namen: der Name gehört direkt über das eigentliche Workout. Format-Schild nur, wenn es nicht schon in einer Überschrift steht. Lauf mit Hauptteil: Name weglassen, steht dort schon
   const cut = s.d[0] === "Warm-up:" ? s.d.findIndex((x, j) => j > 0 && /:$/.test(x)) : 0;
   const wu = cut > 0 ? s.d.slice(0, cut) : [];
@@ -737,7 +743,10 @@ $("view").addEventListener("click", ev => {
   }
   const r = ev.target.closest(".rest"); if (r) startTimer(+r.dataset.rest, r.dataset.name);
   const wt = ev.target.closest(".wo-t");
-  if (wt) { const d = wt.dataset; preCount(d.name, d.tdown ? () => startTimer(+d.tdown, d.name, "WOD") : () => startWatch(+d.tup, d.name, d.e)); } // WOD: erst 10 Sek Countdown
+  if (wt) { // WOD: erst 10 Sek Countdown, beim Fortsetzen geht es sofort weiter
+    const d = wt.dataset, o = {key: k(ui.w, sched[ui.i][1]), e: d.e, name: d.name, down: +d.tdown || 0, cap: +d.tup || 0};
+    d.from ? woStart(o, +d.from) : preCount(d.name, () => woStart(o, 0));
+  }
 });
 
 /* ---------- Pausen-Timer ---------- */
@@ -849,6 +858,7 @@ function pip(at, f, len) {
   o.start(at); o.stop(at + len + .02); return o;
 }
 function preCount(name, then) {
+  woStop();
   unlockAudio(); cancelPlanned(); tUp = null; clearInterval(tInt);
   pre = {end: Date.now() + 10000, then, nodes: []};
   $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los"; tName = name;
@@ -866,19 +876,46 @@ function preCount(name, then) {
   tickPre(); tInt = setInterval(tickPre, 100);
 }
 function stopPre() { if (!pre) return; pre.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); pre = null; }
-function startTimer(sec, name, what) {
+/* Laufendes Workout: wo = {key: "w|Tag", e, name, down: Sekunden, cap}. Beim Stoppen bleibt die Zeit in S._wt["w|Tag"] gespeichert.
+   Zusätzlich merkt sich das Gerät den Stand, damit nichts weg ist, wenn die App mittendrin geschlossen oder neu geladen wird. */
+let wo = null;
+const WO_KEY = "hb-" + P.id + "-wo";
+const woMs = () => { const at = paused ? paused.at : Date.now(); return tUp ? at - tUp.start : tLen * 1000 - Math.max(0, tEnd - at); };
+function woKeep() { try { wo ? localStorage.setItem(WO_KEY, JSON.stringify({o: wo, t: Date.now() - woMs(), p: paused ? woMs() : 0})) : localStorage.removeItem(WO_KEY); } catch (e) {} }
+function woStart(o, from) {
+  if (o.down) startTimer(o.down, o.name, "WOD", from); else startWatch(o.cap, o.name, o.e, from);
+  wo = o; woKeep();
+}
+function woSave(o, sec) {
+  if (sec < 5) return;
+  const old = (S._wt || {})[o.key], en = (S[o.key] = S[o.key] || {}), x = (en[o.e] = en[o.e] || {s: []}), z = x.s[0] || ["", "", false];
+  (S._wt = S._wt || {})[o.key] = sec;
+  // Stoppuhr: Zeit als Ergebnis eintragen, wenn das Feld leer ist oder noch die vorige gestoppte Zeit drinsteht
+  if (!o.down && sec >= 30 && (!z[0] || (old && z[0] === mmss(old)))) { z[0] = o.cap && sec >= o.cap ? "Limit (" + mmss(o.cap) + ")" : mmss(sec); x.s[0] = z; }
+  save(true);
+}
+function woStop() { if (!wo) return; const o = wo, sec = Math.floor(woMs() / 1000); wo = null; woKeep(); woSave(o, sec); }
+function woRestore() { // nach dem Neuladen: läuft weiter, angehaltene oder abgelaufene Uhr wird gespeichert
+  let x = null; try { x = JSON.parse(localStorage.getItem(WO_KEY) || "null"); } catch (e) {}
+  if (!x || !x.o) return;
+  const sec = Math.floor((x.p || Date.now() - x.t) / 1000), max = x.o.down || 4 * 3600;
+  if (!x.p && sec < max) return woStart(x.o, sec);
+  woKeep(); if (x.p || x.o.down) { woSave(x.o, Math.min(sec, max)); reRender(); }
+}
+function startTimer(sec, name, what, from) {
+  if (what !== "WOD") woStop();
   unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
-  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = what === "WOD" ? name : (what || "Pause") + " · " + name; tName = what === "WOD" ? name : "";
+  tLen = sec; tEnd = Date.now() + (sec - (from || 0)) * 1000; $("tl").textContent = what === "WOD" ? name : (what || "Pause") + " · " + name; tName = what === "WOD" ? name : "";
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
-  planBeep(sec);
+  planBeep(sec - (from || 0));
 }
-function startWatch(cap, name, e) {
-  unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
+function startWatch(cap, name, e, from) {
+  unlockAudio(); tUp = {start: Date.now() - (from || 0) * 1000, cap, e, name, capped: !!cap && from >= cap}; $("tstop").textContent = "Stopp";
   tName = name; $("tl").textContent = name + (cap ? " · Limit " + cap / 60 + " Min" : "");
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = "show up wod"; runBar(); clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
-  cancelPlanned(); if (cap) planBeep(cap);
+  cancelPlanned(); if (cap && !tUp.capped) planBeep(cap - (from || 0));
 }
 function tickUp() {
   const s = Math.floor((Date.now() - tUp.start) / 1000);
@@ -901,15 +938,12 @@ $("tpause").addEventListener("click", () => {
     if (tUp) { tUp.start += gap; tInt = setInterval(tickUp, 250); tickUp(); if (tUp.cap && !tUp.capped) planBeep(tUp.cap - (Date.now() - tUp.start) / 1000); }
     else { tEnd += gap; tInt = setInterval(tick, 250); tick(); planBeep((tEnd - Date.now()) / 1000); }
   }
+  woKeep();
 });
 $("tstop").addEventListener("click", () => {
-  if (paused && tUp) tUp.start += Date.now() - paused.at; // Pausenzeit zählt nicht mit
-  paused = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned();
-  if (tUp) { // gestoppte Zeit als Ergebnis eintragen, wenn das Feld noch leer ist
-    const s = Math.floor((Date.now() - tUp.start) / 1000), [, d] = sched[ui.i];
-    if (s >= 30 && !cell(ui.w, d, tUp.e, 0)[0]) { setCell(tUp.e, 0, 0, tUp.capped ? "Limit (" + mmss(tUp.cap) + ")" : mmss(s)); save(true); const y = window.scrollY; render(); window.scrollTo({top: y}); }
-    tUp = null;
-  }
+  const was = !!wo; woStop(); // Workout-Zeit speichern, bevor die Uhr zugeht
+  paused = null; tUp = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned();
+  if (was) reRender();
 });
 
 /* ---------- Workout-Timer bildschirmfüllend ----------
@@ -1205,7 +1239,7 @@ function techPage(tapped) {
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 
-goNext(); save(); render(); runFloat(); pull();
+goNext(); save(); render(); runFloat(); woRestore(); pull();
 }
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */

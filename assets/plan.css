@@ -520,3 +520,7 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #pad .pr button{position:relative}#pad .pr button::after{content:"";position:absolute;inset:-7px -4px} /* Tippfläche größer als der sichtbare Knopf */
 #pad .sep{grid-row:span 2;height:auto;font-size:30px;color:#fff}#pad .sep.w{font:600 14px/1 var(--sans)}
 .wres input[data-res].pf::placeholder{color:transparent}
+/* Gestoppte Workout-Zeit: weiter ab dort oder neu starten */
+.wo-2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin:16px 0 2px}.wo-b + .wo-2{margin-top:14px}
+.wo-2 .wo-t{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}.wo-2 .wo-t svg{width:16px;height:16px}.wo-2 .wo-t:last-child{background:transparent;color:var(--acc)}
+.wo-r{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:13px;background:rgba(47,196,136,.1);color:var(--ok);font:600 15px var(--sans);font-variant-numeric:tabular-nums}.wo-r svg{width:18px;height:18px}
