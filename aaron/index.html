@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mein Plan · Hantelbaaron</title>
-<meta name="hb-version" content="131">
+<meta name="hb-version" content="132">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d2c6b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,13 +36,13 @@ if (/Android/.test(navigator.userAgent)) document.head.insertAdjacentHTML("befor
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/logo-start.png" as="image">
 <link rel="preload" href="/assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=131">
-<link rel="stylesheet" href="/assets/plan.css?v=131">
+<link rel="stylesheet" href="/assets/base.css?v=132">
+<link rel="stylesheet" href="/assets/plan.css?v=132">
 <!-- Privater Plan: Inhalt kommt mit dem persönlichen Code aus der Datenbank -->
 <script>window.PLAN = {"id": "aaron", "remote": true};</script>
-<script src="/assets/hb-config.js?v=131" defer></script>
-<script src="/assets/plan.js?v=131" defer></script>
-<script src="/assets/update.js?v=131"></script>
+<script src="/assets/hb-config.js?v=132" defer></script>
+<script src="/assets/plan.js?v=132" defer></script>
+<script src="/assets/update.js?v=132"></script>
 </head>
 <body>
 <div class="boot" style="position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#07122a"><img src="/assets/logo-start.png" alt="Hantelbaaron" width="300" height="245" decoding="sync" fetchpriority="high"></div>
@@ -52,9 +52,9 @@ if (navigator.standalone && innerHeight > innerWidth) (() => {
   const i = document.querySelector(".boot img"), H = Math.max(screen.width, screen.height); let m = ""; try { m = localStorage.getItem("hb-statusbar") || ""; } catch (e) {}
   const put = off => { i.style.top = (H - 245) / 2 - off + "px"; };
   i.style.cssText = "position:absolute;left:calc(50% - 150px)"; put(m.startsWith("below") ? +m.split(":")[1] || 0 : 0);
-  if (!m) setTimeout(() => { // erster Start: noch unbekannt, einmal nachmessen
+  if (m !== "behind") setTimeout(() => { // nicht sicher voll hinter der Statusleiste: nachmessen
     const g = H - innerHeight, p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(p);
-    if (g >= 20 && g <= 80 && parseFloat(getComputedStyle(p).paddingTop) < 20) { i.style.transition = "top .25s ease"; put(g); } p.remove();
+    i.style.transition = "top .25s ease"; if (g < 20 || parseFloat(getComputedStyle(p).paddingTop) >= 20) put(0); else if (g <= 80) put(g); p.remove();
   }, 600);
 })();</script>
 <noscript>Bitte JavaScript aktivieren, um den Plan zu nutzen.</noscript>

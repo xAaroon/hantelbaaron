@@ -252,7 +252,10 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
       R.style.setProperty("--satmin", !behind && gap >= 40 && gap <= 80 ? "0px" : min);
     };
     R.classList.add("notch"); bar();
-    setTimeout(() => { const gap = sh - innerHeight; if (!behind && innerHeight > innerWidth && gap >= 20 && gap <= 80) try { localStorage.setItem("hb-statusbar", "below:" + gap); } catch (e) {} }, 1600); // fürs Logo beim nächsten Start
+    setTimeout(() => { // fürs Logo beim nächsten Start: liegt die Seite unter der Statusleiste? Widerspricht das dem Gemerkten, nächstes Mal neu messen
+      const gap = sh - innerHeight; if (innerWidth > innerHeight || gap < 20 || gap > 80 || parseFloat(getComputedStyle(pr).paddingTop) > 20) return;
+      try { behind ? localStorage.removeItem("hb-statusbar") : localStorage.setItem("hb-statusbar", "below:" + gap); } catch (e) {}
+    }, 1600);
     addEventListener("resize", bar); addEventListener("pageshow", bar); [100, 500, 1500].forEach(t => setTimeout(bar, t));
   }
 }
