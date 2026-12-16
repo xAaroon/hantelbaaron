@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Coach · Hantelbaaron</title>
-<meta name="hb-version" content="124">
+<meta name="hb-version" content="125">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/start/1125x2436.png">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/assets/start/750x1334.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/base.css?v=124">
+<link rel="stylesheet" href="/assets/base.css?v=125">
 <style>
 /* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
 .w{max-width:760px;margin:0 auto;padding:0 16px}
@@ -103,7 +103,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .wkt{width:100%;border-collapse:collapse}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
 </style>
-<script src="/assets/update.js?v=124"></script>
+<script src="/assets/update.js?v=125"></script>
 </head>
 <body>
 <header class="hd"><div class="w">
@@ -112,7 +112,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </div></header>
 <main class="w" id="app"><p class="mut">Lädt …</p></main>
 <div class="toast" id="toast"></div>
-<script src="/assets/hb-config.js?v=124"></script>
+<script src="/assets/hb-config.js?v=125"></script>
 <script>
 "use strict";
 const C = window.HB_CONFIG, KEY = "hb-coach-code";
@@ -164,6 +164,7 @@ const link = c => location.origin + (OWN.includes(c.plan) ? "/" + c.plan + "/" :
 
 /* ---------- Zustand ---------- */
 let clients = [], view = {name: "list"}, ed = null, dirty = false;
+const view1 = c => link(c).replace("#", (OWN.includes(c.plan) ? "?" : "&") + "ansicht=1#"); // Coach darf auch ohne App reinschauen
 window.hbBusy = () => dirty || view.name !== "list"; // dann nicht automatisch neu laden
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 function go(v) {
@@ -204,7 +205,7 @@ function renderList() {
        <button class="btn sm" data-open="${i}" data-tab="log">Einträge</button>
        <button class="btn sm gh" data-open="${i}" data-tab="edit">Plan bearbeiten</button>
        <button class="btn sm gh" data-copy="${i}">Link kopieren</button>
-       <a class="btn sm gh" href="${esc(link(c))}" target="_blank" rel="noopener">Öffnen</a>
+       <a class="btn sm gh" href="${esc(view1(c))}" target="_blank" rel="noopener">Öffnen</a>
       </div></div>`;
    }).join("")}
    <div class="acts" style="margin-top:18px"><button class="btn" id="new">+ Neuer Kunde</button><button class="btn gh" id="rl">Aktualisieren</button></div>`;
@@ -459,9 +460,9 @@ function renderNew() {
       const i = clients.findIndex(c => c.plan === id);
       $("#app").innerHTML = `<h1>Angelegt ✓</h1><div class="card"><p>Persönlicher Link für <b>${esc(name)}</b>:</p>
         <p style="word-break:break-all"><a href="${esc(link(clients[i]))}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(link(clients[i]))}</a></p>
-        <p class="note">Den Link schickst du ${esc(name)} – zusammen mit der Anleitung: ${esc(location.origin)}/howto/</p>
+        <p class="note">Den Link schickst du ${esc(name)}. Darüber kommt die App auf den Home-Bildschirm, dort geht es weiter.</p>
         <div class="acts"><button class="btn" id="cpl">Link kopieren</button><button class="btn gh" id="edp">Plan jetzt bearbeiten</button><button class="btn gh" id="tol">Zur Übersicht</button></div></div>`;
-      $("#cpl").onclick = () => copyText(link(clients[i]) + "\n\nSo legst du den Plan als App aufs Handy: " + location.origin + "/howto/");
+      $("#cpl").onclick = () => copyText(link(clients[i]));
       $("#edp").onclick = () => { ed = clone(clients[i].setup); go({name: "client", i, tab: "edit", w: 1, d: 0, blk: null}); };
       $("#tol").onclick = () => go({name: "list"});
     }).catch(e => { $("#mk").disabled = false; $("#nerr").textContent = e.message; });

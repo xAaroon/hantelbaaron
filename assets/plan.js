@@ -1081,8 +1081,6 @@ function intro(only) {
   const ex0 = liftDay && exs(1, liftDay).find(e => !e.m);
   const deload = P.weeks.findIndex(x => x.r === "deload") + 1;
   const perWeek = sched.filter(([, d]) => d).length;
-  const standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   const slides = [];
   slides.push(`<div class="k">${esc(P.title)}</div>
@@ -1147,24 +1145,6 @@ function intro(only) {
         <p>So siehst du, was sich getan hat.</p></div></div>` : ""}`);
   }
 
-  if (!standalone) {
-    const IOS_STEPS = [["Unten links auf <b>☰</b> tippen", svg('<path d="M5 7h14M5 12h14M5 17h9"/>')],
-         ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
-         ["<b>„Zum Home-Bildschirm“</b>", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
-         ["Oben rechts <b>„Hinzufügen“</b>", ICON.check]];
-    const AND_STEPS = [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],
-         ["<b>„Zum Startbildschirm hinzufügen“</b>", svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>')],
-         ["<b>„Hinzufügen“</b> bestätigen", ICON.check]];
-    const list = (st, os, note) => `<div class="osp" data-osp="${os}"${(os === "ios") === ios ? "" : " hidden"}>
-      <ol class="steps">${st.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
-      <p class="fine">${note}</p></div>`;
-    slides.push(`<div class="k">Als App</div>
-      <h2>Ab auf den<br><em>Home-Bildschirm.</em></h2>
-      <p class="lead">Dann hast du den Plan wie eine App auf dem Handy.</p>
-      <div class="ostabs" role="tablist"><button role="tab" data-os="ios" aria-selected="${ios}">iPhone<small>Safari</small></button><button role="tab" data-os="android" aria-selected="${!ios}">Android<small>Chrome</small></button></div>
-      ${list(IOS_STEPS, "ios", "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.")}`);
-  }
-
   slides.push(`<div class="k">Geschafft</div>
     <h2>Noch Fragen?</h2>
     <div class="qa"><b>Tutorial nochmal ansehen</b>
@@ -1205,9 +1185,6 @@ function intro(only) {
   };
   const nav = d => { if (i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(+b.dataset.nav); });
-  box.addEventListener("click", ev => { const t = ev.target.closest("[data-os]"); if (!t) return; // iPhone/Android umschalten
-    box.querySelectorAll("[data-os]").forEach(x => x.setAttribute("aria-selected", x === t));
-    box.querySelectorAll("[data-osp]").forEach(x => x.hidden = x.dataset.osp !== t.dataset.os); fit(); });
   box.addEventListener("click", ev => { if (ev.target.closest("[data-again]")) { i = 0; show(-1); } }); // Tutorial von vorn
   let x0 = null, y0 = 0;
   sl.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, {passive: true});
@@ -1224,7 +1201,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-te
 /* ---------- Verlauf: alle Einheiten mit Einträgen, neueste zuerst ---------- */
 const extraText = en => (en.t || []).filter(c => c && (c[0] || c[1])).map(c => c[2] === "Drop-Set" ? `Drop-Set ${esc(c[0] || "–")}&nbsp;kg × ${esc(c[1] || "–")}`
   : c[2] === "Statisch halten" ? `${esc(c[1])} Sek. gehalten` : `${esc(c[1])} ${esc(c[2] || "Wdh")}`);
-function history() {
+function showHistory() {
   const fmtDate = t => { const [y, m, d] = t.split("-"); return `${+d}.${+m}.`; };
   const cards = [];
   for (let x = sessions.length - 1; x >= 0; x--) {
@@ -1262,7 +1239,7 @@ function history() {
   document.documentElement.style.overflow = "hidden";
   document.body.appendChild(el);
 }
-$("histopen").addEventListener("click", history);
+$("histopen").addEventListener("click", showHistory);
 /* Eigene Seite zu den Intensitätstechniken (beim Antippen einer blauen Markierung). Alles passt immer ohne Scrollen auf einen Bildschirm (fitTech verkleinert bei Bedarf). */
 function techPage(tapped) {
   const used = new Set();
@@ -1297,8 +1274,7 @@ if (!introSeen) intro();
 function bootOut() {
   let again = false; try { again = !!sessionStorage.getItem("hb-boot"); sessionStorage.setItem("hb-boot", "1"); } catch (e) {}
   if (!boot || again || S._run) return;
-  document.body.appendChild(boot);
-  setTimeout(() => { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); }, Math.max(400, 1300 - performance.now()));
+  hbBoot(boot);
 }
 /* iPhone beendet Apps im Hintergrund gern. Deshalb beim Verlassen merken, wo man war, und beim Öffnen genau dort weitermachen:
    gleicher Tag, gleiche Stelle, laufende Satzpause. Gilt 1 Stunde, bei laufendem Training 4 Stunden. */
@@ -1323,6 +1299,44 @@ if (last && last.y) { try { history.scrollRestoration = "manual"; } catch (e) {}
 bootOut(); pull();
 }
 
+function hbBoot(boot) { // Logo noch kurz stehen lassen, dann ausblenden
+  document.body.appendChild(boot);
+  setTimeout(() => { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); }, Math.max(400, 1300 - performance.now()));
+}
+
+/* ---------- Im Handy-Browser: nur die Anleitung für den Home-Bildschirm ----------
+   Der Plan selbst läuft am Handy nur als App. Ausnahmen: PC und „Öffnen“ im Coach-Bereich (?ansicht=1). */
+const HB_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const HB_AND = /Android/.test(navigator.userAgent);
+let hbPrompt = null; // Android: Installation direkt per Knopf
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); hbPrompt = e; const b = document.getElementById("inst"); if (b) b.hidden = false; });
+function hbNeedsInstall() {
+  const app = navigator.standalone || ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches);
+  return (HB_IOS || HB_AND) && !app && !/[?&]ansicht=1/.test(location.search);
+}
+function hbInstall(plan, start) {
+  const boot = document.querySelector(".boot"), svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const plus = svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>'), ok = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+  const open = ["<b>App öffnen</b>, dort geht es weiter", '<img src="/assets/wappen.svg" alt="" width="26" height="29">'];
+  const steps = HB_IOS ? [["Unten links auf <b>☰</b> tippen", svg('<path d="M5 7h14M5 12h14M5 17h9"/>')],
+      ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
+      ["<b>„Zum Home-Bildschirm“</b>", plus], ["Oben rechts <b>„Hinzufügen“</b>", ok], open]
+    : [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],
+      ["<b>„Zum Startbildschirm hinzufügen“</b>", plus], ["<b>„Installieren“</b> bestätigen", ok], open];
+  const note = HB_IOS ? (/Safari\//.test(navigator.userAgent) ? "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg." : "Klappt nur in <b>Safari</b>. Öffne den Link dort.")
+    : "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.";
+  document.body.innerHTML = `<div id="intro" class="inst"><div class="in"><div class="sl">
+    <div class="k"></div><h2>Ab auf den<br><em>${HB_IOS ? "Home-Bildschirm." : "Startbildschirm."}</em></h2>
+    <p class="lead">Dein Plan läuft als App. Leg sie dir zuerst auf ${HB_IOS ? "den Home-Bildschirm" : "den Startbildschirm"}.</p>
+    <button class="btn go" id="inst"${hbPrompt ? "" : " hidden"}>App installieren</button>
+    <ol class="steps">${steps.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
+    <p class="fine">${note}</p>${HB_AND && !("onbeforeinstallprompt" in window) ? '<button class="btn ghost" id="noinst">Klappt nicht? Im Browser öffnen</button>' : ""}</div></div></div>`;
+  document.querySelector(".inst .k").textContent = plan.title || "Dein Plan";
+  document.getElementById("inst").onclick = () => { if (hbPrompt) hbPrompt.prompt(); };
+  const no = document.getElementById("noinst"); if (no) no.onclick = start; // nur Browser, die keine Apps installieren können
+  if (boot) hbBoot(boot);
+}
+
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
 (() => {
   if (!window.PLAN) return; // z. B. 404-Seite ohne Plan
@@ -1337,13 +1351,27 @@ bootOut(); pull();
     });
     return P;
   };
-  if (!P0.remote) { window.PLAN = expand(P0); hbMain(); return; }
+  if (!P0.remote) { window.PLAN = expand(P0); hbMain(); return; } // (zurzeit liegen alle Pläne in der Datenbank)
   const CK = "hb-" + P0.id + "-code", PK = "hb-" + P0.id + "-plan", C = window.HB_CONFIG || {};
   const m = location.hash.match(/[#&]k=([\w-]+)/);
   if (m) try { localStorage.setItem(CK, m[1]); } catch (e) {}
   let code = ""; try { code = localStorage.getItem(CK) || ""; } catch (e) {}
   const cached = () => { try { return JSON.parse(localStorage.getItem(PK) || "null"); } catch (e) { return null; } };
-  const go = plan => { window.PLAN = expand(Object.assign({}, plan, {id: P0.id})); hbMain(); };
+  const go = (plan, data) => {
+    const start = () => { window.PLAN = expand(Object.assign({}, plan, {id: P0.id})); hbMain(); };
+    if (!hbNeedsInstall()) return start();
+    hbInstall(plan, start); rescue(plan, data);
+  };
+  /* Wer vorher im Browser trainiert hat: noch nicht hochgeladene Einträge retten, bevor es in der App weitergeht */
+  const rescue = (plan, data) => {
+    let o = null; try { o = JSON.parse(localStorage.getItem(plan.key) || "null"); } catch (e) {}
+    if (!o || !o.dirty || !o.S || !Object.keys(o.S).length) return;
+    const call = (fn, b) => fetch(C.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {method: "POST", headers: {"apikey": C.key, "Content-Type": "application/json"}, body: JSON.stringify(Object.assign({p_plan: P0.id, p_code: code}, b))}).then(r => r.ok ? r : Promise.reject(r.status));
+    (data ? Promise.resolve({data}) : call("hb_load", {}).then(r => r.json())).then(j => {
+      if ((+((j && j.data) || {}).m || 0) >= (+o.m || 0)) return;
+      return call("hb_save", {p_data: {v: 2, m: o.m, S: o.S}}).then(() => { o.dirty = false; localStorage.setItem(plan.key, JSON.stringify(o)); });
+    }).catch(() => {});
+  };
   const msg = t => { document.body.innerHTML = `<main class="wrap" style="padding:48px 18px;text-align:center"><img src="/assets/wappen.svg" alt="" width="48" height="55"><p style="margin-top:16px">${t}</p></main>`; };
   if (!code || !C.url || !C.key) { const c = cached(); return c ? go(c) : msg("Dieser Plan ist privat. Bitte öffne ihn über deinen persönlichen Link."); }
   window.HB_PK = PK;
@@ -1351,7 +1379,7 @@ bootOut(); pull();
   // erstes Öffnen: Das Logo steht schon da (class="boot"), bis der Plan geladen ist
   fetch(C.url.replace(/\/$/, "") + "/rest/v1/rpc/hb_load", {method: "POST", headers: {"apikey": C.key, "Content-Type": "application/json"}, body: JSON.stringify({p_plan: P0.id, p_code: code})})
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(j => { if (!j || !j.plan) throw 0; try { localStorage.setItem(PK, JSON.stringify(j.plan)); } catch (e) {} go(j.plan); })
+    .then(j => { if (!j || !j.plan) throw 0; try { localStorage.setItem(PK, JSON.stringify(j.plan)); } catch (e) {} go(j.plan, j.data); })
     .catch(st => { const c = st === 403 ? null : cached(); c ? go(c) : msg(st === 403 ? "Zugangscode ungültig. Bitte öffne den Plan über deinen persönlichen Link." : "Plan konnte nicht geladen werden – bist du online? Sonst den persönlichen Link nochmal öffnen."); });
 })();
 
