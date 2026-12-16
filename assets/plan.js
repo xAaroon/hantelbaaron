@@ -329,16 +329,17 @@ function renderWorkout(w, d, e, i) {
 }
 
 /* RIR antippen: eintragen, wie hart der Satz wirklich war. Weicht es ab, steht das Ziel klein darunter. */
+const rirCol = v => { const n = parseInt(v, 10); return isNaN(n) ? "" : n <= 1 ? " r-hi" : n === 2 ? " r-mid" : " r-lo"; }; // 0 und 1 rot, 2 orange, ab 3 grün
 function rirBtn(name, j, plan, real) {
   const diff = real != null && real !== "" && real !== String(plan);
-  return `<button class="rir${diff ? " diff" : ""}" data-rir="${j}" data-e="${esc(name)}" data-plan="${esc(plan)}" aria-label="Satz ${j + 1}, RIR ${esc(diff ? real : plan)}${diff ? `, Ziel war ${esc(plan)}` : ""}, antippen zum Ändern">${esc(diff ? real : plan)}${diff ? `<small>Ziel ${esc(plan)}</small>` : ""}</button>`;
+  return `<button class="rir${diff ? " diff" : ""}${rirCol(diff ? real : plan)}" data-rir="${j}" data-e="${esc(name)}" data-plan="${esc(plan)}" aria-label="Satz ${j + 1}, RIR ${esc(diff ? real : plan)}${diff ? `, Ziel war ${esc(plan)}` : ""}, antippen zum Ändern">${esc(diff ? real : plan)}${diff ? `<small>Ziel ${esc(plan)}</small>` : ""}</button>`;
 }
 function rirSheet(b) {
   const name = b.dataset.e, j = +b.dataset.rir, plan = b.dataset.plan, w = ui.w, [, d] = sched[ui.i];
   const now = cell(w, d, name, j)[3] || plan, el = document.createElement("div");
   el.id = "rirs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "RIR ändern");
   el.innerHTML = `<div class="rs"><h3>Satz ${j + 1}: Wie viele wären noch gegangen?</h3>
-    <div class="ro">${["0", "1", "2", "3", "4+"].map(v => `<button data-v="${v}" class="${v === now ? "on" : ""}"><b>${v}</b>${v === plan ? "<small>Ziel</small>" : ""}</button>`).join("")}</div></div>`;
+    <div class="ro">${["0", "1", "2", "3", "4+"].map(v => `<button data-v="${v}" class="${v === now ? "on" : ""}${rirCol(v)}"><b>${v}</b>${v === plan ? "<small>Ziel</small>" : ""}</button>`).join("")}</div></div>`;
   const close = () => { el.remove(); document.removeEventListener("keydown", key); };
   const key = ev => { if (ev.key === "Escape") close(); };
   el.addEventListener("click", ev => {
@@ -696,7 +697,7 @@ const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 function exampleRows(kind, n, kg, wdh, rir, tag) {
   const T = TECH.find(([t]) => t === kind), fi = (v, u) => `<span class="fi">${v}${u && !tag ? `<small>${u}</small>` : ""}</span>`; // Einheiten nur dort, wo keine Spaltenköpfe stehen
   const val = {"Half-Reps": 5, "Statisch halten": 25, "Myo-Reps": "4+4+3"}[kind];
-  return `<div class="lset"><div class="set"><span class="n">${n}</span>${fi(kg, "kg")}${fi(wdh, "Wdh")}<span class="rir">${rir}</span><span class="chk on">${ICON.check}</span></div>
+  return `<div class="lset"><div class="set"><span class="n">${n}</span>${fi(kg, "kg")}${fi(wdh, "Wdh")}<span class="rir${rirCol(rir)}">${rir}</span><span class="chk on">${ICON.check}</span></div>
     <div class="set sx"><span class="n">${kind === "Drop-Set" ? n + ".5" : "+"}</span>${kind === "Drop-Set" ? fi(Math.round(kg * .75), "kg") + fi(Math.round(wdh * .6), "Wdh") : `<span class="xt do"><span class="tag x">${T[2]}</span></span>${fi(val, T[3])}`}${kind === "Drop-Set" && tag ? `<span class="xt"><span class="tag x">${T[2]}</span></span>` : ""}</div></div>`;
 }
 const INTRO_KEY = "hb-" + P.id + "-intro2";
@@ -731,7 +732,7 @@ function intro() {
     const n = Math.min(3, nSets(1, ex0)), r = rirFor(2, ex0, n), top = topRep(ex0.r);
     const row = (j, kg, wdh, on, ph) => `<div class="set${on ? " ok" : ""}${ph ? " cur" : ""}"><span class="n">${j}</span>
       <span class="fi${kg ? "" : " ph"}">${kg || "60"}</span><span class="fi${wdh ? "" : " ph"}">${wdh || top}</span>
-      <span class="rir${on ? " diff" : ""}">${on ? `${+r[j - 1] + 1}<small>Ziel ${r[j - 1]}</small>` : r[j - 1]}</span><span class="chk${on ? " on" : ""}">${ICON.check}</span></div>`;
+      <span class="rir${on ? " diff" : ""}${rirCol(on ? +r[j - 1] + 1 : r[j - 1])}">${on ? `${+r[j - 1] + 1}<small>Ziel ${r[j - 1]}</small>` : r[j - 1]}</span><span class="chk${on ? " on" : ""}">${ICON.check}</span></div>`;
     // Erst RIR erklären, dann die Karte, auf der es vorkommt
     slides.push(`<div class="k">RIR · Reps in Reserve</div><div class="rirs">
       <h2>Wie schwer?</h2>
@@ -764,7 +765,7 @@ function intro() {
       return `<div class="mock ex tmock"><div class="top"><span class="num">${no}</span><div class="tt"><h3>${esc(e.n)}</h3>
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
-          <span class="fi">20</span><span class="fi">${top}</span><span class="rir">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
+          <span class="fi">20</span><span class="fi">${top}</span><span class="rir${rirCol(r[j])}">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
     <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? HALF_TEXT : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
     ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 
