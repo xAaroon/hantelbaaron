@@ -33,6 +33,7 @@ const nSets = (w, e) => week(w).r === "deload" ? Math.min(e.s, 2) : e.s;
 const tech = (w, e) => week(w).x && e.x ? e.x : "";
 const rirFor = (w, e, n) => {
   if (Array.isArray(e.q)) return e.q.filter(x => x != null && x !== "").concat(Array(n).fill("–")).slice(0, n); // RIR pro Satz fest vorgegeben
+  if (week(w).r === "intro" && Array.isArray(e.qi)) return e.qi.slice(-n); // eigene RIR nur für die Einstiegswoche
   const b = RIR[week(w).r][e.t], q = n < 3 ? b.slice(-n) : b.slice();
   if (tech(w, e)) q[q.length - 1] = 0; // Technik im letzten Satz heißt: erst bis nichts mehr geht
   return q;
