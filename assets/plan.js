@@ -1008,7 +1008,7 @@ function intro() {
   const box = document.createElement("div");
   box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "So funktioniert dein Plan");
   box.innerHTML = `<div class="in">
-    <div class="bar"><div class="segs">${slides.map(() => "<i></i>").join("")}</div><button class="skip" data-nav="end">Überspringen</button></div>
+    <div class="bar"><div class="segs">${slides.map(() => "<i></i>").join("")}</div></div>
     <div class="sl" aria-live="polite"></div>
     <div class="nv"><button class="btn ghost" data-nav="-1">Zurück</button><button class="btn go" data-nav="1"></button></div></div>`;
   document.body.appendChild(box); document.body.classList.add("noscroll");
@@ -1030,11 +1030,10 @@ function intro() {
     sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}"><div class="fz">${slides[i]}</div></div>`; sl.scrollTop = 0; fit();
     box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
-    box.querySelector(".skip").style.visibility = i < slides.length - 1 ? "visible" : "hidden";
     box.querySelector(".go").textContent = i === slides.length - 1 ? "Plan öffnen" : "Weiter";
   };
-  const nav = d => { if (d === "end" || i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
-  box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(b.dataset.nav === "end" ? "end" : +b.dataset.nav); });
+  const nav = d => { if (i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
+  box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(+b.dataset.nav); });
   box.addEventListener("click", ev => { const t = ev.target.closest("[data-os]"); if (!t) return; // iPhone/Android umschalten
     box.querySelectorAll("[data-os]").forEach(x => x.setAttribute("aria-selected", x === t));
     box.querySelectorAll("[data-osp]").forEach(x => x.hidden = x.dataset.osp !== t.dataset.os); fit(); });
