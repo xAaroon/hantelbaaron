@@ -240,7 +240,19 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
   const R = document.documentElement, sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
   R.classList.add("app"); // vom Home-Bildschirm geöffnet
   if (navigator.standalone && sw <= 500 && sh >= 812) { // iPhone ohne Home-Button: Mindestabstand oben, falls iOS 0 meldet
-    R.classList.add("notch"); R.style.setProperty("--satmin", [812, 844, 896, 926].includes(sh) ? "47px" : "59px");
+    // Ältere Symbole auf dem Home-Bildschirm: iOS setzt die Seite schon unter die Statusleiste, dann darf kein Platz dazukommen.
+    // Neuere: die Seite liegt hinter der Statusleiste. Einmal erkannt, wird das gemerkt, weil iOS zwischendurch falsche Werte meldet.
+    const min = [812, 844, 896, 926].includes(sh) ? "47px" : "59px", pr = document.createElement("div");
+    pr.style.cssText = "position:absolute;visibility:hidden;height:0;padding-top:env(safe-area-inset-top,0px)"; R.appendChild(pr);
+    let behind = false; try { behind = localStorage.getItem("hb-statusbar") === "behind"; } catch (e) {}
+    const bar = () => {
+      if (innerWidth > innerHeight) return; // quer gibt es keine Statusleiste
+      const gap = sh - innerHeight;
+      if (!behind && (parseFloat(getComputedStyle(pr).paddingTop) > 20 || gap < 20)) { behind = true; try { localStorage.setItem("hb-statusbar", "behind"); } catch (e) {} }
+      R.style.setProperty("--satmin", !behind && gap >= 40 && gap <= 80 ? "0px" : min);
+    };
+    R.classList.add("notch"); bar();
+    addEventListener("resize", bar); addEventListener("pageshow", bar); [100, 500, 1500].forEach(t => setTimeout(bar, t));
   }
 }
 /* ---------- Grundgerüst ---------- */
