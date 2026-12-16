@@ -33,7 +33,9 @@ const nSets = (w, e) => week(w).r === "deload" ? Math.min(e.s, 2) : e.s;
 const tech = (w, e) => week(w).x && e.x ? e.x : "";
 const rirFor = (w, e, n) => {
   if (Array.isArray(e.q)) return e.q.filter(x => x != null && x !== "").concat(Array(n).fill("–")).slice(0, n); // RIR pro Satz fest vorgegeben
-  const b = RIR[week(w).r][e.t]; return n < 3 ? b.slice(-n) : b;
+  const b = RIR[week(w).r][e.t], q = n < 3 ? b.slice(-n) : b.slice();
+  if (tech(w, e)) q[q.length - 1] = 0; // Technik im letzten Satz heißt: erst bis nichts mehr geht
+  return q;
 };
 const restSec = p => { if (!p || p === "0") return 0; const n = p.replace(/[^\d.\-]/g, "").split("-").map(Number); return Math.round(n.reduce((a, b) => a + b, 0) / n.length * 60); };
 const restLabel = p => p === "0" ? "direkt" : p.replace(" min", "′").replace("-", "–");
@@ -54,7 +56,8 @@ const sessions = []; // chronologische Reihenfolge aller Einheiten
 for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w, d]); });
 
 /* ---------- Speicher ---------- */
-// S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt], …], v:"gewählte Alternative"}
+// S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt], …], v:"gewählte Alternative", t:[[kg, wert, art], …]}
+// t = Zusatz zum letzten Satz: Drop-Set (kg + Wdh), Half-Reps (Wdh), statisch halten (Sekunden), Myo-Reps
 let S = {}, ui = {w: 1, i: 0, date: ""};
 const k = (w, d) => w + "|" + d;
 function fromV1(old) { // altes Format: Einträge nach Position statt Name (Plan bis Dez. 2026)
@@ -117,7 +120,7 @@ const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
 const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
 /* Getauschte Übung: gilt ab dann für alle weiteren Einheiten (S._alt, liegt mit in der Datenbank).
    Einheiten, in denen schon etwas eingetragen ist, behalten die Übung, mit der sie gemacht wurden. */
-const used = en => en && (en.v || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2])));
+const used = en => en && (en.v || (en.t || []).some(c => c && (c[0] || c[1])) || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2])));
 const shown = (w, d, e) => { const en = entry(w, d, e.n); return used(en) ? en.v || e.n : (S._alt || {})[e.n] || e.n; };
 function progress(w, d) {
   let tot = 0, ok = 0;
@@ -140,7 +143,7 @@ function lastTime(w, d, label) { // letzte Einheit davor mit derselben (angezeig
       const en = day[name];
       if ((en.v || name) !== label) continue;
       const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
-      if (sets.length) return {w: lw, d: ld, sets};
+      if (sets.length) return {w: lw, d: ld, sets, t: en.t || []};
     }
   }
   return null;
@@ -220,6 +223,13 @@ function setCell(name, j, f, v) {
   const en = S[key][name] = S[key][name] || {s: []};
   if (!used(en) && (S._alt || {})[name]) en.v = S._alt[name]; // getauschte Übung festhalten
   const c = (en.s[j] || ["", "", false]).slice(); c[f] = v; en.s[j] = c;
+}
+
+function setExtra(name, j, f, v, kind) { // Zusatz zum letzten Satz (Drop-Set, Half-Reps …)
+  setCell(name, 0, 2, cell(ui.w, sched[ui.i][1], name, 0)[2]); // legt den Eintrag an, falls noch keiner da ist
+  const en = S[k(ui.w, sched[ui.i][1])][name], t = en.t = en.t || [];
+  for (let x = 0; x < j; x++) if (!t[x]) t[x] = ["", "", kind];
+  const c = (t[j] || ["", "", kind]).slice(); c[f] = v; c[2] = kind; t[j] = c;
 }
 
 if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("app"); // vom Home-Bildschirm geöffnet
@@ -309,6 +319,21 @@ function renderWorkout(w, d, e, i) {
   </article>`;
 }
 
+/* Letzter Satz mit Technik: blauer Rahmen um den Satz, darunter die Zeile zum Eintragen */
+const nDrops = x => Math.min(4, +(String(x).match(/^(\d+)\s*Drop/i) || [])[1] || 1);
+function extraRows(w, d, e, tq, n, label, lt, ok) {
+  const kind = kindOf(tq), T = TECH.find(([t]) => t === kind) || [], t = (entry(w, d, e.n) || {}).t || [];
+  const tag = kind ? `<button class="tag x" data-tech="${esc(kind)}" aria-label="${esc(kind)} erklären">${esc(T[2])}</button>` : `<span class="tag x">${esc(tq)}</span>`;
+  return Array.from({length: kind === "Drop-Set" ? nDrops(tq) : 1}, (_, j, m = nDrops(tq)) => {
+    const c = t[j] || ["", ""], pv = lt && lt.t[j] && lt.t[j][2] === kind ? lt.t[j] : ["", ""];
+    const inp = (f, ph, what, mode) => `<input inputmode="${mode}" enterkeyhint="next" autocomplete="off" placeholder="${esc(pv[f] || ph)}" aria-label="${esc(label)}, ${esc(kind || tq)}, ${what}" data-e="${esc(e.n)}" data-x="${j}" data-f="${f}" data-kind="${esc(kind)}" data-pv="${esc(pv[f] || "")}" value="${esc(c[f] || "")}">`;
+    return `<div class="set sx${ok ? " ok" : ""}"><span class="n">${kind === "Drop-Set" ? `${n}.${m > 1 ? j + 1 : 5}` : "+"}</span>
+      ${kind === "Drop-Set" ? inp(0, "kg", "Gewicht in kg", "decimal") + inp(1, "Wdh", "Wiederholungen", "numeric")
+        : `<label class="wide">${inp(1, kind === "Myo-Reps" ? "4+4+3" : "–", T[3] || "Wiederholungen", kind === "Myo-Reps" ? "text" : "numeric")}<span>${T[3] || "Wdh"}</span></label>`}
+      <span class="xt">${tag}</span></div>`;
+  }).join("");
+}
+
 function renderSession() {
   const w = ui.w, [wd, d] = sched[ui.i], list = exs(w, d), [ok, tot] = progress(w, d), wk = week(w);
   const wo = isWorkoutDay(w, d);
@@ -325,18 +350,19 @@ function renderSession() {
     const rs = restSec(e.p);
     let fin = true;
     const pv = prevRun(w, d, e.n);
-    const rows = Array.from({length: n}, (_, j) => {
+    const rowL = Array.from({length: n}, (_, j) => {
       const c = cell(w, d, e.n, j), prev = lt && lt.sets[j]; if (!c[2]) fin = false;
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
         <input inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[0] ? esc(prev[0]) : "kg"}" aria-label="${esc(label)}, Satz ${j + 1}, Gewicht in kg" data-e="${esc(e.n)}" data-j="${j}" data-f="0" value="${esc(c[0])}">
         <input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">
         <span class="rir" aria-label="RIR ${r[j]}">${r[j]}</span>
         <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
-    }).join("");
+    });
+    if (tq) rowL.push(`<div class="lset">${rowL.pop()}${extraRows(w, d, e, tq, n, label, lt, cell(w, d, e.n, n - 1)[2])}</div>`);
+    const rows = rowL.join("");
     const up = lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
     const tags = [
       ss ? `<span class="tag ss">Supersatz</span>` : "",
-      tq ? `<button class="tag x" data-tech="1" aria-label="${esc(tq)}: erklärt im Tutorial">${esc(tq)}</button>` : "",
       up && wk.r !== "deload" ? `<span class="tag up">↑ Gewicht</span>` : ""
     ].join("");
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
@@ -378,7 +404,9 @@ $("view").addEventListener("input", ev => {
   if (t.dataset.note) { const nk = k(ui.w, sched[ui.i][1]), n = S._notes = S._notes || {};
     if (t.value.trim()) n[nk] = t.value; else delete n[nk]; saveSoon(); return; }
   if (t.dataset.f == null) return;
-  setCell(t.dataset.e, +t.dataset.j, +t.dataset.f, t.value.trim()); saveSoon();
+  if (t.dataset.x != null) setExtra(t.dataset.e, +t.dataset.x, +t.dataset.f, t.value.trim(), t.dataset.kind);
+  else setCell(t.dataset.e, +t.dataset.j, +t.dataset.f, t.value.trim());
+  saveSoon();
 });
 $("view").addEventListener("keydown", ev => { // „Weiter“ auf der Tastatur springt ins nächste Feld
   if (ev.key !== "Enter" || ev.target.tagName !== "INPUT") return;
@@ -397,6 +425,8 @@ $("view").addEventListener("click", ev => {
       const row = c.closest(".set"), [kg, rp] = row.querySelectorAll("input");
       if (!kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
       if (!rp.value && rp.placeholder !== "Wdh") setCell(name, j, 1, rp.placeholder);
+      const box = c.closest(".lset"); // Zusatz zum letzten Satz genauso
+      if (box) box.querySelectorAll("[data-x]").forEach(x => { if (!x.value && x.dataset.pv) setExtra(name, +x.dataset.x, +x.dataset.f, x.dataset.pv, x.dataset.kind); });
     }
     setCell(name, j, 2, now); save(true);
     const y = window.scrollY; render(); window.scrollTo({top: y});
@@ -606,13 +636,22 @@ const KIND = {
   wod:  {l: "WOD",   i: svg('<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>')},
   off:  {l: "Pause", i: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')}
 };
+// [Name, Erklärung, kurze Markierung am Satz, Einheit zum Eintragen]
 const TECH = [
-  ["Drop-Set", "Sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht."],
-  ["Myo-Reps", "Fünf Atemzüge Pause, dann 3–5 Wiederholungen. Weiter, bis keine 3 mehr gehen."],
-  ["Half-Reps", "Geht keine volle Wiederholung mehr, mit halben im gedehnten Teil weiter."],
-  ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten."]
+  ["Drop-Set", "Sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht.", "Drop-Set", "Wdh"],
+  ["Myo-Reps", "Fünf Atemzüge Pause, dann 3–5 Wiederholungen. Weiter, bis keine 3 mehr gehen.", "Myo-Reps", "Wdh"],
+  ["Half-Reps", "Geht keine volle Wiederholung mehr, mit halben im gedehnten Teil weiter.", "Half-Reps", "halbe Wdh"],
+  ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten.", "Halten", "Sekunden"]
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
+const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
+/* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
+function exampleRows(kind, n, kg, wdh, rir, tag) {
+  const T = TECH.find(([t]) => t === kind), fi = (v, u) => `<span class="fi">${v}${u && !tag ? `<small>${u}</small>` : ""}</span>`; // Einheiten nur dort, wo keine Spaltenköpfe stehen
+  const val = {"Half-Reps": 5, "Statisch halten": 25, "Myo-Reps": "4+4+3"}[kind];
+  return `<div class="lset"><div class="set"><span class="n">${n}</span>${fi(kg, "kg")}${fi(wdh, "Wdh")}<span class="rir">${rir}</span><span class="chk on">${ICON.check}</span></div>
+    <div class="set sx"><span class="n">${kind === "Drop-Set" ? n + ".5" : "+"}</span>${kind === "Drop-Set" ? fi(Math.round(kg * .75), "kg") + fi(Math.round(wdh * .6), "Wdh") : `<span class="wide">${fi(val)}<span>${T[3]}</span></span>`}<span class="xt">${tag ? `<span class="tag x">${T[2]}</span>` : ""}</span></div></div>`;
+}
 const INTRO_KEY = "hb-" + P.id + "-intro2";
 function intro() {
   const name = P.name || (P.title.match(/^(\S+?)s? Plan$/) || [])[1] || "";
@@ -671,14 +710,12 @@ function intro() {
 
   if (techList.length || ss) slides.push(`<div class="k">Intensitätstechniken</div>
     <h2>Der letzte Satz.</h2>
-    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} steht bei manchen Übungen` : "Bei manchen Übungen steht"} eine blaue Markierung. Die gilt nur für den letzten Satz.</p>
+    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt. Darunter trägst du ein, was du noch geschafft hast.</p>
     ${techEx ? (() => { const [w, e, t] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
       return `<div class="mock ex tmock"><div class="top"><span class="num">4</span><div class="tt"><h3>${esc(e.n)}</h3>
-        <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div>
-        <div class="tags"><span class="tag x">${esc(t)}</span><span class="tpt">↑ die Markierung</span></div></div></div>
-        <div class="sets">${Array.from({length: n}, (_, j) => `<div class="set${j === n - 1 ? " lastset" : " ok"}"><span class="n">${j + 1}</span>
-          <span class="fi${j === n - 1 ? " ph" : ""}">20</span><span class="fi${j === n - 1 ? " ph" : ""}">${top}</span><span class="rir">${r[j]}</span><span class="chk${j === n - 1 ? "" : " on"}">${ICON.check}</span></div>`).join("")}</div>
-        <div class="tnote">nur im letzten Satz</div></div>`; })() : ""}
+        <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div></div></div>
+        <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
+          <span class="fi">20</span><span class="fi">${top}</span><span class="rir">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
     <div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
     ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 
@@ -757,9 +794,11 @@ function intro() {
   show(0);
 }
 $("introopen").addEventListener("click", () => intro());
-document.addEventListener("click", ev => { const t = ev.target.closest("[data-tech]"); if (t) techPage(t.textContent); });
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-tech]"); if (t) { ev.preventDefault(); techPage(t.dataset.tech); } });
 
 /* ---------- Verlauf: alle Einheiten mit Einträgen, neueste zuerst ---------- */
+const extraText = en => (en.t || []).filter(c => c && (c[0] || c[1])).map(c => c[2] === "Drop-Set" ? `Drop-Set ${esc(c[0] || "–")}&nbsp;kg × ${esc(c[1] || "–")}`
+  : c[2] === "Statisch halten" ? `${esc(c[1])} Sek. gehalten` : `${esc(c[1])} ${esc(c[2] || "Wdh")}`);
 function history() {
   const fmtDate = t => { const [y, m, d] = t.split("-"); return `${+d}.${+m}.`; };
   const cards = [];
@@ -775,7 +814,7 @@ function history() {
       if (!en) continue;
       const sets = (en.s || []).filter(c => c && (c[0] !== "" || c[1] !== ""));
       if (!sets.length) continue;
-      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`).join(" · ")}</span></li>`);
+      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`).concat(extraText(en)).join(" · ")}</span></li>`);
     }
     const note = ((S._notes || {})[k(w, d)] || "").trim();
     if (!rows.length && !note) continue;
@@ -799,7 +838,7 @@ function history() {
   document.body.appendChild(el);
 }
 $("histopen").addEventListener("click", history);
-/* Eigene Seite zu den Intensitätstechniken (beim Antippen einer blauen Markierung) */
+/* Eigene Seite zu den Intensitätstechniken (beim Antippen einer blauen Markierung). Die Karten füllen zusammen den ganzen Bildschirm. */
 function techPage(tapped) {
   const used = new Set();
   for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) exs(w, d).forEach(e => { const t = tech(w, e); if (t) used.add(t); }); });
@@ -808,8 +847,7 @@ function techPage(tapped) {
   list.sort((a, b) => hit(b) - hit(a)); // die angetippte zuerst
   const el = document.createElement("div"); el.id = "hist"; el.className = "techp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Der letzte Satz");
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
-    <p class="tp-lead">Eine blaue Markierung gilt nur für den letzten Satz der Übung.</p>
-    ${list.map(x => `<article class="hc${hit(x) ? " on" : ""}"><span class="tag x">${esc(x[0])}</span><p>${esc(x[1])}</p></article>`).join("")}</div>`;
+    ${list.map(x => `<article class="hc${hit(x) ? " on" : ""}"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p><div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div></article>`).join("")}</div>`;
   const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); };
   const esc_ = ev => { if (ev.key === "Escape") close(); };
   el.addEventListener("click", ev => { if (ev.target.closest(".hx")) close(); });
