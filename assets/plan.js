@@ -210,18 +210,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("online", () => { if (dirty) upload(); else pull(); });
 setInterval(() => { if (dirty && navigator.onLine !== false) upload(); }, 30000);
 
-/* Vorübergehend, nur in Aarons und Anjulis Plan: Bildschirmmaße mit ablegen (S._vp), um die Freifläche oben auf dem echten iPhone zu prüfen.
-   Nur wenn der Stand auf dem Handy genau dem in der Datenbank entspricht, damit nie etwas überschrieben wird. */
-if (navigator.standalone && /^(aaron|anjuli)$/.test(P.id)) {
-  const note = t => {
-    if (!online() || dirty || !window.hbTopNums) return;
-    const v = Object.assign(hbTopNums(), {off: hbTop(), sat: getComputedStyle(document.documentElement).getPropertyValue("--sat").slice(0, 60), v: (document.querySelector('meta[name="hb-version"]') || {}).content, os: (navigator.userAgent.match(/OS ([\d_]+)|Version\/([\d.]+)/g) || []).join(" ")}, t);
-    const old = S._vp || {}; if (!t && old.t) v.t = old.t; if (JSON.stringify(old) === JSON.stringify(v)) return;
-    rpc("hb_load", {}).then(r => { const d = (r && r.data) || {}; if (!dirty && (+d.m || 0) === M) { S._vp = v; save(true); } }).catch(() => {});
-  };
-  setTimeout(note, 4000);
-  addEventListener("touchstart", e => { const x = e.touches[0], t = [x.screenY, x.clientY].map(Math.round); setTimeout(() => note({t}), 6000); }, {passive: true, once: true});
-}
+if (S._vp) delete S._vp; // alte Messwerte zur Fehlersuche (Dez. 2026), werden beim nächsten Speichern entfernt
 
 let saveT;
 function writeLocal() {

@@ -298,6 +298,7 @@ html.app .hd{padding-top:calc(var(--sat) + 28px)}
 html.app #hist .hwrap{padding-top:calc(var(--sat) + 26px)}
 html.app #hist .hhd{position:static}
 html.app #intro .in{padding-top:calc(var(--sat) + 26px)}
+html.app #intro:not(.one):not(.inst) .in{padding-top:calc(var(--sat) + 14px)}html.app #intro .bar{min-height:24px}
 html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) var(--sat),var(--navy) calc(var(--sat) + 90px),var(--navy-d) 100%)}
 /* RIR-Seite der Einführung: etwas engere Abstände (Größe regelt fit() in plan.js) */
 #intro .rirs h2{margin:12px 0 10px}
