@@ -1333,7 +1333,7 @@ function hbInstall(plan, start) {
   const main = HB_IOS ? "Safari" : "Chrome", addIos = [["<b>„Zum Home-Bildschirm“</b><small>Nicht da? Erst auf <b>Mehr</b></small>", plus], add, open];
   const steps = {
     safari: [["Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b>☰</b></small>", dots()], ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", share], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
-    "ios-chrome": [["In der Adressleiste auf <b>Teilen</b>", share], ["<b>Mehr anzeigen</b>", dots()], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
+    "ios-chrome": [["In der Adressleiste auf <b>Teilen</b>", share], ["<b>Mehr anzeigen</b>", svg('<path d="M5 9l7 7 7-7"/>')], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
     "ios-other": [["Im Menü auf <b>Teilen</b>", share], ...addIos],
     android: [["Oben rechts auf <b>⋮</b> tippen", dots(1)], ["<b>„Zum Startbildschirm hinzufügen“</b><small>Heißt manchmal auch <b>„Installieren“</b></small>", plus], ["<b>„Installieren“</b> bestätigen", ok], open],
     samsung: [["Unten rechts auf <b>☰</b> tippen", bars], ["<b>„Seite hinzufügen zu“</b>", plus], ["<b>„Startbildschirm“</b>, dann <b>„Hinzufügen“</b>", ok], open],
