@@ -554,11 +554,11 @@ function padRirSet(v) {
    Eigene Bewegung statt scrollBy("smooth"): iOS bricht die sonst ab, wenn sich die Seitenhöhe gerade ändert. */
 let padMove = 0;
 function padScroll() {
-  const h = pad.el.offsetHeight, row = pad.el.querySelector(".pr"), sc = padScope(pad.inp);
-  const full = h + (!row && sc.querySelector("[data-rir]") ? 49 : 0); // Platz der RIR-Reihe mitrechnen, sonst springt die Seite von kg zu Wdh
-  document.body.style.paddingBottom = full + 24 + "px";
+  const h = pad.el.offsetHeight, sc = padScope(pad.inp), same = pad.card === sc.closest(".ex"); pad.card = sc.closest(".ex");
+  document.body.style.paddingBottom = h + 72 + "px"; // etwas Reserve, damit auch die letzte Übung hoch genug rutschen kann
   const from = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
-  const lim = innerHeight - full - 12, top = Math.max(8, parseFloat(getComputedStyle(document.querySelector(".hd")).paddingTop) - 8); // top = unter der Statusleiste
+  const lim = innerHeight - h - 8, // Karten haben 12 px Abstand: so ist die nächste Übung ganz hinter dem Zahlenfeld, auch wenn die RIR-Reihe dazukommt oder wegfällt
+    top = Math.max(8, parseFloat(getComputedStyle(document.querySelector(".hd")).paddingTop) - 8); // top = unter der Statusleiste
   const ex = sc.closest(".ex:not(.wo)"), row_ = sc.getBoundingClientRect(); let by = row_.bottom - lim;
   if (ex) {
     const a = ex.getBoundingClientRect(), sets = ex.querySelector(".sets").getBoundingClientRect().bottom + 8, room = lim - top;
@@ -571,7 +571,7 @@ function padScroll() {
   if (Math.abs(to - from) < 2) return;
   const step = now => {
     if (id !== padMove || !pad.el) return;
-    const p = Math.min(1, Math.max(0, (now - t0) / 220));
+    const p = Math.min(1, Math.max(0, (now - t0) / (same ? 140 : 220)));
     window.scrollTo(0, from + (to - from) * (1 - Math.pow(1 - p, 3)));
     if (p < 1) requestAnimationFrame(step);
   };
@@ -591,7 +591,7 @@ function closePad() {
   if (!pad.el) return;
   padTidy();
   if (pad.inp) pad.inp.classList.remove("pf", "fresh");
-  pad.el.remove(); pad.el = pad.inp = null; document.body.style.paddingBottom = "";
+  pad.el.remove(); pad.el = pad.inp = pad.card = null; document.body.style.paddingBottom = "";
 }
 function openPad(x) {
   if (pad.inp === x) return;
