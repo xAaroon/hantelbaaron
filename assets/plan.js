@@ -324,7 +324,7 @@ function renderWorkout(w, d, e, i) {
     ${woBlocks(main)}
     ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
     ${tbtn}
-    <div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span>✓</span></div>
+    <div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
     <div class="wres${c[2] ? " ok" : ""}">
       <input inputmode="text" enterkeyhint="next" autocomplete="off" placeholder="${esc(s.ph || "z. B. 24:30")}" aria-label="${esc(s.n)}, ${esc(s.r || "Ergebnis")}" data-e="${esc(e.n)}" data-j="0" data-f="0" value="${esc(c[0])}">
       <input inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="${esc(s.n)}, wie hart war es von 1 bis 10" data-e="${esc(e.n)}" data-j="0" data-f="1" value="${esc(c[1])}">
@@ -417,7 +417,7 @@ function renderSession() {
         <div class="tgt"><b>${n} × ${dash(e.r)}</b>${e.side ? " pro Seite" : ""}${wuLabel(e)}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
-      <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span>✓</span></div>${rows}</div>
+      <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span></div>${rows}</div>
       ${pv ? `<div class="last prev">1. Durchgang: <b>${esc(pv.sets.map(c => (c[0] || "–") + "×" + (c[1] || "–")).join(" · "))}</b></div>` : ""}
       <details class="more"><summary>Hinweise &amp; Alternativen</summary>
         <p>${esc(e.h)}</p>
@@ -901,7 +901,7 @@ function intro() {
       <h2>Satz für Satz.</h2>
       <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ KG</span> <i class="mk">4</i></h3>
         <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${wuLabel(ex0)}</div></div></div>
-        <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
+        <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span><i class="mk">3</i></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
