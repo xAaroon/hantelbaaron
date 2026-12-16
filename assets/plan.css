@@ -539,9 +539,11 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .lk{width:100%;height:52px;margin-top:18px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:#fff;padding:0 14px;font:500 16px var(--sans)}.lkb{width:100%;min-height:52px;margin-top:10px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:600 16px var(--sans)}
 #intro.inst #noinst{margin:16px 0 0}
 @media (max-height:640px){#intro.inst .sl{padding-top:14px}#intro.inst h2{font-size:36px;margin:8px 0 10px}#intro.inst .lead{font-size:15px;margin-bottom:12px}#intro.inst .steps{gap:6px}#intro.inst .steps li{padding:6px 12px 6px 8px}#intro.inst .steps .si{width:40px;height:40px}#intro.inst .fine{margin-top:10px;font-size:13px}}
-/* Letzte Tutorial-Seite: eine Zeile zwischen zwei feinen Linien, ohne Kästen */
-#intro .re{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin:28px 0 0;padding:17px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;color:inherit;font-family:var(--sans)}
-#intro .re b{display:block;font:700 21px/1.1 var(--cond);color:#fff}
-#intro .re small{display:block;margin-top:5px;font-size:14px;line-height:1.35;color:var(--mut)}
-#intro .re svg{width:20px;height:20px;flex:none;color:var(--acc)}
-#intro .re:active b{color:var(--sky)}
+/* Letzte Tutorial-Seite: Fragen und Antworten als Liste mit feinen Linien, ohne Kästen */
+#intro .faq{margin:22px 0 0}
+#intro .faq div,#intro .re{border:0;border-top:1px solid var(--line);padding:13px 0 14px}
+#intro .faq dt,#intro .re b{display:block;font:700 20px/1.1 var(--cond);color:#fff}
+#intro .faq dd,#intro .re small{display:block;margin:5px 0 0;font:400 14.5px/1.35 var(--sans);color:var(--mut)}
+#intro .re{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin:0;border-radius:0;background:none;text-align:left}
+#intro .re b{color:var(--sky)}
+#intro .re svg{width:20px;height:20px;flex:none;color:var(--sky)}
