@@ -1318,7 +1318,7 @@ function hbInstall(plan, start) {
   const boot = document.querySelector(".boot"), svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const plus = svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>'), ok = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
   const open = ["<b>App öffnen</b>, dort geht es weiter", '<img src="/assets/wappen.svg" alt="" width="26" height="29">'];
-  const steps = HB_IOS ? [["Unten links auf <b>☰</b> tippen", svg('<path d="M5 7h14M5 12h14M5 17h9"/>')],
+  const steps = HB_IOS ? [["Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b>☰</b></small>", svg('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')],
       ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>')],
       ["<b>„Zum Home-Bildschirm“</b>", plus], ["Oben rechts <b>„Hinzufügen“</b>", ok], open]
     : [["Oben rechts auf <b>⋮</b> tippen", svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')],

@@ -533,6 +533,7 @@ main.wrap{padding-bottom:var(--barh,0px)}
 /* Handy-Browser: nur die Anleitung für den Home-Bildschirm */
 #intro.inst .sl{padding-top:26px}
 #intro.inst .lead{margin-bottom:18px}
+#intro.inst .steps small{display:block;font-size:13.5px;margin-top:2px}
 #intro.inst .btn{width:100%;min-height:54px;border-radius:14px;margin:0 0 16px}
 #intro.inst .btn[hidden]{display:none}
 #intro.inst #noinst{margin:16px 0 0}
