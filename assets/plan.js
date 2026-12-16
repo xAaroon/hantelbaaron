@@ -1145,18 +1145,14 @@ function intro(only) {
         <p>So siehst du, was sich getan hat.</p></div></div>` : ""}`);
   }
 
-  // Letzte Seite: nur Fragen, die im Tutorial noch nicht vorkamen
-  const faq = [
-    all.some(([, e]) => e.a && e.a.length) && ["Übung geht nicht?", "Tausch sie unter „Hinweise &amp; Alternativen“."],
-    ["Kein Netz im Gym?", "Trag normal ein. Gespeichert wird trotzdem."],
-    ["Neues Handy?", "Öffne wieder deinen Link, alles ist noch da."],
-    ["Was war letzte Woche?", "Alle Einheiten stehen ganz unten im Verlauf."],
-    P.id !== "aaron" && ["Etwas anderes?", "Schreib mir einfach."]
-  ].filter(Boolean);
   slides.push(`<div class="k">Geschafft</div>
     <h2>Noch Fragen?</h2>
-    <dl class="faq">${faq.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join("")}</dl>
-    <button class="re" data-again><span><b>Tutorial nochmal ansehen</b><small>Geht auch später, ganz unten im Plan.</small></span>${chev("M9 5l7 7-7 7")}</button>`);
+    <div class="qa"><b>Tutorial nochmal ansehen</b>
+      <p>Du findest es jederzeit ganz unten auf der Seite.</p>
+      <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div>
+      <button class="btn ghost" data-again>Jetzt nochmal von vorn</button></div>
+    ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
+      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
   if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
   let i = 0;
