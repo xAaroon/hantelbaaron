@@ -163,7 +163,6 @@ details.more p{margin:0 0 10px;font-size:15px}
 .wres input::placeholder{color:var(--mut);opacity:.6;font-weight:500}
 .wres input:focus{outline:2px solid var(--acc);outline-offset:0;background:var(--card)}
 .wres.ok input{background:transparent;border-color:var(--line)}
-#timer.up #tminus,#timer.up #tplus{display:none}
 
 /* Einführung */
 .botbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
@@ -342,14 +341,11 @@ html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) v
 .dur{flex:none;margin-top:8px;border:1px solid var(--line);color:var(--acc);border-radius:10px;min-height:40px;padding:0 10px;font:600 14px var(--sans);white-space:nowrap;display:flex;align-items:center;gap:5px}
 .dur svg{width:16px;height:16px}
 /* WOD-Countdown vor dem Start */
-#timer.pre #tminus,#timer.pre #tplus{display:none}
 #timer.pre .tb i{background:var(--gold)}
 /* Pause-Knopf nur bei WOD-Uhr */
 #tpause{display:none}
 #timer.wod #tpause{display:block}
-#timer.paused #tminus,#timer.paused #tplus{display:none}
 #timer.paused .t{opacity:.6}
-#timer.wod #tminus,#timer.wod #tplus{display:none}
 /* Warm-up oben in der Karte, Name darunter direkt über dem Workout */
 .wo-wu{margin-bottom:18px}
 .wo-wu .wo-b{margin-top:0}

@@ -25,5 +25,5 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wm{font:800 1em/1 var(--cond);letter-spacing:.03em;white-space:nowrap}
 .wm i{font-style:normal;color:var(--sky)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Kein Zoom: Doppeltippen (z. B. schnell auf −15/+15) zoomt nicht mehr */
+/* Kein Zoom: Doppeltippen zoomt nicht mehr */
 html,body,button,a,input,select,textarea,label,summary{touch-action:manipulation}

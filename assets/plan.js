@@ -264,7 +264,7 @@ document.body.innerHTML = `
 </main>
 <div id="timer" role="timer" aria-live="polite"><div class="tb"><i id="tbar"></i></div><div class="wrap">
   <div class="t" id="tt">0:00<small id="tl">Pause</small></div>
-  <button id="tsnd" class="snd" aria-label="Ton am Pausenende" aria-pressed="true"></button><button id="tminus" aria-label="15 Sekunden weniger">−15</button><button id="tplus" aria-label="15 Sekunden mehr">+15</button><button id="tpause">Pause</button><button id="tstop">Fertig</button>
+  <button id="tsnd" class="snd" aria-label="Ton am Pausenende" aria-pressed="true"></button><button id="tpause">Pause</button><button id="tstop">Fertig</button>
 </div></div>`;
 
 /* ---------- Ansicht ---------- */
@@ -802,15 +802,6 @@ $("tpause").addEventListener("click", () => {
     else { tEnd += gap; tInt = setInterval(tick, 250); tick(); planBeep((tEnd - Date.now()) / 1000); }
   }
 });
-function adjust(sec) {
-  if (tUp || pre || paused) return;
-  if ($("timer").classList.contains("end")) { if (sec < 0) return; unlockAudio(); tEnd = Date.now(); tLen = sec; $("timer").className = "show"; runBar(); clearInterval(tInt); tInt = setInterval(tick, 250); keepAwake(true); }
-  else tLen = Math.max(1, tLen + sec);
-  tEnd += sec * 1000; tick();
-  if (timerRunning()) planBeep((tEnd - Date.now()) / 1000);
-}
-$("tplus").addEventListener("click", () => adjust(15));
-$("tminus").addEventListener("click", () => adjust(-15));
 $("tstop").addEventListener("click", () => {
   if (paused && tUp) tUp.start += Date.now() - paused.at; // Pausenzeit zählt nicht mit
   paused = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned(); keepAwake(false);
