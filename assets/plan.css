@@ -529,6 +529,7 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #intro .qb .on{opacity:1;color:var(--acc);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.22)}
 #intro .qa .btn{width:100%;margin:0;min-height:48px;border-radius:12px;background:var(--acc);border:0;color:#fff;font-size:15px}
 /* Logo beim Öffnen */
+html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, darf darunter nichts durchblitzen */
 .boot{transition:opacity .4s ease}
 .boot.out{opacity:0;pointer-events:none}
 /* Handy-Browser: nur die Anleitung für den Home-Bildschirm */

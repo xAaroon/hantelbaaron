@@ -255,7 +255,10 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
   if (navigator.standalone && sw <= 500 && sh >= 812) { // iPhone ohne Home-Button: Mindestabstand oben, falls iOS 0 meldet
     // Beginnt die Seite schon unter der Statusleiste (hbTop, update.js), darf oben kein Platz dazukommen → Klasse „below“.
     R.style.setProperty("--satmin", [812, 844, 896, 926].includes(sh) ? "47px" : "59px"); R.classList.add("notch");
-    const bar = () => { if (innerWidth <= innerHeight) R.classList.toggle("below", !!(window.hbTop && hbTop())); };
+    const bar = () => { if (innerWidth <= innerHeight) {
+      let m = ""; if (performance.now() < 1000) try { m = localStorage.getItem("hb-top") || "0"; } catch (e) {} // direkt beim Start misst iOS falsch → gemerkter Wert
+      R.classList.toggle("below", m ? +m > 0 : !!(window.hbTop && hbTop()));
+    } };
     bar(); try { localStorage.removeItem("hb-statusbar"); } catch (e) {}
     addEventListener("resize", bar); addEventListener("pageshow", bar); [100, 500, 1500].forEach(t => setTimeout(bar, t));
   }
@@ -1181,7 +1184,8 @@ function intro(only) {
     fz.style.transform = `scale(${hi})`; fz.parentNode.style.height = h * hi + "px";
   };
   addEventListener("resize", () => box.isConnected && fit());
-  if (document.fonts) document.fonts.ready.then(() => box.isConnected && fit());
+  if (document.fonts) { document.fonts.ready.then(() => box.isConnected && fit()); document.fonts.addEventListener("loadingdone", () => box.isConnected && fit()); }
+  if (window.ResizeObserver) new ResizeObserver(() => box.isConnected && fit()).observe(sl); // beim ersten Start ist das Fenster kurz zu klein
   const show = dir => {
     sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}"><div class="fz">${slides[i]}</div></div>`; sl.scrollTop = 0; fit();
     box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");

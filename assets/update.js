@@ -15,7 +15,15 @@
     if (gap < 20) full = true;
     return full || gap > 80 ? 0 : gap;
   };
-  window.hbTopNums = function () { window.hbTop(); return nums; };
+  window.hbTopNums = function () { window.hbTop(); nums.log = log.slice(0, 14); return nums; };
+  // Vorübergehend zur Fehlersuche (Logo-Flackern): was sich in den ersten 2 Sekunden ändert. Abgelegt wird es nur in Aarons und Anjulis Plan (plan.js).
+  var log = [], prev = "";
+  if (navigator.standalone) (function look() {
+    var b = document.querySelector(".boot"), i = b && b.firstElementChild, r = i && i.getBoundingClientRect(), now = Math.round(performance.now());
+    var v = [innerHeight, px("height:100lvh", "height"), px("padding-top:env(safe-area-inset-top,0px)", "paddingTop"), r ? Math.round(r.top * 10) / 10 : -1, i ? 1 : -1, b ? +b.classList.contains("out") : -1, Math.round(scrollY)], k = v.join();
+    if (k !== prev) { prev = k; log.push([now].concat(v)); }
+    if (now < 2000) requestAnimationFrame(look);
+  })();
 })();
 /* Hantelbaaron – neue Version laden, ohne dass man davon etwas merkt.
    Jede Seite trägt <meta name="hb-version">. Weicht /assets/version.json davon ab, wird die neue Fassung
