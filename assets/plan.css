@@ -165,7 +165,7 @@ details.more p{margin:0 0 10px;font-size:15px}
 .wres.ok input{background:transparent;border-color:var(--line)}
 
 /* Einführung */
-.botbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.botbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
 .botbtns .btn{width:100%}
 body.noscroll{overflow:hidden}
 #intro{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;background:radial-gradient(130% 55% at 50% -12%,#17408f 0%,rgba(13,44,107,.5) 38%,rgba(7,18,42,0) 72%),var(--bg);animation:ifade .28s ease}
@@ -273,9 +273,6 @@ body.noscroll{overflow:hidden}
 #intro .cmp li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(242,193,78,.08)}
 #intro .cmp b{font:700 17px/1.1 var(--cond);white-space:nowrap}
 #intro .cmp span{font:600 14px/1.2 var(--sans);color:var(--gold);white-space:nowrap}
-#timer .snd{width:46px;padding:0;display:grid;place-items:center}
-#timer .snd svg{width:22px;height:22px}
-#timer .snd.off{background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--pale)}
 .status:empty{display:none}
 
 /* Verlauf */
@@ -464,3 +461,6 @@ button.dur.go{background:var(--acc);border-color:var(--acc);color:#fff}
 .running #timer{bottom:calc(var(--runh) - 1px);transform:translateY(calc(110% + var(--runh)))}
 .running #timer.show{transform:none}
 .running #timer .wrap{padding-bottom:10px}
+.botbtns .snd{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.botbtns .snd svg{width:19px;height:19px;flex:none}
+.botbtns .snd.off{color:var(--mut)}

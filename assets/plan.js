@@ -258,13 +258,13 @@ document.body.innerHTML = `
 </div></header>
 <main class="wrap">
   <div id="view"></div>
-  <div class="botbtns"><button class="btn ghost" id="introopen">Tutorial</button><button class="btn ghost" id="histopen" aria-label="Verlauf: vergangene Einheiten">Verlauf</button></div>
+  <div class="botbtns"><button class="btn ghost" id="introopen">Tutorial</button><button class="btn ghost" id="histopen" aria-label="Verlauf: vergangene Einheiten">Verlauf</button><button class="btn ghost snd" id="tsnd" aria-pressed="true"></button></div>
   <div class="status" id="status"></div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
 <div id="timer" role="timer" aria-live="polite"><div class="tb"><i id="tbar"></i></div><div class="wrap">
   <div class="t" id="tt">0:00<small id="tl">Pause</small></div>
-  <button id="tsnd" class="snd" aria-label="Ton am Pausenende" aria-pressed="true"></button><button id="tpause">Pause</button><button id="tstop">Fertig</button>
+  <button id="tpause">Pause</button><button id="tstop">Fertig</button>
 </div></div>`;
 
 /* ---------- Ansicht ---------- */
@@ -656,7 +656,7 @@ let soundOn = true; try { const v = localStorage.getItem(SND_KEY); if (v) soundO
 const SND_ICON = on => on
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
-function showSound() { const b = $("tsnd"); b.innerHTML = SND_ICON(soundOn); b.setAttribute("aria-pressed", soundOn); b.setAttribute("aria-label", soundOn ? "Ton an – antippen zum Stummschalten" : "Ton aus – antippen zum Einschalten"); b.classList.toggle("off", !soundOn); }
+function showSound() { const b = $("tsnd"); b.innerHTML = SND_ICON(soundOn) + (soundOn ? "Ton an" : "Ton aus"); b.setAttribute("aria-pressed", soundOn); b.setAttribute("aria-label", soundOn ? "Ton an – antippen zum Stummschalten" : "Ton aus – antippen zum Einschalten"); b.classList.toggle("off", !soundOn); }
 $("tsnd").addEventListener("click", () => {
   soundOn = !soundOn; try { localStorage.setItem(SND_KEY, soundOn ? "1" : "0"); } catch (e) {} showSound();
   if (soundOn) { unlockAudio(); try { tones(actx.currentTime + .05); } catch (e) {} if (timerRunning() && !tUp) planBeep((tEnd - Date.now()) / 1000); } // Probeton
