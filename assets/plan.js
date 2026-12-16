@@ -496,6 +496,7 @@ function runTick() {
   runFloat();
 }
 setInterval(runTick, 1000); addEventListener("scroll", runFloat, {passive: true});
+new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeFilter: ["class"]}); // Pausenleiste auf/zu → Anzeige sofort mitverschieben
 
 /* ---------- Eigenes Zahlenfeld (nur Touch-Geräte) ----------
    Die iPhone-Tastatur lässt sich nicht umgestalten. Deshalb sind die Zahlenfelder dort schreibgeschützt (iOS zeigt dann keine Tastatur)
@@ -560,10 +561,11 @@ function padGo() { const x = pad.inp, n = padNext(x), c = padChk(x); if (n) retu
 if (PAD) {
   $("view").addEventListener("mousedown", ev => { if (ev.target.closest("[data-pad]")) ev.preventDefault(); }); // kein Fokus, also auch keine iOS-Leiste
   $("view").addEventListener("focusin", ev => { if (ev.target.dataset.pad) { const x = ev.target; openPad(x); x.blur(); } });
-  document.addEventListener("click", ev => {
-    const x = ev.target.closest && ev.target.closest("[data-pad]");
-    if (x) openPad(x); else if (pad.el && ev.target.isConnected && !ev.target.closest("#pad")) closePad();
-  });
+  // Offenes Zahlenfeld: Tippen daneben schließt nur und löst sonst nichts aus. Ausnahme: ein anderes Zahlenfeld, dahin wird gewechselt.
+  const outside = t => pad.el && t.closest && !t.closest("#pad,[data-pad]");
+  document.addEventListener("mousedown", ev => { if (outside(ev.target)) ev.preventDefault(); }, true); // Textfelder bekommen so keinen Fokus
+  document.addEventListener("click", ev => { if (outside(ev.target)) { ev.preventDefault(); ev.stopImmediatePropagation(); closePad(); runFloat(); } }, true);
+  document.addEventListener("click", ev => { const x = ev.target.closest && ev.target.closest("[data-pad]"); if (x) openPad(x); });
   document.addEventListener("keydown", ev => { // angeschlossene Tastatur (iPad)
     if (!pad.el || ev.metaKey || ev.ctrlKey) return;
     const m = {Backspace: "del", ".": ","}[ev.key] || ev.key;
