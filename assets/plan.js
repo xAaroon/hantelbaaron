@@ -386,8 +386,8 @@ function renderSession() {
   const wo = isWorkoutDay(w, d);
   let h = `<div class="sess">
     <div class="sess-t"><div><h2>${esc(days[d].t)}</h2>
-    <div class="meta">${wo ? esc(days[d].f || "") : list.length + " Übungen"}</div></div>
-    <span class="dur" aria-label="Dauer etwa ${minutes(w, d)} Minuten">${ICON.clock}≈ ${minutes(w, d)} Min</span></div>
+    <div class="meta">${wo ? esc(days[d].f || "") : `${list.length} Übungen · ≈ ${minutes(w, d)} Min`}</div></div>
+    ${wo ? `<span class="dur" aria-label="Dauer etwa ${minutes(w, d)} Minuten">${ICON.clock}≈ ${minutes(w, d)} Min</span>` : runBtn(k(w, d), ok === tot)}</div>
     <div class="pg${ok === tot ? " full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${ok}" aria-label="Erledigt"><i style="width:${tot ? ok / tot * 100 : 0}%"></i></div></div>`;
 
   h += list.map((e, i) => {
@@ -437,6 +437,65 @@ function render() {
   sched[ui.i][1] ? renderSession() : renderRest();
   if (PAD) $("view").querySelectorAll('input[inputmode="decimal"],input[inputmode="numeric"]').forEach(x => { x.dataset.pad = x.inputMode === "decimal" ? "kg" : "n"; x.readOnly = true; x.inputMode = "none"; });
 }
+
+/* ---------- Trainingszeit (Krafttage) ----------
+   S._run = {k: "w|Tag", t: Startzeit} läuft weiter, auch wenn die App zu ist. S._dur["w|Tag"] = Sekunden des fertigen Trainings.
+   Endet von selbst mit dem letzten Haken. Vergessen und nach 4 Stunden noch offen → wird verworfen. */
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
+const runSec = () => S._run ? Math.max(0, Math.floor((Date.now() - S._run.t) / 1000)) : 0;
+const hms = s => { const h = Math.floor(s / 3600), p = x => String(x).padStart(2, "0"); return h ? `${h}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`; };
+const durMin = s => Math.max(1, Math.round(s / 60)) + " Min";
+function runBtn(key, full) {
+  if (S._run && S._run.k === key) return `<button class="dur run" data-run="open" aria-label="Training läuft, antippen zum Beenden"><i></i><span class="rt">${hms(runSec())}</span></button>`;
+  const t = (S._dur || {})[key];
+  if (t) return `<button class="dur fin" data-run="fin" aria-label="Trainingszeit ${durMin(t)}">${ICON.check}${durMin(t)}</button>`;
+  return full ? "" : `<button class="dur go" data-run="start" aria-label="Training starten">${PLAY}Starten</button>`;
+}
+function reRender() { const y = window.scrollY; render(); window.scrollTo({top: y}); runFloat(); }
+function runStart(sec) {
+  if (S._run) runEnd(); // läuft noch ein anderes Training → beenden und Zeit merken
+  const key = k(ui.w, sched[ui.i][1]);
+  if (S._dur) delete S._dur[key];
+  S._run = {k: key, t: Date.now() - (sec || 0) * 1000}; save(true); reRender();
+}
+function runEnd() { const x = runSec(); (S._dur = S._dur || {})[S._run.k] = Math.max(1, x); delete S._run; save(true); return x; }
+function runSheet(kind) {
+  const key = k(ui.w, sched[ui.i][1]), el = document.createElement("div"), live = kind === "open";
+  el.id = "rirs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Trainingszeit");
+  el.innerHTML = `<div class="rs"><h3>${live ? "Training läuft" : kind === "end" ? "Training geschafft" : "Trainingszeit"}</h3>
+    <div class="rbig${live ? " rt" : ""}">${live ? hms(runSec()) : durMin((S._dur || {})[key] || 0)}</div>
+    <div class="rb">${live ? '<button data-a="stop">Beenden</button><button class="gh" data-a="drop">Verwerfen</button>'
+      : kind === "end" ? '<button data-a="ok">Fertig</button>' : '<button data-a="more">Weiterlaufen lassen</button><button class="gh" data-a="drop">Zeit löschen</button>'}</div></div>`;
+  const close = () => { el.remove(); document.removeEventListener("keydown", key_); };
+  const key_ = ev => { if (ev.key === "Escape") close(); };
+  el.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-a]"), a = b && b.dataset.a;
+    if (!b && ev.target.closest(".rs")) return;
+    close();
+    if (a === "stop" && S._run) { runEnd(); reRender(); }
+    else if (a === "drop") { if (live) delete S._run; else if (S._dur) delete S._dur[key]; save(true); reRender(); }
+    else if (a === "more") runStart((S._dur || {})[key]);
+  });
+  document.addEventListener("keydown", key_); document.body.appendChild(el);
+}
+const runPill = document.createElement("button"); // kleine Anzeige unten, sobald die Zeit oben aus dem Bild gescrollt ist
+runPill.id = "run"; runPill.hidden = true; runPill.setAttribute("aria-label", "Training läuft"); runPill.innerHTML = '<i></i><span class="rt"></span>'; document.body.appendChild(runPill);
+runPill.addEventListener("click", () => {
+  if (!S._run) return;
+  const [w, d] = S._run.k.split("|"), i = sched.findIndex(([, x]) => x === d);
+  if (+w !== ui.w || i !== ui.i) { ui.w = +w; ui.i = i; save(); render(); window.scrollTo({top: 0}); runFloat(); } else runSheet("open");
+});
+function runFloat() {
+  const b = $("view").querySelector(".dur.run");
+  runPill.hidden = !S._run || !!pad.el || !!(b && b.getBoundingClientRect().bottom > 60);
+  if (!runPill.hidden) runPill.style.bottom = $("timer").classList.contains("show") ? $("timer").offsetHeight + 10 + "px" : "";
+}
+function runTick() {
+  if (S._run && runSec() > 4 * 3600) { delete S._run; save(true); if (!pad.el) reRender(); }
+  if (S._run) { const t = hms(runSec()); document.querySelectorAll(".rt").forEach(x => { x.textContent = t; }); }
+  runFloat();
+}
+setInterval(runTick, 1000); addEventListener("scroll", runFloat, {passive: true});
 
 /* ---------- Eigenes Zahlenfeld (nur Touch-Geräte) ----------
    Die iPhone-Tastatur lässt sich nicht umgestalten. Deshalb sind die Zahlenfelder dort schreibgeschützt (iOS zeigt dann keine Tastatur)
@@ -547,6 +606,7 @@ $("view").addEventListener("click", ev => {
   if (go) { ui.i = +go.dataset.go; save(); render(); window.scrollTo({top: 0}); return; }
 
   const rb = ev.target.closest("[data-rir]"); if (rb) return rirSheet(rb);
+  const ru = ev.target.closest("[data-run]"); if (ru) return ru.dataset.run === "start" ? runStart() : runSheet(ru.dataset.run);
   const c = ev.target.closest(".chk");
   if (c) {
     const name = c.dataset.e, j = +c.dataset.j, [, d] = sched[ui.i], now = !cell(ui.w, d, name, j)[2];
@@ -558,7 +618,10 @@ $("view").addEventListener("click", ev => {
       if (box) box.querySelectorAll("[data-x]").forEach(x => { if (!x.value && x.dataset.pv) setExtra(name, +x.dataset.x, +x.dataset.f, x.dataset.pv, x.dataset.kind); });
     }
     setCell(name, j, 2, now); save(true);
+    const pr = progress(ui.w, d), end = now && S._run && S._run.k === k(ui.w, d) && pr[0] === pr[1]; // letzter Haken beendet die Trainingszeit
+    if (end) runEnd();
     const y = window.scrollY; render(); window.scrollTo({top: y});
+    if (end) runSheet("end");
     if (now && !c.dataset.wo) {
       const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
       const [ok, tot] = progress(ui.w, d);
@@ -954,7 +1017,7 @@ function history() {
     const note = ((S._notes || {})[k(w, d)] || "").trim();
     if (!rows.length && !note) continue;
     const i = sched.findIndex(([, y]) => y === d), t = (S._fin || {})[k(w, d)] || (S._date || {})[k(w, d)], [a, b] = progress(w, d);
-    cards.push(`<article class="hc"><div class="hc-hd"><div><div class="ey">Woche ${w} · Tag ${i + 1}${t ? " · " + fmtDate(t) : ""}</div>
+    cards.push(`<article class="hc"><div class="hc-hd"><div><div class="ey">Woche ${w} · Tag ${i + 1}${t ? " · " + fmtDate(t) : ""}${(S._dur || {})[k(w, d)] ? " · " + durMin(S._dur[k(w, d)]) : ""}</div>
       <h3>${esc(days[d].t)}</h3></div>${a >= b ? `<span class="ok">fertig</span>` : ""}</div>
       ${rows.length ? `<ul>${rows.join("")}</ul>` : ""}${note ? `<p class="hnote">${esc(note)}</p>` : ""}<button class="hc-go" data-hw="${w}" data-hi="${i}">Einheit öffnen</button></article>`);
   }

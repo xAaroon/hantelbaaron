@@ -443,3 +443,17 @@ button.rir{background:rgba(255,255,255,.045)}
 .set input.fresh,.wres input.fresh{color:var(--gold)}
 .sx input.pf[data-pv=""]::placeholder,.wres input.pf[placeholder="–"]::placeholder,.set input.pf[placeholder="kg"]::placeholder,.set input.pf[placeholder="Wdh"]::placeholder{color:transparent}
 @media (max-height:700px){#pad button{height:46px}}
+/* Trainingszeit: Knopf oben rechts, Anzeige unten beim Scrollen, Fenster zum Beenden */
+button.dur{background:transparent;cursor:pointer;min-height:42px;font-variant-numeric:tabular-nums}
+button.dur.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.dur.run,#run{border:1px solid var(--gold);color:var(--gold)}
+.dur.fin{border-color:rgba(47,196,136,.4);color:var(--ok)}
+.dur.run i,#run i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:rpulse 1.6s ease-in-out infinite}
+@keyframes rpulse{50%{opacity:.25}}
+#run{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 12px);z-index:4;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:var(--navy-d);font:600 16px/1 var(--sans);font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(3,10,26,.6);cursor:pointer}
+#run[hidden]{display:none}
+#rirs .rbig{font:700 56px/1 var(--cond);font-variant-numeric:tabular-nums;text-align:center;color:#fff;margin:4px 0 20px}
+#rirs .rb{display:grid;gap:8px}
+#rirs .rb button{height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px/1 var(--sans);cursor:pointer}
+#rirs .rb .gh{background:transparent;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.dur.run i,#run i{animation:none}}
