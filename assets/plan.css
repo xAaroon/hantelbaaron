@@ -420,3 +420,6 @@ button.rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap
 .set .rir.r-lo,#rirs .r-lo b{color:var(--ok)}
 button.rir{background:rgba(255,255,255,.045)}
 #rirs .ro .on{background:#0a1839;border-color:#fff}
+/* Tutorial „Wie schwer?“: wenig Volumen, voller Fokus */
+#intro .rirs .vol{font-size:15.5px;line-height:1.45;color:#c9d5ee;margin:4px 0 0}
+#intro .rirs .vol b{color:#fff}

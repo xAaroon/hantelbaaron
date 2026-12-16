@@ -744,7 +744,7 @@ function intro() {
         [1, "Sehr hart", "Eine ginge noch, mehr nicht."],
         [0, "Alles", "Es geht keine mehr."]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
-</div>`);
+      <p class="vol"><b>Wenig Sätze, dafür zählt jeder.</b> Der Plan hat bewusst wenig Volumen. Geh jeden Satz mit vollem Fokus an. Bei RIR 1 und 0 muss er ein Kampf sein.</p></div>`);
     slides.push(`<div class="k">Training eintragen</div>
       <h2>Satz für Satz.</h2>
       <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ kg</span> <i class="mk">4</i></h3>
