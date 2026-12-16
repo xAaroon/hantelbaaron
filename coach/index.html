@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Coach · Hantelbaaron</title>
-<meta name="hb-version" content="114">
+<meta name="hb-version" content="115">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/base.css?v=114">
+<link rel="stylesheet" href="/assets/base.css?v=115">
 <style>
 /* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
 .w{max-width:760px;margin:0 auto;padding:0 16px}
@@ -19,7 +21,8 @@
 .logo{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-size:20px}
 .logo img{width:26px;height:30px}
 .hd .tt{margin-left:auto;font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-main{padding:20px 0 120px}
+main.w{padding:20px 16px 120px}
+.acts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.acts .btn{width:100%}
 h1{font:800 34px/1 var(--cond);text-transform:uppercase;margin:6px 0 4px}
 h2{font:700 24px/1.1 var(--cond);margin:0}
 h3{font:700 19px/1.15 var(--cond);margin:0}
@@ -80,7 +83,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .wkt{width:100%;border-collapse:collapse}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
 </style>
-<script src="/assets/update.js?v=114"></script>
+<script src="/assets/update.js?v=115"></script>
 </head>
 <body>
 <header class="hd"><div class="w">
@@ -89,7 +92,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </div></header>
 <main class="w" id="app"><p class="mut">Lädt …</p></main>
 <div class="toast" id="toast"></div>
-<script src="/assets/hb-config.js?v=114"></script>
+<script src="/assets/hb-config.js?v=115"></script>
 <script>
 "use strict";
 const C = window.HB_CONFIG, KEY = "hb-coach-code";
@@ -175,7 +178,7 @@ function renderList() {
       <div class="mut sm" style="margin-top:6px">Woche ${w} von ${P.weeks.length} · ${any ? "zuletzt gespeichert " + fmtDate(c.updated_at) : "noch keine Einträge"}</div>
       <div class="pg"><i style="width:${b ? a / b * 100 : 0}%"></i></div>
       <div class="mut sm">Diese Woche: ${a} von ${b} Sätzen erledigt</div>
-      <div class="acts">
+      <div class="acts acts">
        <button class="btn sm" data-open="${i}" data-tab="log">Einträge</button>
        <button class="btn sm gh" data-open="${i}" data-tab="edit">Plan bearbeiten</button>
        <button class="btn sm gh" data-copy="${i}">Link kopieren</button>
