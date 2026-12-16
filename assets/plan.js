@@ -326,7 +326,7 @@ function renderWorkout(w, d, e, i) {
     ${tbtn}
     <div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
     <div class="wres${c[2] ? " ok" : ""}">
-      <input inputmode="text" enterkeyhint="next" autocomplete="off" placeholder="${esc(s.ph || "z. B. 24:30")}" aria-label="${esc(s.n)}, ${esc(s.r || "Ergebnis")}" data-e="${esc(e.n)}" data-j="0" data-f="0" value="${esc(c[0])}">
+      <input inputmode="text" enterkeyhint="next" autocomplete="off" data-res="${resKind(s)}" placeholder="${esc(s.ph || "z. B. 24:30")}" aria-label="${esc(s.n)}, ${esc(s.r || "Ergebnis")}" data-e="${esc(e.n)}" data-j="0" data-f="0" value="${esc(c[0])}">
       <input inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="${esc(s.n)}, wie hart war es von 1 bis 10" data-e="${esc(e.n)}" data-j="0" data-f="1" value="${esc(c[1])}">
       <button class="chk${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}</button>
     </div>
@@ -446,6 +446,7 @@ function render() {
   renderNav();
   sched[ui.i][1] ? renderSession() : renderRest();
   if (PAD) $("view").querySelectorAll('input[inputmode="decimal"],input[inputmode="numeric"]').forEach(x => { x.dataset.pad = x.inputMode === "decimal" ? "kg" : "n"; x.readOnly = true; x.inputMode = "none"; });
+  if (PAD) $("view").querySelectorAll(".wres input[data-res]").forEach(x => { if (x.dataset.res) { x.dataset.pad = x.dataset.res; x.readOnly = true; x.inputMode = "none"; } });
 }
 
 /* ---------- Trainingszeit (Krafttage) ----------
@@ -525,6 +526,12 @@ new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeF
    Die iPhone-Tastatur lässt sich nicht umgestalten. Deshalb sind die Zahlenfelder dort schreibgeschützt (iOS zeigt dann keine Tastatur)
    und wir blenden ein eigenes Feld ein. Freitext (WOD-/Lauf-Ergebnis, Notizen) behält die normale Tastatur. */
 const PAD = matchMedia("(pointer:coarse)").matches;
+/* Ergebnis bei Lauf und WOD: Art der Eingabe → Sondertaste im Zahlenfeld. Leer = Freitext (z. B. „lief gut“), dafür bleibt die normale Tastatur */
+const SEP = {zt: ":", pace: ":", rw: "+", sk: "skaliert", km: ","};
+function resKind(s) {
+  const a = s.r || "Zeit", b = s.ph || "24:30";
+  return /Notiz/.test(a) ? "" : /Runden \+/.test(a) ? "rw" : /Skalierung/.test(a) ? "sk" : /\d:\d\d \/km/.test(b) ? "pace" : /\d:\d\d/.test(b) ? "zt" : /\d km/.test(b) ? "km" : "";
+}
 const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, die erste Ziffer ersetzt ihn
 const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
 const padNext = x => { const l = [...padScope(x).querySelectorAll("[data-pad]")]; return l[l.indexOf(x) + 1]; };
@@ -542,7 +549,8 @@ function padRirSet(v) {
   setCell(name, j, 3, v === plan ? "" : v); save(true);
   b.outerHTML = rirBtn(name, j, plan, v === plan ? "" : v); padRirMark(); // nur den Knopf tauschen, das Zahlenfeld bleibt offen
 }
-/* Die Zeile, in die man gerade schreibt, steht immer knapp über dem Zahlenfeld, egal wo man sie angetippt hat.
+/* Die ganze Übung (Name bis letzter Satz) steht knapp über dem Zahlenfeld, egal wo man sie angetippt hat.
+   Ist der Bildschirm dafür zu klein, zählt die Zeile, in die man gerade schreibt.
    Eigene Bewegung statt scrollBy("smooth"): iOS bricht die sonst ab, wenn sich die Seitenhöhe gerade ändert. */
 let padMove = 0;
 function padScroll() {
@@ -550,7 +558,15 @@ function padScroll() {
   const full = h + (!row && sc.querySelector("[data-rir]") ? 49 : 0); // Platz der RIR-Reihe mitrechnen, sonst springt die Seite von kg zu Wdh
   document.body.style.paddingBottom = full + 24 + "px";
   const from = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
-  const to = Math.max(0, Math.min(max, from + sc.getBoundingClientRect().bottom - (innerHeight - full - 12)));
+  const lim = innerHeight - full - 12, top = Math.max(8, parseFloat(getComputedStyle(document.querySelector(".hd")).paddingTop) - 8); // top = unter der Statusleiste
+  const ex = sc.closest(".ex:not(.wo)"), row_ = sc.getBoundingClientRect(); let by = row_.bottom - lim;
+  if (ex) {
+    const a = ex.getBoundingClientRect(), sets = ex.querySelector(".sets").getBoundingClientRect().bottom + 8, room = lim - top;
+    if (a.height <= room) by = a.bottom - lim; // ganze Karte passt
+    else if (sets - a.top <= room) by = a.top - top; // ohne „Hinweise“
+    else by = Math.max(a.top - top, row_.bottom - lim); // oben anfangen, aber die Zeile muss zu sehen sein
+  }
+  const to = Math.max(0, Math.min(max, from + by));
   const id = ++padMove, t0 = performance.now();
   if (Math.abs(to - from) < 2) return;
   const step = now => {
@@ -562,13 +578,25 @@ function padScroll() {
   requestAnimationFrame(step);
 }
 ["touchstart", "wheel"].forEach(t => document.addEventListener(t, ev => { if (!ev.target.closest || !ev.target.closest("#pad")) padMove++; }, {passive: true})); // selbst scrollen geht vor
+/* Beim Verlassen des Feldes sauber machen: 1730 → 17:30, „22 + “ → 22, Einheit anhängen */
+function padTidy() {
+  const x = pad.inp, k = x && x.dataset.res; if (!k || !x.value) return;
+  let v = x.value.replace(/\s*\+\s*$/, "").replace(/[:,]$/, "");
+  if (SEP[k] === ":" && /^\d{3,6}$/.test(v)) v = v.replace(/(\d\d)$/, ":$1").replace(/(\d)(\d\d:)/, (m, a, b, i, t) => t.length > 5 ? a + ":" + b : m);
+  if (k === "km" && /^[\d,]+$/.test(v)) v += " km";
+  if (k === "pace" && /^\d+:\d\d$/.test(v)) v += " /km";
+  if (v !== x.value) { x.value = v; x.dispatchEvent(new Event("input", {bubbles: true})); }
+}
 function closePad() {
   if (!pad.el) return;
+  padTidy();
   if (pad.inp) pad.inp.classList.remove("pf", "fresh");
   pad.el.remove(); pad.el = pad.inp = null; document.body.style.paddingBottom = "";
 }
 function openPad(x) {
   if (pad.inp === x) return;
+  const act = document.activeElement; if (act && act !== x && /^(INPUT|TEXTAREA)$/.test(act.tagName)) act.blur(); // sonst sind zwei Felder gleichzeitig aktiv und die iPhone-Tastatur bleibt offen
+  padTidy();
   if (pad.inp) pad.inp.classList.remove("pf", "fresh");
   if (!pad.el) {
     pad.el = document.createElement("div"); pad.el.id = "pad"; pad.el.setAttribute("role", "group"); pad.el.setAttribute("aria-label", "Zahlenfeld");
@@ -585,11 +613,11 @@ function openPad(x) {
     document.body.appendChild(pad.el);
   }
   pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh);
-  const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x);
+  const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x), sep = SEP[x.dataset.res];
   const n = v => `<button data-k="${v}">${v}</button>`;
   pad.el.innerHTML = `${padRir(x) ? `<div class="pr"><span>RIR</span>${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}">${v}</button>`).join("")}<button class="q" data-a="rir" aria-label="Was bedeutet RIR?">?</button></div>` : ""}<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
-    ${n(4)}${n(5)}${n(6)}<button class="fn" data-k="-" aria-label="${st} weniger">−${st}</button>
-    ${n(7)}${n(8)}${n(9)}<button class="fn" data-k="+" aria-label="${st} mehr">+${st}</button>
+    ${n(4)}${n(5)}${n(6)}${sep ? `<button class="fn sep${sep.length > 1 ? " w" : ""}" data-k="${sep}" aria-label="${{":": "Doppelpunkt", "+": "plus", ",": "Komma"}[sep] || sep}">${sep}</button>` : `<button class="fn" data-k="-" aria-label="${st} weniger">−${st}</button>`}
+    ${n(7)}${n(8)}${n(9)}${sep ? "" : `<button class="fn" data-k="+" aria-label="${st} mehr">+${st}</button>`}
     <button class="fn" data-a="close" aria-label="Zahlenfeld schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
     ${n(0)}${kg ? `<button data-k="," aria-label="Komma">,</button>` : "<span></span>"}
     <button class="go${ck ? " ck" : ""}" data-a="go"${ck ? ` aria-label="Fertig und abhaken">${ICON.check}` : nx ? ">Weiter" : ">Fertig"}</button></div>`;
@@ -599,8 +627,17 @@ function openPad(x) {
 function padKey(key) {
   const x = pad.inp; if (!x) return;
   const at = x.getBoundingClientRect(); if (at.top < 0 || at.bottom > pad.el.getBoundingClientRect().top) padScroll(); // weggescrollt und weitergetippt → zurück zum Feld
-  const kg = x.dataset.pad === "kg", ten = !!x.closest(".wres"); let v = x.value;
-  if (key === "del") v = pad.fresh ? "" : v.slice(0, -1);
+  const kg = x.dataset.pad === "kg", ten = !!x.closest(".wres") && !x.dataset.res; let v = x.value;
+  const res = x.dataset.res;
+  if (key === "del") v = pad.fresh ? "" : res ? v.replace(/( \+ | \(skaliert\)| \/km| km|.)$/, "") : v.slice(0, -1);
+  else if (res) {
+    const sep = SEP[res]; if (pad.fresh && key !== "skaliert") v = "";
+    if (key === "skaliert") v = v.includes(" (skaliert)") ? v.replace(" (skaliert)", "") : v ? v + " (skaliert)" : v;
+    else if (key === sep) { if (!v || /[:,+] ?$/.test(v) || (v.split(sep).length > (sep === ":" ? 2 : 1))) return; v += sep === "+" ? " + " : sep; }
+    else if (res === "sk") v = v.replace(/^(\d*)/, "$1" + key);
+    else v += key;
+    if (v.length > 14) return;
+  }
   else if (key === "+" || key === "-") {
     const num = t => { const y = parseFloat(String(t).replace(",", ".")); return isNaN(y) ? 0 : y; }, step = (kg ? 2.5 : 1) * (key === "+" ? 1 : -1);
     v = Math.max(0, Math.round((num(v || x.placeholder) + step) * 100) / 100); // leeres Feld: vom Wert vom letzten Mal aus
@@ -627,7 +664,7 @@ if (PAD) {
   document.addEventListener("keydown", ev => { // angeschlossene Tastatur (iPad)
     if (!pad.el || ev.metaKey || ev.ctrlKey) return;
     const m = {Backspace: "del", ".": ","}[ev.key] || ev.key;
-    if (/^\d$/.test(m) || m === "del" || (m === "," && pad.inp.dataset.pad === "kg")) padKey(m);
+    if (/^\d$/.test(m) || m === "del" || (m === "," && pad.inp.dataset.pad === "kg") || (m.length === 1 && m === SEP[pad.inp.dataset.res])) padKey(m);
     else if (m === "Enter") padGo(); else if (m === "Escape") closePad(); else return;
     ev.preventDefault(); ev.stopPropagation();
   }, true);

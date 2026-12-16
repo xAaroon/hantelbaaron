@@ -518,3 +518,5 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #pad .pr .q,#pad .pr .q:active{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);color:var(--pale);font:700 14px/1 var(--sans)}
 #intro.one .bar,#intro.one .ghost{display:none}
 #pad .pr button{position:relative}#pad .pr button::after{content:"";position:absolute;inset:-7px -4px} /* Tippfläche größer als der sichtbare Knopf */
+#pad .sep{grid-row:span 2;height:auto;font-size:30px;color:#fff}#pad .sep.w{font:600 14px/1 var(--sans)}
+.wres input[data-res].pf::placeholder{color:transparent}
