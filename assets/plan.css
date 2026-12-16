@@ -398,3 +398,5 @@ button.tag.x::after{content:" ›";opacity:.8}
 .techp .chk{height:clamp(32px,4.6vh,42px)}
 .techp .lset{margin-bottom:0}
 @media (max-height:700px){.techp .lset>.set:first-child{display:none}#hist.techp .hwrap{padding-top:calc(env(safe-area-inset-top) + 6px)}#hist.techp .hhd{margin-bottom:4px}.techp .hc{padding:8px 16px 10px;margin-bottom:8px}.techp .sets{margin-top:6px}}
+/* Leere Felder: Platzhalter (–, kg, Wdh) verschwindet beim Antippen, graue Werte vom letzten Mal bleiben stehen */
+.wide input[data-pv=""]:focus::placeholder,.wres input[placeholder="–"]:focus::placeholder,.set input[placeholder="kg"]:focus::placeholder,.set input[placeholder="Wdh"]:focus::placeholder{color:transparent}
