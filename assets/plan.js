@@ -687,11 +687,9 @@ const TECH = [
   ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten.", "Halten", "Sek"]
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
-/* Half-Reps Schritt für Schritt (Tutorial und Seite „Der letzte Satz“) */
-const HALF_STEPS = `<ol class="hsteps">
-  <li><b>Volle Wiederholungen</b><span>Bis keine mehr sauber geht.</span></li>
-  <li><b>Noch eine versuchen</b><span>Auch wenn du weißt, dass du sie nicht mehr schaffst. Das ist RIR 0.</span></li>
-  <li><b>Halbe Wiederholungen</b><span>Ohne Pause weiter, nur im gedehnten Teil. Etwas Schwung ist hier erlaubt. Schluss ist, wenn sich nichts mehr bewegt.</span></li></ol>`;
+/* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
+const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr sauber geht. <b>Dann versuch noch eine</b>, auch wenn du weißt, dass du sie nicht mehr schaffst.</p>
+  <p><b>Danach direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
 const HEAVY = "<b>Ausnahme:</b> Bei schweren Übungen wie Kniebeugen und Bankdrücken lässt du den Fehlversuch weg. Da ist Schluss, wenn keine volle mehr geht.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
@@ -733,29 +731,30 @@ function intro() {
     const n = Math.min(3, nSets(1, ex0)), r = rirFor(2, ex0, n), top = topRep(ex0.r);
     const row = (j, kg, wdh, on, ph) => `<div class="set${on ? " ok" : ""}${ph ? " cur" : ""}"><span class="n">${j}</span>
       <span class="fi${kg ? "" : " ph"}">${kg || "60"}</span><span class="fi${wdh ? "" : " ph"}">${wdh || top}</span>
-      <span class="rir">${r[j - 1]}</span><span class="chk${on ? " on" : ""}">${ICON.check}</span></div>`;
-    slides.push(`<div class="k">Training eintragen</div>
-      <h2>Satz für Satz.</h2>
-      <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)}</h3>
-        <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${wuLabel(ex0)}</div></div></div>
-        <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
-        ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
-      <ol class="legend">
-        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
-        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er härter oder leichter, tipp drauf und ändere es.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
-      </ol>`);
+      <span class="rir${on ? " diff" : ""}">${on ? `${+r[j - 1] + 1}<small>Ziel ${r[j - 1]}</small>` : r[j - 1]}</span><span class="chk${on ? " on" : ""}">${ICON.check}</span></div>`;
+    // Erst RIR erklären, dann die Karte, auf der es vorkommt
     slides.push(`<div class="k">RIR · Reps in Reserve</div><div class="rirs">
       <h2>Wie schwer?</h2>
-      <p class="lead">Die Zahl sagt, wie viele Wiederholungen am Ende noch gegangen wären.</p>
+      <p class="lead">Bei jedem Satz steht eine Zahl, die RIR. Sie sagt, wie viele Wiederholungen am Ende noch gegangen wären.</p>
       <div class="scale">${[
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
         [1, "Sehr hart", "Eine ginge noch, mehr nicht."],
         [0, "Alles", "Du versuchst noch eine, auch wenn du sie nicht mehr schaffst."]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
-      <p class="fine heavy">${HEAVY}</p>
-      <div class="hint"><span class="tag up">↑ kg</span><p>Steht das neben einer Übung, hast du letztes Mal überall das obere Ende geschafft. Dann mehr Gewicht nehmen: Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg.</p></div></div>`);
+      <p class="fine heavy">${HEAVY}</p></div>`);
+    slides.push(`<div class="k">Training eintragen</div>
+      <h2>Satz für Satz.</h2>
+      <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ kg</span> <i class="mk">4</i></h3>
+        <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${wuLabel(ex0)}</div></div></div>
+        <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
+        ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
+      <ol class="legend">
+        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
+        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, tipp auf die Zahl und ändere sie.</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
+        <li><i class="mk">4</i><p><b>Steht „↑ kg“ neben der Übung, nimm mehr Gewicht.</b> Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg. Du hast letztes Mal überall das obere Ende geschafft.</p></li>
+      </ol>`);
   }
 
   if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
@@ -766,7 +765,7 @@ function intro() {
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)}</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
           <span class="fi">20</span><span class="fi">${top}</span><span class="rir">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
-    <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? HALF_STEPS : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
+    <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? HALF_TEXT : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
     ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 
   if (workouts.length) {
@@ -815,7 +814,7 @@ function intro() {
     const fz = sl.querySelector(".fz"); if (!fz) return; fz.parentNode.style.height = "";
     const cs = getComputedStyle(sl), room = sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const tall = z => { fz.style.width = 100 / z + "%"; return fz.offsetHeight * z; };
-    let lo = 0.72, hi = 1.3;
+    let lo = 0.64, hi = 1.3;
     if (tall(hi) > room) { for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; if (tall(m) <= room) lo = m; else hi = m; } hi = lo; }
     const h = tall(hi) / hi;
     fz.style.transform = `scale(${hi})`; fz.parentNode.style.height = h * hi + "px";
@@ -898,7 +897,7 @@ function techPage(tapped) {
   const el = document.createElement("div"); el.id = "hist"; el.className = "techp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Der letzte Satz");
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
     <div class="tpb"><div class="tpi">${list.map(x => { const big = hit(x) || list.length === 1; // ausführlich nur die angetippte Technik
-      return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? HALF_STEPS : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
+      return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? HALF_TEXT : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
     ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Eine ginge noch, mehr nicht. Schon das ist sehr hart.</span><b>0</b><span>Die letzte Wiederholung schaffst du nicht mehr.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
   const fitTech = () => { // so weit verkleinern, bis alles auf den Bildschirm passt
     const box = el.querySelector(".tpb"), inn = el.querySelector(".tpi");

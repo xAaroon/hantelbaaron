@@ -388,22 +388,11 @@ button.tag.x::after{content:" ›";opacity:.8}
 @media (max-height:700px){#hist.techp .hwrap{padding-top:calc(env(safe-area-inset-top) + 6px)}#hist.techp .hhd{margin-bottom:4px}.techp .hc{padding:8px 16px 10px;margin-bottom:8px}.techp .sets{margin-top:6px}}
 /* Leere Felder: Platzhalter (–, kg, Wdh) verschwindet beim Antippen, graue Werte vom letzten Mal bleiben stehen */
 .sx input[data-pv=""]:focus::placeholder,.wres input[placeholder="–"]:focus::placeholder,.set input[placeholder="kg"]:focus::placeholder,.set input[placeholder="Wdh"]:focus::placeholder{color:transparent}
-/* Half-Reps in drei Schritten */
-.hsteps{list-style:none;counter-reset:h;margin:10px 0 0;padding:0;display:grid;gap:12px}
-.hsteps li{counter-increment:h;display:grid;grid-template-columns:28px 1fr;column-gap:12px}
-.hsteps li::before{content:counter(h);grid-row:span 2;width:28px;height:28px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 16px/1 var(--cond)}
-.hsteps b{font:700 19px/1.2 var(--cond);color:#fff}
-.hsteps span{font-size:16px;line-height:1.4;color:#c9d5ee}
-.techp .hsteps + .sets{margin-top:16px}
 .rr{display:grid;grid-template-columns:28px 1fr;gap:8px 12px;align-items:center;margin:10px 0 8px;font-size:16px;line-height:1.4;color:#c9d5ee}
 .rr b{font:800 26px/1 var(--cond);text-align:center;color:var(--gold)}
 .rr b:nth-of-type(2){color:#ff7a59}
 .techp .hc p b,#intro .heavy b{color:#fff}
-#intro .techs .hsteps{margin:0;padding:14px}
 #intro .fine.heavy{margin:0 0 12px}
-.hc .hsteps li{padding:0;border:0;gap:0 12px}
-.hc .hsteps li b{font:700 19px/1.2 var(--cond);color:#fff}
-.hc .hsteps li span{font-size:16px;line-height:1.4;color:#c9d5ee}
 /* „↑ kg“ neben dem Übungsnamen */
 .ex h3 .tag.up{display:inline-block;padding:4px 8px;margin:-4px 0 -4px 4px;vertical-align:3px;white-space:nowrap}
 /* RIR antippbar, Auswahl unten am Bildschirm */
@@ -418,3 +407,13 @@ button.rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap
 #rirs .ro b{font:700 26px/1 var(--cond)}
 #rirs .ro small{font:600 11px/1 var(--sans);color:var(--pale)}
 #rirs .ro .on{background:var(--acc);border-color:var(--acc)}#rirs .ro .on small{color:#fff}
+/* Beispielkarte im Tutorial: geänderte RIR wie in der App */
+#intro .mock .rir.diff{color:var(--gold);background:rgba(242,193,78,.12);border-radius:11px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#intro .mock .rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap}
+/* Half-Reps als Fließtext */
+.htext b{color:#fff;font-weight:700}
+.techp .htext p+p{margin-top:12px}
+.techp .htext+.sets{margin-top:16px}
+#intro .techs .htext{padding:14px 16px}
+#intro .techs .htext p{font-size:16px;line-height:1.5;color:#c9d5ee}
+#intro .techs .htext p+p{margin-top:10px}
