@@ -1119,12 +1119,21 @@ function intro(only) {
     const list = (st, os, note) => `<div class="osp" data-osp="${os}"${(os === "ios") === ios ? "" : " hidden"}>
       <ol class="steps">${st.map(([t, i], j) => `<li><span class="si">${i}</span><span class="sn">${j + 1}</span><p>${t}</p></li>`).join("")}</ol>
       <p class="fine">${note}</p></div>`;
-    slides.push(`<div class="k">Letzter Schritt</div>
+    slides.push(`<div class="k">Als App</div>
       <h2>Ab auf den<br><em>Home-Bildschirm.</em></h2>
       <p class="lead">Dann hast du den Plan wie eine App auf dem Handy.</p>
       <div class="ostabs" role="tablist"><button role="tab" data-os="ios" aria-selected="${ios}">iPhone<small>Safari</small></button><button role="tab" data-os="android" aria-selected="${!ios}">Android<small>Chrome</small></button></div>
       ${list(IOS_STEPS, "ios", "Siehst du unten direkt das Teilen-Symbol? Dann fällt Schritt 1 weg.")}${list(AND_STEPS, "android", "Samsung Internet: unten rechts auf <b>☰</b>, dann „Seite hinzufügen zu“ → „Startbildschirm“.")}`);
   }
+
+  slides.push(`<div class="k">Geschafft</div>
+    <h2>Noch Fragen?</h2>
+    <div class="qa"><b>Schau dir das Tutorial nochmal an</b>
+      <p>Du findest es jederzeit ganz unten auf der Seite.</p>
+      <div class="qb" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span><span>Ton an</span></div>
+      <button class="btn ghost" data-again>Jetzt nochmal von vorn</button></div>
+    ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
+      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p><p class="sig">Aaron</p></div>`}`);
 
   if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
   let i = 0;
@@ -1160,6 +1169,7 @@ function intro(only) {
   box.addEventListener("click", ev => { const t = ev.target.closest("[data-os]"); if (!t) return; // iPhone/Android umschalten
     box.querySelectorAll("[data-os]").forEach(x => x.setAttribute("aria-selected", x === t));
     box.querySelectorAll("[data-osp]").forEach(x => x.hidden = x.dataset.osp !== t.dataset.os); fit(); });
+  box.addEventListener("click", ev => { if (ev.target.closest("[data-again]")) { i = 0; show(-1); } }); // Tutorial von vorn
   let x0 = null, y0 = 0;
   sl.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, {passive: true});
   sl.addEventListener("touchend", ev => {

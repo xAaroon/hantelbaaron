@@ -524,3 +524,12 @@ main.wrap{padding-bottom:var(--barh,0px)}
 .wo-2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin:16px 0 2px}.wo-b + .wo-2{margin-top:14px}
 .wo-2 .wo-t{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}.wo-2 .wo-t svg{width:16px;height:16px}.wo-2 .wo-t:last-child{background:transparent;color:var(--acc)}
 .wo-r{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:13px;background:rgba(47,196,136,.1);color:var(--ok);font:600 15px var(--sans);font-variant-numeric:tabular-nums}.wo-r svg{width:18px;height:18px}
+/* Tutorial, letzte Seite: Noch Fragen? */
+#intro .qa{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-top:14px}
+#intro .qa b{display:block;font:700 22px/1.15 var(--cond);color:#fff}
+#intro .qa p{font-size:16px;line-height:1.45;color:#c9d5ee;margin:6px 0 0}
+#intro .qb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+#intro .qb span{display:grid;place-items:center;height:42px;border:1px solid var(--line);border-radius:11px;color:var(--mut);font:600 14px/1 var(--sans);opacity:.55}
+#intro .qb .on{opacity:1;color:var(--acc);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.22)}
+#intro .qa .btn{width:100%;margin:0;min-height:48px;border-radius:12px;background:var(--acc);border:0;color:#fff;font-size:15px}
+#intro .qa .sig{font:700 20px/1 var(--cond);color:var(--gold);margin-top:12px}
