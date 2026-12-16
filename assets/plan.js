@@ -1284,14 +1284,16 @@ function bootOut() {
   let again = false; try { again = !!sessionStorage.getItem("hb-boot"); sessionStorage.setItem("hb-boot", "1"); } catch (e) {}
   if (!boot) return;
   if (again) return boot.remove();
-  if (!S._run && !last) return hbBoot(boot);
+  if (!S._run && Date.now() - lastT > LOGO) return hbBoot(boot);
   const t0 = Date.now(), full = () => Math.max(screen.width, screen.height) - innerHeight < 20; // gleich weiter, sobald das Fenster seine volle Höhe hat (sonst zuckt es)
   (function go() { if (!navigator.standalone || full() || Date.now() - t0 > 400) { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); } else setTimeout(go, 30); })();
 }
 /* iPhone beendet Apps im Hintergrund gern. Deshalb beim Verlassen merken, wo man war, und beim Öffnen genau dort weitermachen:
-   gleicher Tag, gleiche Stelle, laufende Satzpause. Gilt 15 Minuten, bei laufendem Training 4 Stunden. Danach: Logo, Tag der nächsten Einheit, ganz oben. */
+   gleicher Tag, gleiche Stelle, laufende Satzpause. Gilt 15 Minuten, bei laufendem Training 4 Stunden. Danach: Tag der nächsten Einheit, ganz oben.
+   Das Logo kommt erst, wenn die App über 1 Stunde nicht offen war. */
+const LOGO = 60 * 6e4;
 const KEEP = () => (S._run ? 240 : 15) * 6e4;
-let gone = 0;
+let gone = 0, lastT = 0;
 const LAST_KEY = "hb-" + P.id + "-last";
 function leave() {
   if (gone < 0) return; // Neustart nach langer Pause: alte Stelle nicht wieder merken
@@ -1302,13 +1304,15 @@ addEventListener("pagehide", leave);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { gone = Date.now(); return leave(); }
   if (navigator.standalone && gone > 0 && Date.now() - gone > KEEP() && !(timerRunning() && !tUp)) { // lag lange im Hintergrund → wie frisch geöffnet
-    gone = -1; try { localStorage.removeItem(LAST_KEY); sessionStorage.removeItem("hb-boot"); } catch (e) {}
-    return location.reload();
+    if (Date.now() - gone < LOGO) { if (!document.querySelector("#pad,#intro,#hist,#big,#rirs")) { goNext(); save(); render(); window.scrollTo(0, 0); } }
+    else { gone = -1; try { localStorage.removeItem(LAST_KEY); sessionStorage.removeItem("hb-boot"); } catch (e) {}
+    return location.reload(); }
   }
   runBar();
   document.body.style.opacity = ".999"; requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.opacity = ""; })); // Bild sicher neu zeichnen, sonst bleibt es auf dem iPhone manchmal schwarz
 });
 let last = null; try { last = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (e) {}
+lastT = (last && last.t) || 0;
 if (last && !(Date.now() - last.t < KEEP() && last.w >= 1 && last.w <= W && sched[last.i])) last = null;
 goNext(); if (last) { ui.w = last.w; ui.i = last.i; }
 save(); render(); woRestore();
