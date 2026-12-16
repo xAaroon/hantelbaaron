@@ -252,6 +252,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
       R.style.setProperty("--satmin", !behind && gap >= 40 && gap <= 80 ? "0px" : min);
     };
     R.classList.add("notch"); bar();
+    setTimeout(() => { const gap = sh - innerHeight; if (!behind && innerHeight > innerWidth && gap >= 20 && gap <= 80) try { localStorage.setItem("hb-statusbar", "below:" + gap); } catch (e) {} }, 1600); // fürs Logo beim nächsten Start
     addEventListener("resize", bar); addEventListener("pageshow", bar); [100, 500, 1500].forEach(t => setTimeout(bar, t));
   }
 }
@@ -1324,10 +1325,11 @@ function hbInstall(plan, start) {
   /* Jeder Browser hat das Menü woanders, deshalb eigene Schritte. Geöffnet aus Instagram, Facebook usw. geht es gar nicht → Link kopieren. */
   const ua = navigator.userAgent, inApp = /Instagram|FBAN|FBAV|GSA\/|Snapchat|TikTok|musical_ly|LinkedInApp|; wv\)/.test(ua) || (HB_IOS && !/Safari\//.test(ua));
   const kind = inApp ? "inapp" : HB_IOS ? (/CriOS/.test(ua) ? "ios-chrome" : /FxiOS|EdgiOS|OPT\/|DuckDuckGo|Brave/.test(ua) ? "ios-other" : "safari") : /SamsungBrowser/.test(ua) ? "samsung" : "android";
-  const main = HB_IOS ? "Safari" : "Chrome", addIos = [["<b>„Zum Home-Bildschirm“</b><small>Nicht da? Erst auf <b>Mehr</b></small>", plus], ["Oben rechts <b>„Hinzufügen“</b>", ok], open];
+  const add = ["Oben rechts <b>„Hinzufügen“</b><small>Den Namen kannst du vorher ändern</small>", ok];
+  const main = HB_IOS ? "Safari" : "Chrome", addIos = [["<b>„Zum Home-Bildschirm“</b><small>Nicht da? Erst auf <b>Mehr</b></small>", plus], add, open];
   const steps = {
-    safari: [["Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b>☰</b></small>", dots()], ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", share], ["<b>„Zum Home-Bildschirm“</b>", plus], ["Oben rechts <b>„Hinzufügen“</b>", ok], open],
-    "ios-chrome": [["In der Adressleiste auf <b>Teilen</b>", share], ...addIos],
+    safari: [["Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b>☰</b></small>", dots()], ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", share], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
+    "ios-chrome": [["In der Adressleiste auf <b>Teilen</b>", share], ["<b>Mehr anzeigen</b>", dots()], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
     "ios-other": [["Im Menü auf <b>Teilen</b>", share], ...addIos],
     android: [["Oben rechts auf <b>⋮</b> tippen", dots(1)], ["<b>„Zum Startbildschirm hinzufügen“</b><small>Heißt manchmal auch <b>„Installieren“</b></small>", plus], ["<b>„Installieren“</b> bestätigen", ok], open],
     samsung: [["Unten rechts auf <b>☰</b> tippen", bars], ["<b>„Seite hinzufügen zu“</b>", plus], ["<b>„Startbildschirm“</b>, dann <b>„Hinzufügen“</b>", ok], open],
