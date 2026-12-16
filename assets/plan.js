@@ -1146,13 +1146,9 @@ function intro(only) {
   }
 
   slides.push(`<div class="k">Geschafft</div>
-    <h2>Noch Fragen?</h2>
-    <div class="qa"><b>Tutorial nochmal ansehen</b>
-      <p>Du findest es jederzeit ganz unten auf der Seite.</p>
-      <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div>
-      <button class="btn ghost" data-again>Jetzt nochmal von vorn</button></div>
-    ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
-      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
+    <h2>Noch Fragen?${P.id === "aaron" ? "" : "<br><em>Schreib mir.</em>"}</h2>
+    ${P.id === "aaron" ? "" : '<p class="lead">Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p>'}
+    <button class="re" data-again><span><b>Tutorial nochmal ansehen</b><small>Geht auch später, ganz unten im Plan.</small></span>${chev("M9 5l7 7-7 7")}</button>`);
 
   if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
   let i = 0;

@@ -167,7 +167,7 @@ details.more p{margin:0 0 10px;font-size:15px}
 
 /* Einführung */
 .botbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
-.botbtns.two,#intro .qb.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.botbtns.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .botbtns .btn{width:100%}
 body.noscroll{overflow:hidden}
 #intro{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;background:radial-gradient(130% 55% at 50% -12%,#17408f 0%,rgba(13,44,107,.5) 38%,rgba(7,18,42,0) 72%),var(--bg);animation:ifade .28s ease}
@@ -523,13 +523,6 @@ main.wrap{padding-bottom:var(--barh,0px)}
 .wo-2 .wo-t{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}.wo-2 .wo-t svg{width:16px;height:16px}.wo-2 .wo-t:last-child{background:transparent;color:var(--acc)}
 .wo-r{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:13px;background:rgba(47,196,136,.1);color:var(--ok);font:600 15px var(--sans);font-variant-numeric:tabular-nums}.wo-r svg{width:18px;height:18px}
 /* Tutorial, letzte Seite: Noch Fragen? */
-#intro .qa{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-top:14px}
-#intro .qa b{display:block;font:700 22px/1.15 var(--cond);color:#fff}
-#intro .qa p{font-size:16px;line-height:1.45;color:#c9d5ee;margin:6px 0 0}
-#intro .qb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
-#intro .qb span{display:grid;place-items:center;height:42px;border:1px solid var(--line);border-radius:11px;color:var(--mut);font:600 14px/1 var(--sans);opacity:.55}
-#intro .qb .on{opacity:1;color:var(--acc);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.22)}
-#intro .qa .btn{width:100%;margin:0;min-height:48px;border-radius:12px;background:var(--acc);border:0;color:#fff;font-size:15px}
 /* Logo beim Öffnen */
 html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, darf darunter nichts durchblitzen */
 .boot{transition:opacity .4s ease}
@@ -546,3 +539,9 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .lk{width:100%;height:52px;margin-top:18px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:#fff;padding:0 14px;font:500 16px var(--sans)}.lkb{width:100%;min-height:52px;margin-top:10px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:600 16px var(--sans)}
 #intro.inst #noinst{margin:16px 0 0}
 @media (max-height:640px){#intro.inst .sl{padding-top:14px}#intro.inst h2{font-size:36px;margin:8px 0 10px}#intro.inst .lead{font-size:15px;margin-bottom:12px}#intro.inst .steps{gap:6px}#intro.inst .steps li{padding:6px 12px 6px 8px}#intro.inst .steps .si{width:40px;height:40px}#intro.inst .fine{margin-top:10px;font-size:13px}}
+/* Letzte Tutorial-Seite: eine Zeile zwischen zwei feinen Linien, ohne Kästen */
+#intro .re{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin:28px 0 0;padding:17px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;color:inherit;font-family:var(--sans)}
+#intro .re b{display:block;font:700 21px/1.1 var(--cond);color:#fff}
+#intro .re small{display:block;margin-top:5px;font-size:14px;line-height:1.35;color:var(--mut)}
+#intro .re svg{width:20px;height:20px;flex:none;color:var(--acc)}
+#intro .re:active b{color:var(--sky)}
