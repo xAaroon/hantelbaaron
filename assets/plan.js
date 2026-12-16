@@ -724,16 +724,20 @@ function beep() { // am Ende: eingeplanter Ton lief schon? sonst jetzt spielen
   try { if (actx.state !== "running") actx.resume(); tones(actx.currentTime + .05); } catch (e) {}
 }
 let wake = null;
-function keepAwake(on) {
-  try {
-    if (on && !wake && navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { wake = l; l.addEventListener("release", () => { if (wake === l) wake = null; }); }).catch(() => {});
-    if (!on && wake) { wake.release().catch(() => {}); wake = null; }
-  } catch (e) {}
+/* Bildschirm bleibt an, solange die App offen und sichtbar ist. Das Handy hebt die Sperre beim Verlassen der App auf,
+   deshalb beim Zurückkommen und bei jeder Berührung neu anfordern (manche Handys erlauben es erst nach einer Berührung). */
+let wakeAsk = false;
+function keepAwake() {
+  if (wake || wakeAsk || !navigator.wakeLock || document.visibilityState !== "visible") return;
+  wakeAsk = true;
+  navigator.wakeLock.request("screen").then(l => { wake = l; l.addEventListener("release", () => { if (wake === l) wake = null; }); }).catch(() => {}).then(() => { wakeAsk = false; });
 }
+keepAwake();
+["touchend", "click"].forEach(t => document.addEventListener(t, keepAwake, true));
 const timerRunning = () => $("timer").classList.contains("show") && !$("timer").classList.contains("end");
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
-  if (timerRunning()) keepAwake(true);
+  keepAwake();
   if (actx && actx.state !== "running") { try { actx.resume(); } catch (e) {} }
 });
 // Erste Berührung irgendwo schaltet den Ton schon frei
@@ -766,7 +770,7 @@ function preCount(name, then) {
   unlockAudio(); cancelPlanned(); tUp = null; clearInterval(tInt);
   pre = {end: Date.now() + 10000, then, nodes: []};
   $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los"; tName = name;
-  $("timer").className = "show pre"; keepAwake(true); runBar();
+  $("timer").className = "show pre"; runBar();
   const plan = () => { if (!pre || !soundOn || !actx || actx.state !== "running") return;
     try { const base = actx.currentTime + (pre.end - Date.now()) / 1000;
       [3, 2, 1].forEach(k => pre.nodes.push(pip(base - k, 880, .15))); pre.nodes.push(pip(base, 1175, .5)); } catch (e) {} };
@@ -785,14 +789,14 @@ function startTimer(sec, name, what) {
   tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = what === "WOD" ? name : (what || "Pause") + " · " + name; tName = what === "WOD" ? name : "";
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
-  planBeep(sec); keepAwake(true);
+  planBeep(sec);
 }
 function startWatch(cap, name, e) {
   unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
   tName = name; $("tl").textContent = name + (cap ? " · Limit " + cap / 60 + " Min" : "");
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = "show up wod"; runBar(); clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
-  cancelPlanned(); if (cap) planBeep(cap); keepAwake(true);
+  cancelPlanned(); if (cap) planBeep(cap);
 }
 function tickUp() {
   const s = Math.floor((Date.now() - tUp.start) / 1000);
@@ -802,7 +806,7 @@ function tickUp() {
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   $("tt").firstChild.nodeValue = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; beep(); keepAwake(false); }
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; beep(); }
 }
 /* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
 let paused = null;
@@ -818,7 +822,7 @@ $("tpause").addEventListener("click", () => {
 });
 $("tstop").addEventListener("click", () => {
   if (paused && tUp) tUp.start += Date.now() - paused.at; // Pausenzeit zählt nicht mit
-  paused = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned(); keepAwake(false);
+  paused = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned();
   if (tUp) { // gestoppte Zeit als Ergebnis eintragen, wenn das Feld noch leer ist
     const s = Math.floor((Date.now() - tUp.start) / 1000), [, d] = sched[ui.i];
     if (s >= 30 && !cell(ui.w, d, tUp.e, 0)[0]) { setCell(tUp.e, 0, 0, tUp.capped ? "Limit (" + mmss(tUp.cap) + ")" : mmss(s)); save(true); const y = window.scrollY; render(); window.scrollTo({top: y}); }
