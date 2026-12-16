@@ -432,8 +432,86 @@ function renderSession() {
 }
 
 function render() {
+  closePad();
   renderNav();
   sched[ui.i][1] ? renderSession() : renderRest();
+  if (PAD) $("view").querySelectorAll('input[inputmode="decimal"],input[inputmode="numeric"]').forEach(x => { x.dataset.pad = x.inputMode === "decimal" ? "kg" : "n"; x.readOnly = true; x.inputMode = "none"; });
+}
+
+/* ---------- Eigenes Zahlenfeld (nur Touch-Geräte) ----------
+   Die iPhone-Tastatur lässt sich nicht umgestalten. Deshalb sind die Zahlenfelder dort schreibgeschützt (iOS zeigt dann keine Tastatur)
+   und wir blenden ein eigenes Feld ein. Freitext (WOD-/Lauf-Ergebnis, Notizen) behält die normale Tastatur. */
+const PAD = matchMedia("(pointer:coarse)").matches;
+const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, die erste Ziffer ersetzt ihn
+const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
+const padNext = x => { const l = [...padScope(x).querySelectorAll("[data-pad]")]; return l[l.indexOf(x) + 1]; };
+const padChk = x => { const b = padScope(x).querySelector(".chk"); return b && !b.classList.contains("on") ? b : null; };
+function closePad() {
+  if (!pad.el) return;
+  if (pad.inp) pad.inp.classList.remove("pf", "fresh");
+  pad.el.remove(); pad.el = pad.inp = null; document.body.style.paddingBottom = "";
+}
+function openPad(x) {
+  if (pad.inp === x) return;
+  if (pad.inp) pad.inp.classList.remove("pf", "fresh");
+  if (!pad.el) {
+    pad.el = document.createElement("div"); pad.el.id = "pad"; pad.el.setAttribute("role", "group"); pad.el.setAttribute("aria-label", "Zahlenfeld");
+    pad.el.addEventListener("pointerdown", ev => { const b = ev.target.closest("[data-k]"); if (b) { ev.preventDefault(); b.dataset.t = "1"; padKey(b.dataset.k); } });
+    pad.el.addEventListener("mousedown", ev => ev.preventDefault());
+    pad.el.addEventListener("touchstart", () => {}, {passive: true}); // sonst zeigt iOS das Drücken der Tasten nicht
+    pad.el.addEventListener("click", ev => {
+      const b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.k) { if (!b.dataset.t) padKey(b.dataset.k); delete b.dataset.t; return; } // ohne Zeigergerät (Vorlesefunktion)
+      b.dataset.a === "go" ? padGo() : closePad();
+    });
+    document.body.appendChild(pad.el);
+  }
+  pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh);
+  const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x);
+  const n = v => `<button data-k="${v}">${v}</button>`;
+  pad.el.innerHTML = `<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
+    ${n(4)}${n(5)}${n(6)}<button class="fn" data-k="-" aria-label="${st} weniger">−${st}</button>
+    ${n(7)}${n(8)}${n(9)}<button class="fn" data-k="+" aria-label="${st} mehr">+${st}</button>
+    <button class="fn" data-a="close" aria-label="Zahlenfeld schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
+    ${n(0)}${kg ? `<button data-k="," aria-label="Komma">,</button>` : "<span></span>"}
+    <button class="go${ck ? " ck" : ""}" data-a="go"${ck ? ` aria-label="Fertig und abhaken">${ICON.check}` : nx ? ">Weiter" : ">Fertig"}</button></div>`;
+  const h = pad.el.offsetHeight; document.body.style.paddingBottom = h + "px";
+  const b = padScope(x).getBoundingClientRect(), lim = innerHeight - h - 14; // ganze Zeile über dem Zahlenfeld halten
+  if (b.bottom > lim) window.scrollBy({top: b.bottom - lim, behavior: "smooth"});
+}
+function padKey(key) {
+  const x = pad.inp; if (!x) return;
+  const kg = x.dataset.pad === "kg", ten = !!x.closest(".wres"); let v = x.value;
+  if (key === "del") v = pad.fresh ? "" : v.slice(0, -1);
+  else if (key === "+" || key === "-") {
+    const num = t => { const y = parseFloat(String(t).replace(",", ".")); return isNaN(y) ? 0 : y; }, step = (kg ? 2.5 : 1) * (key === "+" ? 1 : -1);
+    v = Math.max(0, Math.round((num(v || x.placeholder) + step) * 100) / 100); // leeres Feld: vom Wert vom letzten Mal aus
+    v = String(ten ? Math.min(10, Math.max(1, v)) : v).replace(".", ",");
+  } else {
+    if (pad.fresh) v = "";
+    if (key === ",") v = /[.,]/.test(v) ? v : (v || "0") + ",";
+    else v = v === "0" ? key : v + key;
+    if (ten && +v > 10) v = key;
+    if (v.length > (kg ? 6 : 3)) return;
+  }
+  pad.fresh = false; x.classList.remove("fresh");
+  if (v !== x.value) { x.value = v; x.dispatchEvent(new Event("input", {bubbles: true})); }
+}
+function padGo() { const x = pad.inp, n = padNext(x), c = padChk(x); if (n) return openPad(n); closePad(); if (c) c.click(); }
+if (PAD) {
+  $("view").addEventListener("mousedown", ev => { if (ev.target.closest("[data-pad]")) ev.preventDefault(); }); // kein Fokus, also auch keine iOS-Leiste
+  $("view").addEventListener("focusin", ev => { if (ev.target.dataset.pad) { const x = ev.target; openPad(x); x.blur(); } });
+  document.addEventListener("click", ev => {
+    const x = ev.target.closest && ev.target.closest("[data-pad]");
+    if (x) openPad(x); else if (pad.el && ev.target.isConnected && !ev.target.closest("#pad")) closePad();
+  });
+  document.addEventListener("keydown", ev => { // angeschlossene Tastatur (iPad)
+    if (!pad.el || ev.metaKey || ev.ctrlKey) return;
+    const m = {Backspace: "del", ".": ","}[ev.key] || ev.key;
+    if (/^\d$/.test(m) || m === "del" || (m === "," && pad.inp.dataset.pad === "kg")) padKey(m);
+    else if (m === "Enter") padGo(); else if (m === "Escape") closePad(); else return;
+    ev.preventDefault(); ev.stopPropagation();
+  }, true);
 }
 
 /* ---------- Bedienung ---------- */

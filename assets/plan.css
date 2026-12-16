@@ -428,3 +428,18 @@ button.rir{background:rgba(255,255,255,.045)}
 #intro .rirs .vol{font-size:15.5px;line-height:1.45;color:#c9d5ee;margin:4px 0 0}
 #intro .rirs .vol b{color:#fff}
 #hist .hclose{width:100%;margin-top:6px}
+/* Eigenes Zahlenfeld im Hantelbaaron-Stil */
+#pad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,var(--navy) 0,var(--navy-d) 100%);border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:12px 12px calc(var(--sab) + 10px);box-shadow:0 -12px 32px rgba(3,10,26,.55);animation:padin .18s ease-out;-webkit-user-select:none;user-select:none}
+@keyframes padin{from{transform:translateY(40%);opacity:0}}
+#pad .pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto}
+#pad button{height:54px;border:0;border-radius:13px;background:rgba(255,255,255,.1);color:#fff;font:700 28px/1 var(--cond);padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+#pad button:active{background:var(--acc)}
+#pad .fn{background:rgba(5,19,47,.6);color:var(--pale);font-size:21px}
+#pad svg{width:26px;height:26px}
+#pad .go{background:var(--acc);font-size:21px}
+#pad .go.ck{background:var(--ok);color:#06281a}
+#pad .go:active{filter:brightness(1.15)}
+.set input.pf,.wres input.pf{outline:2px solid var(--gold);outline-offset:0;background:var(--card)}
+.set input.fresh,.wres input.fresh{color:var(--gold)}
+.sx input.pf[data-pv=""]::placeholder,.wres input.pf[placeholder="–"]::placeholder,.set input.pf[placeholder="kg"]::placeholder,.set input.pf[placeholder="Wdh"]::placeholder{color:transparent}
+@media (max-height:700px){#pad button{height:46px}}
