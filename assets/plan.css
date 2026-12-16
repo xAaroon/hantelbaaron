@@ -227,7 +227,7 @@ body.noscroll{overflow:hidden}
 /* RIR-Skala */
 #intro .scale{display:grid;gap:6px;margin-bottom:18px}
 #intro .sc{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:12px 14px 12px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);--c:var(--acc)}
-#intro .sc.v3{--c:var(--ok)}#intro .sc.v2{--c:#ff9f43}#intro .sc.v1,#intro .sc.v0{--c:#ff5f5f}
+#intro .sc.v3,#intro .sc.v2{--c:#ff9f43}#intro .sc.v1,#intro .sc.v0{--c:#ff5f5f}
 #intro .sc .sv{font:800 32px/1 var(--cond);text-align:center;color:var(--c)}
 #intro .sc b{display:block;font:700 17px/1.1 var(--cond);letter-spacing:.04em;text-transform:uppercase;color:#fff}
 #intro .sc div span{display:block;margin-top:3px;font-size:14px;line-height:1.35;color:var(--mut)}
@@ -414,7 +414,7 @@ button.rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap
 #intro .techs .htext{padding:14px 16px}
 #intro .techs .htext p{font-size:16px;line-height:1.5;color:#c9d5ee}
 #intro .techs .htext p+p{margin-top:10px}
-/* RIR-Farben: 0 und 1 rot, 2 orange, ab 3 grün */
+/* RIR-Farben: 0 und 1 rot, 2 und 3 orange, ab 4 grün */
 .set .rir.r-hi,#rirs .r-hi b{color:#ff5f5f}
 .set .rir.r-mid,#rirs .r-mid b{color:#ff9f43}
 .set .rir.r-lo,#rirs .r-lo b{color:var(--ok)}
