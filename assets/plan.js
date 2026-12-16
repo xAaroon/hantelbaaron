@@ -1008,7 +1008,7 @@ function intro() {
   const box = document.createElement("div");
   box.id = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "So funktioniert dein Plan");
   box.innerHTML = `<div class="in">
-    <div class="bar"><div class="segs">${slides.map(() => "<i><b></b></i>").join("")}</div><button class="skip" data-nav="end">Überspringen</button></div>
+    <div class="bar"><div class="segs">${slides.map(() => "<i></i>").join("")}</div><button class="skip" data-nav="end">Überspringen</button></div>
     <div class="sl" aria-live="polite"></div>
     <div class="nv"><button class="btn ghost" data-nav="-1">Zurück</button><button class="btn go" data-nav="1"></button></div></div>`;
   document.body.appendChild(box); document.body.classList.add("noscroll");
