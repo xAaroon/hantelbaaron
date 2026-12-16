@@ -535,6 +535,7 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #intro.inst .sl{padding-top:26px}
 #intro.inst .lead{margin-bottom:18px}
 #intro.inst .steps small{display:block;font-size:13.5px;margin-top:2px}
+#intro.inst .steps .ic svg{display:inline-block;width:19px;height:19px;vertical-align:-4.5px;margin-left:2px;color:#fff;stroke:currentColor;stroke-width:2.2}
 #intro.inst .btn{width:100%;min-height:54px;border-radius:14px;margin:0 0 16px}
 #intro.inst #inst{display:none}#intro.inst.can #inst{display:block}
 #intro.inst.can .steps li:not(:last-child),#intro.inst.can .steps .sn,#intro.inst.can .fine{display:none} /* Android kann direkt installieren: nur Knopf und „App öffnen“ */

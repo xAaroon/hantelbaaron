@@ -1324,7 +1324,7 @@ function hbInstall(plan, start) {
   const boot = document.querySelector(".boot"), svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const plus = svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>'), ok = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
   const open = ["<b>App öffnen</b>, dort geht es weiter", '<img src="/assets/wappen.svg" alt="" width="26" height="29">'];
-  const dots = v => svg([5, 12, 19].map(x => `<circle cx="${v ? 12 : x}" cy="${v ? x : 12}" r="1.6" fill="currentColor"/>`).join("")), bars = svg('<path d="M5 7h14M5 12h14M5 17h9"/>');
+  const dots = v => svg([5, 12, 19].map(x => `<circle cx="${v ? 12 : x}" cy="${v ? x : 12}" r="1.6" fill="currentColor"/>`).join("")), bars = svg('<path d="M5 7h14M5 12h14M5 17h14"/>'), menu = svg('<path d="M4 6h16M4 12h16M4 18h10"/>'); // menu = so sieht das Zeichen in Safari aus
   const share = svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>');
   /* Jeder Browser hat das Menü woanders, deshalb eigene Schritte. Geöffnet aus Instagram, Facebook usw. geht es gar nicht → Link kopieren. */
   const ua = navigator.userAgent, inApp = /Instagram|FBAN|FBAV|GSA\/|Snapchat|TikTok|musical_ly|LinkedInApp|; wv\)/.test(ua) || (HB_IOS && !/Safari\//.test(ua));
@@ -1332,7 +1332,7 @@ function hbInstall(plan, start) {
   const add = ["Oben rechts <b>„Hinzufügen“</b><small>Den Namen kannst du vorher ändern</small>", ok];
   const main = HB_IOS ? "Safari" : "Chrome", addIos = [["<b>„Zum Home-Bildschirm“</b><small>Nicht da? Erst auf <b>Mehr</b></small>", plus], add, open];
   const steps = {
-    safari: [["Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b>☰</b></small>", dots()], ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", share], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
+    safari: [[`Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b class="ic">${menu}</b></small>`, dots()], ["<b>Teilen</b>, dann <b>Mehr anzeigen</b>", share], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
     "ios-chrome": [["In der Adressleiste auf <b>Teilen</b>", share], ["<b>Mehr anzeigen</b>", svg('<path d="M5 9l7 7 7-7"/>')], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
     "ios-other": [["Im Menü auf <b>Teilen</b>", share], ...addIos],
     android: [["Oben rechts auf <b>⋮</b> tippen", dots(1)], ["<b>„Zum Startbildschirm hinzufügen“</b><small>Heißt manchmal auch <b>„Installieren“</b></small>", plus], ["<b>„Installieren“</b> bestätigen", ok], open],
