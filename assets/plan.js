@@ -421,7 +421,7 @@ function renderSession() {
     </article>`;
   }).join("");
   const note = (S._notes || {})[k(w, d)] || ""; // Notizen zum Tag (S._notes, liegt mit in der Datenbank)
-  h += `<div class="daynote"><label for="note">Notizen</label><textarea id="note" data-note="1" rows="3" placeholder="z. B. ab Runde 3 skaliert">${esc(note)}</textarea></div>`;
+  h += `<div class="daynote"><label for="note">Notizen</label><textarea id="note" data-note="1" rows="3" placeholder="z. B. ${{run: "Gegenwind, letzte 2 km schwer", wod: "ab Runde 3 skaliert"}[dayKind(d)] || "Sitz auf Stufe 4, Griff enger"}">${esc(note)}</textarea></div>`;
   $("view").innerHTML = h; fitNames();
 }
 
