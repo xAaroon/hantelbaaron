@@ -264,7 +264,7 @@ document.body.innerHTML = `
 </main>
 <div id="timer" role="timer" aria-live="polite"><div class="tb"><i id="tbar"></i></div><div class="wrap">
   <div class="t" id="tt">0:00<small id="tl">Pause</small></div>
-  <button id="tpause">Pause</button><button id="tstop">Fertig</button>
+  <button id="tbig" aria-label="Timer groß anzeigen">${chev("M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7")}</button><button id="tpause">Pause</button><button id="tstop">Fertig</button>
 </div></div>`;
 
 /* ---------- Ansicht ---------- */
@@ -740,7 +740,7 @@ document.addEventListener("visibilitychange", () => {
 ["touchend", "click"].forEach(t => document.addEventListener(t, function first() { unlockAudio(); document.removeEventListener(t, first, true); }, true));
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 /* WOD-Start: 10 Sekunden Countdown, Piep bei 3-2-1 und langer Ton beim Start (im Voraus eingeplant wie der Pausen-Piep) */
-let pre = null;
+let pre = null, tName = ""; // tName = Workout, für die große Anzeige
 /* Fortschrittsbalken flüssig: pro Bildschirm-Frame neu berechnen (die Ziffern laufen weiter im 1/4-Sekunden-Takt) */
 let barOn = false;
 function barFrac() {
@@ -765,7 +765,7 @@ function pip(at, f, len) {
 function preCount(name, then) {
   unlockAudio(); cancelPlanned(); tUp = null; clearInterval(tInt);
   pre = {end: Date.now() + 10000, then, nodes: []};
-  $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los · " + name;
+  $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los"; tName = name;
   $("timer").className = "show pre"; keepAwake(true); runBar();
   const plan = () => { if (!pre || !soundOn || !actx || actx.state !== "running") return;
     try { const base = actx.currentTime + (pre.end - Date.now()) / 1000;
@@ -782,14 +782,14 @@ function preCount(name, then) {
 function stopPre() { if (!pre) return; pre.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); pre = null; }
 function startTimer(sec, name, what) {
   unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
-  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = (what || "Pause") + " · " + name;
+  tLen = sec; tEnd = Date.now() + sec * 1000; $("tl").textContent = what === "WOD" ? name : (what || "Pause") + " · " + name; tName = what === "WOD" ? name : "";
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
   planBeep(sec); keepAwake(true);
 }
 function startWatch(cap, name, e) {
   unlockAudio(); tUp = {start: Date.now(), cap, e, name}; $("tstop").textContent = "Stopp";
-  $("tl").textContent = "Stoppuhr · " + name + (cap ? " · Limit " + cap / 60 + " Min" : "");
+  tName = name; $("tl").textContent = name + (cap ? " · Limit " + cap / 60 + " Min" : "");
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = "show up wod"; runBar(); clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
   cancelPlanned(); if (cap) planBeep(cap); keepAwake(true);
@@ -802,7 +802,7 @@ function tickUp() {
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   $("tt").firstChild.nodeValue = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = "Weiter!"; beep(); keepAwake(false); }
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; beep(); keepAwake(false); }
 }
 /* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
 let paused = null;
@@ -825,6 +825,56 @@ $("tstop").addEventListener("click", () => {
     tUp = null;
   }
 });
+
+/* ---------- Workout-Timer bildschirmfüllend ----------
+   Spiegelt nur die Leiste unten (Ziffern, Zustand, Knöpfe). Eine Webseite darf das iPhone nicht ins Querformat zwingen,
+   deshalb drehen wir den Inhalt selbst. Dreht man das Handy wirklich, richtet sich die Anzeige danach. */
+function bigTimer() {
+  if ($("big")) return;
+  const el = document.createElement("div"); el.id = "big"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Timer groß");
+  el.innerHTML = `<div class="bi"><div class="bh"><div><b></b><small></small></div><button data-b="min" aria-label="Timer verkleinern">${chev("M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6")}</button></div>
+    <div class="bt"><span></span></div><div class="bp"><i></i></div>
+    <div class="bb"><button data-b="turn"></button><button data-b="pause"></button><button data-b="stop"></button></div></div>`;
+  document.body.appendChild(el);
+  const q = x => el.querySelector(x), bi = q(".bi"), num = q(".bt span"), isLand = () => el.clientWidth > el.clientHeight;
+  let real = isLand(), land = real, len = 0;
+  const txt = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+  const size = () => { // Ziffern so groß, wie es Breite und Höhe erlauben
+    const box = q(".bt"); num.style.fontSize = "100px";
+    num.style.fontSize = Math.floor(Math.min(box.clientWidth / num.offsetWidth * 100, box.clientHeight / 80 * 100, 560)) + "px";
+  };
+  const layout = () => {
+    const now = isLand(); if (now !== real) { real = now; land = now; } // Handy wirklich gedreht
+    const turned = land !== real, w = el.clientWidth, h = el.clientHeight;
+    el.className = (land ? "land" : "port") + (turned ? " turned" : "");
+    bi.style.width = (turned ? h : w) + "px"; bi.style.height = (turned ? w : h) + "px";
+    q('[data-b="turn"]').innerHTML = chev(land ? "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" : "M3 8v8a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z") + (land ? "Hochkant" : "Quer");
+    size();
+  };
+  const close = () => { el.remove(); removeEventListener("resize", layout); document.removeEventListener("keydown", key); document.documentElement.style.overflow = ""; };
+  const key = ev => { if (ev.key === "Escape") close(); };
+  const loop = () => {
+    if (!el.isConnected) return;
+    const t = $("timer").classList; if (!t.contains("show")) return close();
+    const v = $("tt").firstChild.nodeValue, lb = $("tl").textContent;
+    txt(num, v); if (v.length !== len) { len = v.length; size(); }
+    txt(q(".bh b"), tName); txt(q(".bh small"), lb.startsWith(tName) ? lb.slice(tName.length).replace(/^ · /, "") : lb.replace(" · " + tName, ""));
+    bi.classList.toggle("end", t.contains("end")); bi.classList.toggle("held", t.contains("paused")); bi.classList.toggle("pre", t.contains("pre"));
+    el.classList.toggle("gruen", t.contains("end"));
+    q(".bp i").style.transform = $("tbar").style.transform;
+    txt(q('[data-b="pause"]'), $("tpause").textContent); q('[data-b="pause"]').hidden = !t.contains("wod"); txt(q('[data-b="stop"]'), $("tstop").textContent);
+    requestAnimationFrame(loop);
+  };
+  el.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-b]"); if (!b) return;
+    if (b.dataset.b === "min") close(); else if (b.dataset.b === "turn") { land = !land; layout(); }
+    else if (b.dataset.b === "pause") $("tpause").click(); else { close(); $("tstop").click(); }
+  });
+  el.addEventListener("touchmove", ev => ev.preventDefault(), {passive: false});
+  addEventListener("resize", layout); document.addEventListener("keydown", key); document.documentElement.style.overflow = "hidden";
+  layout(); loop(); if (document.fonts) document.fonts.ready.then(() => el.isConnected && size());
+}
+$("tbig").addEventListener("click", bigTimer);
 
 /* ---------- Einführung (erscheint beim ersten Öffnen, danach über „Tutorial“) ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
