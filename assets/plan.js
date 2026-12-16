@@ -518,13 +518,16 @@ function runSheet(kind) {
 const runBar_ = document.createElement("div"); runBar_.id = "run"; runBar_.hidden = true; runBar_.setAttribute("role", "timer"); runBar_.setAttribute("aria-label", "Training läuft");
 runBar_.innerHTML = `<div class="wrap"><div class="t"><div class="tr"><i></i><span class="rt"></span></div><small></small></div><button class="hold"></button><button class="quit" aria-label="Training beenden">${chev("M6 6l12 12M18 6L6 18")}</button></div>`; document.body.appendChild(runBar_);
 runBar_.addEventListener("click", ev => { if (!S._run) return; if (ev.target.closest(".hold")) runHold(); else if (ev.target.closest(".quit")) runSheet("open"); }); // nur die Knöpfe reagieren, nicht die ganze Leiste
+let runSig = "";
 function runFloat() {
   const on = !!S._run; runBar_.hidden = !on;
   runBar_.classList.toggle("mini", $("timer").classList.contains("show"));
-  if (on) { runBar_.querySelector(".rt").textContent = hms(runSec()); runBar_.querySelector("small").textContent = (S._run.p ? "Angehalten · " : "Training · ") + (days[S._run.k.split("|")[1]] || {}).t; }
+  if (on) { const put = (q, t) => { const n = runBar_.querySelector(q); if (n.textContent !== t) n.textContent = t; };
+    put(".rt", hms(runSec())); put("small", (S._run.p ? "Angehalten · " : "Training · ") + (days[S._run.k.split("|")[1]] || {}).t); }
   const held = !!(on && S._run.p), hb = runBar_.querySelector(".hold");
   runBar_.classList.toggle("held", held);
   if (hb.dataset.p !== String(held)) { hb.dataset.p = held; hb.innerHTML = held ? PLAY : PAUSE; hb.setAttribute("aria-label", held ? "Training fortsetzen" : "Training anhalten"); }
+  const sig = [on, $("timer").className, innerWidth, innerHeight].join("|"); if (sig === runSig) return; runSig = sig; // sonst würde jede Sekunde die ganze Seite neu berechnet
   document.documentElement.classList.toggle("running", on);
   document.documentElement.style.setProperty("--runh", on ? runBar_.offsetHeight + "px" : "0px");
   document.documentElement.style.setProperty("--barh", (on ? runBar_.offsetHeight : 0) + ($("timer").classList.contains("show") ? $("timer").offsetHeight : 0) + "px"); // Platz unter dem Inhalt
@@ -532,7 +535,7 @@ function runFloat() {
 function runTick() {
   if (S._run && S._run.p && Date.now() - S._run.p > 4 * 36e5) { runEnd(); if (!pad.el) reRender(); } // angehalten und vergessen → Zeit bis dahin zählt
   if (S._run && runSec() > 4 * 3600) { delete S._run; save(true); if (!pad.el) reRender(); }
-  if (S._run) { const t = hms(runSec()); document.querySelectorAll(".rt").forEach(x => { x.textContent = t; }); }
+  if (S._run) { const t = hms(runSec()); document.querySelectorAll(".rt").forEach(x => { if (x.textContent !== t) x.textContent = t; }); }
   runFloat();
 }
 setInterval(runTick, 1000); addEventListener("resize", runFloat);
@@ -860,30 +863,35 @@ keepAwake();
 ["touchend", "click"].forEach(t => document.addEventListener(t, keepAwake, true));
 const timerRunning = () => $("timer").classList.contains("show") && !$("timer").classList.contains("end");
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
+  // Im Hintergrund hält das iPhone den Ton an und spielt ihn sonst erst beim Zurückkommen, also viel zu spät.
+  // Deshalb beim Verlassen abbestellen und beim Zurückkommen nur neu einplanen, wenn noch Zeit übrig ist.
+  if (document.visibilityState !== "visible") { if (IOS) { cancelPlanned(); if (pre) pre.nodes.splice(0).forEach(o => { try { o.stop(); } catch (e) {} }); } return; }
   keepAwake();
-  if (actx && actx.state !== "running") { try { actx.resume(); } catch (e) {} }
+  try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {} // Stummschalter gilt auch nach der Rückkehr
+  const left = paused || !timerRunning() || pre ? 0 : tUp ? (tUp.cap && !tUp.capped ? tUp.cap - (Date.now() - tUp.start) / 1000 : 0) : (tEnd - Date.now()) / 1000;
+  if (left > 0) { if (IOS) planBeep(left); } else if (actx && actx.state !== "running") { try { actx.resume(); } catch (e) {} }
 });
 // Erste Berührung irgendwo schaltet den Ton schon frei
 ["touchend", "click"].forEach(t => document.addEventListener(t, function first() { unlockAudio(); document.removeEventListener(t, first, true); }, true));
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 /* WOD-Start: 10 Sekunden Countdown, Piep bei 3-2-1 und langer Ton beim Start (im Voraus eingeplant wie der Pausen-Piep) */
 let pre = null, tName = ""; // tName = Workout, für die große Anzeige
-/* Fortschrittsbalken flüssig: pro Bildschirm-Frame neu berechnen (die Ziffern laufen weiter im 1/4-Sekunden-Takt) */
-let barOn = false;
+/* Fortschrittsbalken der Pausenuhr (die Ziffern laufen im 1/4-Sekunden-Takt) */
+let barA = null;
 function barFrac() {
   const now = Date.now();
   if (pre) return 1 - (pre.end - now) / 10000;
   if (tUp) return tUp.cap ? (now - tUp.start) / (tUp.cap * 1000) : 0;
   return 1 - (tEnd - now) / (tLen * 1000);
 }
-function barLoop() {
-  const t = $("timer");
-  if (!t.classList.contains("show")) { barOn = false; return; }
-  if (!paused) $("tbar").style.transform = t.classList.contains("end") ? "scaleX(1)" : `scaleX(${Math.min(1, Math.max(0, barFrac()))})`;
-  requestAnimationFrame(barLoop);
+function runBar() { // einmal starten, das Handy bewegt den Balken dann von selbst (kostet beim Scrollen nichts)
+  const el = $("tbar"), t = $("timer").classList; if (barA) { barA.cancel(); barA = null; }
+  if (!t.contains("show")) return;
+  const f = t.contains("end") ? 1 : Math.min(1, Math.max(0, barFrac()));
+  const left = (pre ? pre.end : tUp ? (tUp.cap ? tUp.start + tUp.cap * 1000 : 0) : tEnd) - Date.now();
+  el.style.transform = `scaleX(${f})`;
+  if (!paused && !t.contains("end") && left > 0 && el.animate) barA = el.animate([{transform: `scaleX(${f})`}, {transform: "scaleX(1)"}], {duration: left, easing: "linear", fill: "forwards"});
 }
-function runBar() { if (!barOn) { barOn = true; requestAnimationFrame(barLoop); } }
 function pip(at, f, len) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = "square"; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
@@ -935,9 +943,10 @@ function woRestore() { // nach dem Neuladen: läuft weiter, angehaltene oder abg
   if (!x.p && sec < max) return woStart(x.o, sec);
   woKeep(); if (x.p || x.o.down) { woSave(x.o, Math.min(sec, max)); reRender(); }
 }
+let restName = "";
 function startTimer(sec, name, what, from) {
   if (what !== "WOD") woStop();
-  unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
+  restName = name; unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
   tLen = sec; tEnd = Date.now() + (sec - (from || 0)) * 1000; $("tl").textContent = what === "WOD" ? name : (what || "Pause") + " · " + name; tName = what === "WOD" ? name : "";
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
@@ -952,24 +961,25 @@ function startWatch(cap, name, e, from) {
 }
 function tickUp() {
   const s = Math.floor((Date.now() - tUp.start) / 1000);
-  $("tt").firstChild.nodeValue = mmss(s);
-  if (tUp.cap && s >= tUp.cap && !tUp.capped) { tUp.capped = true; $("tl").textContent = "Zeitlimit erreicht · " + tUp.name; beep(); }
+  const v = mmss(s), n = $("tt").firstChild; if (n.nodeValue !== v) n.nodeValue = v;
+  if (tUp.cap && s >= tUp.cap && !tUp.capped) { tUp.capped = true; $("tl").textContent = "Zeitlimit erreicht · " + tUp.name; if (Date.now() - tUp.start - tUp.cap * 1000 < 2000) beep(); else cancelPlanned(); }
 }
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
-  $("tt").firstChild.nodeValue = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; beep(); }
+  const v = mmss(s), n = $("tt").firstChild; if (n.nodeValue !== v) n.nodeValue = v;
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; runBar(); $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; if (Date.now() - tEnd < 2000) beep(); else cancelPlanned(); } // längst vorbei (App war im Hintergrund) → kein Ton mehr
 }
 /* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
 let paused = null;
 $("tpause").addEventListener("click", () => {
   const t = $("timer");
   if (!paused) {
-    paused = {at: Date.now()}; clearInterval(tInt); cancelPlanned(); t.classList.add("paused"); $("tpause").textContent = "Weiter";
+    paused = {at: Date.now()}; clearInterval(tInt); cancelPlanned(); t.classList.add("paused"); $("tpause").textContent = "Weiter"; runBar();
   } else {
     const gap = Date.now() - paused.at; paused = null; t.classList.remove("paused"); $("tpause").textContent = "Pause"; unlockAudio();
     if (tUp) { tUp.start += gap; tInt = setInterval(tickUp, 250); tickUp(); if (tUp.cap && !tUp.capped) planBeep(tUp.cap - (Date.now() - tUp.start) / 1000); }
     else { tEnd += gap; tInt = setInterval(tick, 250); tick(); planBeep((tEnd - Date.now()) / 1000); }
+    runBar();
   }
   woKeep();
 });
@@ -1011,7 +1021,7 @@ function bigTimer() {
     txt(q(".bh b"), tName); txt(q(".bh small"), lb.startsWith(tName) ? lb.slice(tName.length).replace(/^ · /, "") : lb.replace(" · " + tName, ""));
     bi.classList.toggle("end", t.contains("end")); bi.classList.toggle("held", t.contains("paused")); bi.classList.toggle("pre", t.contains("pre"));
     el.classList.toggle("gruen", t.contains("end"));
-    q(".bp i").style.transform = $("tbar").style.transform;
+    q(".bp i").style.transform = paused || t.contains("end") ? $("tbar").style.transform : `scaleX(${Math.min(1, Math.max(0, barFrac()))})`;
     txt(q('[data-b="pause"]'), $("tpause").textContent); q('[data-b="pause"]').hidden = !t.contains("wod"); txt(q('[data-b="stop"]'), $("tstop").textContent);
     requestAnimationFrame(loop);
   };
@@ -1282,7 +1292,27 @@ function techPage(tapped) {
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 
-goNext(); save(); render(); runFloat(); woRestore(); pull();
+/* iPhone beendet Apps im Hintergrund gern. Deshalb beim Verlassen merken, wo man war, und beim Öffnen genau dort weitermachen:
+   gleicher Tag, gleiche Stelle, laufende Satzpause. Gilt 1 Stunde, bei laufendem Training 4 Stunden. */
+const LAST_KEY = "hb-" + P.id + "-last";
+function leave() {
+  const rest = timerRunning() && !tUp && !pre && !wo && tEnd > Date.now() ? {end: tEnd, len: tLen, name: restName} : null;
+  try { localStorage.setItem(LAST_KEY, JSON.stringify({t: Date.now(), w: ui.w, i: ui.i, y: window.scrollY, rest})); } catch (e) {}
+}
+addEventListener("pagehide", leave);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") return leave();
+  runBar();
+  document.body.style.opacity = ".999"; requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.opacity = ""; })); // Bild sicher neu zeichnen, sonst bleibt es auf dem iPhone manchmal schwarz
+});
+let last = null; try { last = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (e) {}
+if (last && !(Date.now() - last.t < (S._run ? 4 : 1) * 36e5 && last.w >= 1 && last.w <= W && sched[last.i])) last = null;
+goNext(); if (last) { ui.w = last.w; ui.i = last.i; }
+save(); render(); woRestore();
+if (last && last.rest && last.rest.end > Date.now() + 1000 && !wo) startTimer(last.rest.len, last.rest.name, "", last.rest.len - (last.rest.end - Date.now()) / 1000);
+runFloat();
+if (last && last.y) { try { history.scrollRestoration = "manual"; } catch (e) {} window.scrollTo(0, last.y); requestAnimationFrame(() => window.scrollTo(0, last.y)); }
+pull();
 }
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
@@ -1319,4 +1349,4 @@ goNext(); save(); render(); runFloat(); woRestore(); pull();
 
 /* Kein Zoom per Zwei-Finger-Geste (iPhone ignoriert user-scalable=no in Safari) */
 ["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
-document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
+// (kein touchmove-Blocker: der bremst auf dem iPhone jedes Scrollen; Rest regelt touch-action in base.css)
