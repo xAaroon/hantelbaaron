@@ -446,7 +446,7 @@ const runSec = () => S._run ? Math.max(0, Math.floor((Date.now() - S._run.t) / 1
 const hms = s => { const h = Math.floor(s / 3600), p = x => String(x).padStart(2, "0"); return h ? `${h}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`; };
 const durMin = s => Math.max(1, Math.round(s / 60)) + " Min";
 function runBtn(key, full) {
-  if (S._run && S._run.k === key) return `<button class="dur run" data-run="open" aria-label="Training läuft, antippen zum Beenden"><i></i><span class="rt">${hms(runSec())}</span></button>`;
+  if (S._run && S._run.k === key) return ""; // Zeit steht unten in der Leiste
   const t = (S._dur || {})[key];
   if (t) return `<button class="dur fin" data-run="fin" aria-label="Trainingszeit ${durMin(t)}">${ICON.check}${durMin(t)}</button>`;
   return full ? "" : `<button class="dur go" data-run="start" aria-label="Training starten">${PLAY}Starten</button>`;
@@ -478,25 +478,24 @@ function runSheet(kind) {
   });
   document.addEventListener("keydown", key_); document.body.appendChild(el);
 }
-const runPill = document.createElement("button"); // kleine Anzeige unten, sobald die Zeit oben aus dem Bild gescrollt ist
-runPill.id = "run"; runPill.hidden = true; runPill.setAttribute("aria-label", "Training läuft"); runPill.innerHTML = '<i></i><span class="rt"></span>'; document.body.appendChild(runPill);
-runPill.addEventListener("click", () => {
-  if (!S._run) return;
-  const [w, d] = S._run.k.split("|"), i = sched.findIndex(([, x]) => x === d);
-  if (+w !== ui.w || i !== ui.i) { ui.w = +w; ui.i = i; save(); render(); window.scrollTo({top: 0}); runFloat(); } else runSheet("open");
-});
+/* Leiste unten, solange das Training läuft. Kommt eine Satzpause dazu, sitzt die Pausenuhr direkt darüber und diese Zeile wird schmal. */
+const runBar_ = document.createElement("div"); runBar_.id = "run"; runBar_.hidden = true; runBar_.setAttribute("role", "timer"); runBar_.setAttribute("aria-label", "Training läuft");
+runBar_.innerHTML = '<div class="wrap"><i></i><div class="t"><span class="rt"></span><small></small></div><button>Beenden</button></div>'; document.body.appendChild(runBar_);
+runBar_.addEventListener("click", () => { if (S._run) runSheet("open"); });
 function runFloat() {
-  const b = $("view").querySelector(".dur.run");
-  runPill.hidden = !S._run || !!pad.el || !!(b && b.getBoundingClientRect().bottom > 60);
-  if (!runPill.hidden) runPill.style.bottom = $("timer").classList.contains("show") ? $("timer").offsetHeight + 10 + "px" : "";
+  const on = !!S._run; runBar_.hidden = !on;
+  runBar_.classList.toggle("mini", $("timer").classList.contains("show"));
+  if (on) { runBar_.querySelector(".rt").textContent = hms(runSec()); runBar_.querySelector("small").textContent = "Training · " + (days[S._run.k.split("|")[1]] || {}).t; }
+  document.documentElement.classList.toggle("running", on);
+  document.documentElement.style.setProperty("--runh", on ? runBar_.offsetHeight + "px" : "0px");
 }
 function runTick() {
   if (S._run && runSec() > 4 * 3600) { delete S._run; save(true); if (!pad.el) reRender(); }
   if (S._run) { const t = hms(runSec()); document.querySelectorAll(".rt").forEach(x => { x.textContent = t; }); }
   runFloat();
 }
-setInterval(runTick, 1000); addEventListener("scroll", runFloat, {passive: true});
-new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeFilter: ["class"]}); // Pausenleiste auf/zu → Anzeige sofort mitverschieben
+setInterval(runTick, 1000); addEventListener("resize", runFloat);
+new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeFilter: ["class"]}); // Pausenuhr auf/zu
 
 /* ---------- Eigenes Zahlenfeld (nur Touch-Geräte) ----------
    Die iPhone-Tastatur lässt sich nicht umgestalten. Deshalb sind die Zahlenfelder dort schreibgeschützt (iOS zeigt dann keine Tastatur)
@@ -623,7 +622,7 @@ $("view").addEventListener("click", ev => {
     const pr = progress(ui.w, d), end = now && S._run && S._run.k === k(ui.w, d) && pr[0] === pr[1]; // letzter Haken beendet die Trainingszeit
     if (end) runEnd();
     const y = window.scrollY; render(); window.scrollTo({top: y});
-    if (end) runSheet("end");
+    if (end) { $("tstop").click(); runFloat(); runSheet("end"); } // alles abgehakt: Trainingszeit und laufende Pause sofort aus
     if (now && !c.dataset.wo) {
       const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
       const [ok, tot] = progress(ui.w, d);
@@ -1068,7 +1067,7 @@ function techPage(tapped) {
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 
-goNext(); save(); render(); pull();
+goNext(); save(); render(); runFloat(); pull();
 }
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
