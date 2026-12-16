@@ -471,7 +471,7 @@ function runSheet(kind) {
   el.id = "rirs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Trainingszeit");
   el.innerHTML = `<div class="rs"><h3>${live ? (S._run.p ? "Training angehalten" : "Training läuft") : kind === "end" ? "Training geschafft" : "Trainingszeit"}</h3>
     <div class="rbig${live ? " rt" : ""}">${live ? hms(runSec()) : durMin((S._dur || {})[key] || 0)}</div>
-    <div class="rb">${live ? `<button data-a="go">Weiter</button>${!S._run.p && $("timer").classList.contains("show") ? '<button class="sec" data-a="hold">Anhalten</button>' : ""}<button class="red" data-a="stop">Training beenden</button><button class="gh" data-a="drop">Verwerfen</button>`
+    <div class="rb">${live ? `<button data-a="go">Weiter</button><button class="red" data-a="stop">Training beenden</button><button class="gh" data-a="drop">Verwerfen</button>`
       : kind === "end" ? '<button data-a="ok">Fertig</button>' : '<button data-a="more">Weiterlaufen lassen</button><button class="gh" data-a="drop">Zeit löschen</button>'}</div></div>`;
   const close = () => { el.remove(); document.removeEventListener("keydown", key_); };
   const key_ = ev => { if (ev.key === "Escape") close(); };
@@ -481,7 +481,7 @@ function runSheet(kind) {
     close();
     if (a === "stop" && S._run) { runEnd(); reRender(); }
     else if (a === "drop") { if (live) delete S._run; else if (S._dur) delete S._dur[key]; save(true); reRender(); }
-    else if (a === "hold" || (a === "go" && S._run && S._run.p)) runHold(); // „Weiter“ lässt ein angehaltenes Training weiterlaufen
+    else if (a === "go" && S._run && S._run.p) runHold(); // „Weiter“ lässt ein angehaltenes Training weiterlaufen
     else if (a === "more") runStart((S._dur || {})[key]);
   });
   document.addEventListener("keydown", key_); document.body.appendChild(el);
@@ -489,7 +489,7 @@ function runSheet(kind) {
 /* Leiste unten, solange das Training läuft. Kommt eine Satzpause dazu, sitzt die Pausenuhr direkt darüber und diese Zeile wird schmal. */
 const runBar_ = document.createElement("div"); runBar_.id = "run"; runBar_.hidden = true; runBar_.setAttribute("role", "timer"); runBar_.setAttribute("aria-label", "Training läuft");
 runBar_.innerHTML = `<div class="wrap"><div class="t"><div class="tr"><i></i><span class="rt"></span></div><small></small></div><button class="hold"></button><button class="quit" aria-label="Training beenden">${chev("M6 6l12 12M18 6L6 18")}</button></div>`; document.body.appendChild(runBar_);
-runBar_.addEventListener("click", ev => { if (S._run) ev.target.closest(".hold") ? runHold() : runSheet("open"); });
+runBar_.addEventListener("click", ev => { if (!S._run) return; if (ev.target.closest(".hold")) runHold(); else if (ev.target.closest(".quit")) runSheet("open"); }); // nur die Knöpfe reagieren, nicht die ganze Leiste
 function runFloat() {
   const on = !!S._run; runBar_.hidden = !on;
   runBar_.classList.toggle("mini", $("timer").classList.contains("show"));

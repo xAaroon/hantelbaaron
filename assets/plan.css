@@ -447,7 +447,7 @@ button.dur.go{background:var(--acc);border-color:var(--acc);color:#fff}
 #rirs .rb button{height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px/1 var(--sans);cursor:pointer}
 #rirs .rb .gh{background:transparent;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){#run i{animation:none}}
-#run{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--navy);color:#fff;border-top:2px solid var(--gold);cursor:pointer;box-shadow:0 -8px 24px rgba(5,19,47,.25);animation:padin .2s ease-out}
+#run{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--navy);color:#fff;border-top:2px solid var(--gold);box-shadow:0 -8px 24px rgba(5,19,47,.25);animation:padin .2s ease-out}
 #run[hidden]{display:none}
 #run .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:calc(var(--sab) + 10px)}
 #run .t{flex:1;min-width:0;font:700 36px/1 var(--cond);font-variant-numeric:tabular-nums}
@@ -472,7 +472,6 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #run.held .rt{opacity:.55}
 #run.held i{animation:none;opacity:.4}
 #run.held .hold{background:var(--gold);color:var(--navy-d)}
-#rirs .rb .sec{background:var(--inp)}
 /* Punkt genau auf Höhe der Zeit, weniger Leerraum nach unten */
 #run .tr{display:flex;align-items:center;gap:8px}
 #run .t{margin-left:0}
