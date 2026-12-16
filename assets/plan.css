@@ -1,8 +1,12 @@
+/* Abstand zu Statusleiste / Home-Strich. iOS meldet in der Home-Bildschirm-App manchmal fälschlich 0, dann lag das ✕ unter der Uhr
+   und man kam aus dem Verlauf nicht mehr raus. Deshalb Mindestwerte für iPhones ohne Home-Button (--satmin setzt plan.js). */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+@media (orientation:portrait){html.notch{--sat:max(env(safe-area-inset-top,0px),var(--satmin,47px));--sab:max(env(safe-area-inset-bottom,0px),34px)}}
 /* Hantelbaaron – Trainingsplan-App (für alle Pläne gleich) */
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 
 /* Kopf */
-.hd{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-d) 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 14px}
+.hd{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-d) 100%);color:#fff;padding:calc(var(--sat) + 14px) 0 14px}
 .brand{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-size:21px}
 .brand img{width:30px;height:34px}
 .hd h1{font:700 19px/1.1 var(--cond);margin:0;color:var(--pale);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -118,7 +122,7 @@ details.more p{margin:0 0 10px;font-size:15px}
 #timer.show{transform:none}
 #timer .tb{height:4px;background:rgba(255,255,255,.12)}
 #timer .tb i{display:block;height:100%;background:var(--gold);width:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
-#timer .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+#timer .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:calc(var(--sab) + 10px)}
 #timer .t{font:700 36px/1 var(--cond);font-variant-numeric:tabular-nums;flex:1;min-width:0}
 #timer .t small{font:500 13px/1.3 var(--sans);color:var(--pale);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #timer button{border:0;border-radius:11px;min-height:46px;padding:0 13px;font:600 15px var(--sans);background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
@@ -168,7 +172,7 @@ body.noscroll{overflow:hidden}
 #intro{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;background:radial-gradient(130% 55% at 50% -12%,#17408f 0%,rgba(13,44,107,.5) 38%,rgba(7,18,42,0) 72%),var(--bg);animation:ifade .28s ease}
 #intro.out{opacity:0;transition:opacity .2s}
 @keyframes ifade{from{opacity:0}}
-#intro .in{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 14px)}
+#intro .in{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) 20px calc(var(--sab) + 14px)}
 @media (min-width:640px){
  #intro{align-items:center;background:rgba(3,10,26,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
  #intro .in{height:min(820px,calc(100dvh - 48px));background:radial-gradient(130% 50% at 50% -10%,#17408f 0%,rgba(13,44,107,.45) 40%,rgba(7,18,42,0) 75%),var(--bg);border:1px solid var(--line);border-radius:28px;padding:16px 28px 20px;box-shadow:0 40px 100px -30px rgba(0,0,0,.8)}
@@ -278,7 +282,7 @@ body.noscroll{overflow:hidden}
 /* Verlauf */
 .hdrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #hist{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#hist .hwrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 60px}
+#hist .hwrap{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 16px) 18px 60px}
 #hist .hhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1}
 #hist h2{font:700 34px/1 var(--cond);margin:0;color:#fff}
 #hist .hx{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer}
@@ -295,11 +299,11 @@ body.noscroll{overflow:hidden}
 .hc-go{border:0;background:none;color:#5b9bff;font:600 14px var(--sans);padding:8px 0 2px;cursor:pointer}
 /* iOS 26+: Als Home-Bildschirm-App legt iOS direkt unter der Statusleiste einen Unschärfe-Streifen (ca. 50 px) über den Inhalt.
    Dort steht nur Hintergrund, Logo & Buttons beginnen darunter. Klasse "app" setzt plan.js (navigator.standalone). */
-html.app .hd{padding-top:calc(env(safe-area-inset-top) + 28px)}
-html.app #hist .hwrap{padding-top:calc(env(safe-area-inset-top) + 26px)}
+html.app .hd{padding-top:calc(var(--sat) + 28px)}
+html.app #hist .hwrap{padding-top:calc(var(--sat) + 26px)}
 html.app #hist .hhd{position:static}
-html.app #intro .in{padding-top:calc(env(safe-area-inset-top) + 26px)}
-html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) env(safe-area-inset-top),var(--navy) calc(env(safe-area-inset-top) + 90px),var(--navy-d) 100%)}
+html.app #intro .in{padding-top:calc(var(--sat) + 26px)}
+html.app .hd{background:linear-gradient(180deg,var(--navy-dd) 0,var(--navy-dd) var(--sat),var(--navy) calc(var(--sat) + 90px),var(--navy-d) 100%)}
 /* RIR-Seite der Einführung: etwas engere Abstände (Größe regelt fit() in plan.js) */
 #intro .rirs h2{margin:12px 0 10px}
 #intro .rirs .lead{margin-bottom:14px}
@@ -359,7 +363,7 @@ button.tag.x::after{content:" ›";opacity:.8}
 #hist.techp{overflow:hidden}
 .tpb{flex:1;min-height:0;overflow:hidden}
 .tpi{display:flex;flex-direction:column;transform-origin:0 0}
-#hist.techp .hwrap{height:100%;display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#hist.techp .hwrap{height:100%;display:flex;flex-direction:column;padding-bottom:calc(var(--sab) + 16px)}
 #hist.techp .hhd{margin-bottom:10px}
 .techp .hc{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:12px 16px 14px;margin-bottom:10px}
 .techp .hc .lset{padding:5px}
@@ -385,7 +389,7 @@ button.tag.x::after{content:" ›";opacity:.8}
 .techp .fi{height:clamp(32px,4.6vh,42px);grid-auto-flow:column;place-content:center;border-radius:11px;background:var(--inp);display:grid;place-items:center;font:600 17px var(--sans)}
 .techp .chk{height:clamp(32px,4.6vh,42px)}
 .techp .lset{margin-bottom:0}
-@media (max-height:700px){#hist.techp .hwrap{padding-top:calc(env(safe-area-inset-top) + 6px)}#hist.techp .hhd{margin-bottom:4px}.techp .hc{padding:8px 16px 10px;margin-bottom:8px}.techp .sets{margin-top:6px}}
+@media (max-height:700px){#hist.techp .hwrap{padding-top:calc(var(--sat) + 6px)}#hist.techp .hhd{margin-bottom:4px}.techp .hc{padding:8px 16px 10px;margin-bottom:8px}.techp .sets{margin-top:6px}}
 /* Leere Felder: Platzhalter (–, kg, Wdh) verschwindet beim Antippen, graue Werte vom letzten Mal bleiben stehen */
 .sx input[data-pv=""]:focus::placeholder,.wres input[placeholder="–"]:focus::placeholder,.set input[placeholder="kg"]:focus::placeholder,.set input[placeholder="Wdh"]:focus::placeholder{color:transparent}
 .rr{display:grid;grid-template-columns:28px 1fr;gap:8px 12px;align-items:center;margin:10px 0 8px;font-size:16px;line-height:1.4;color:#c9d5ee}
@@ -397,7 +401,7 @@ button.tag.x::after{content:" ›";opacity:.8}
 button.rir{width:100%;height:46px;border:0;border-radius:11px;background:rgba(79,141,255,.1);padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 button.rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap}
 #rirs{position:fixed;inset:0;z-index:30;background:rgba(3,10,26,.65);display:flex;align-items:flex-end;justify-content:center;animation:ifade .15s ease}
-#rirs .rs{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px)}
+#rirs .rs{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 16px calc(var(--sab) + 20px)}
 #rirs h3{font:700 22px/1.15 var(--cond);margin:0 0 14px;text-align:center;color:#fff}
 #rirs .ro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #rirs .ro button{height:68px;border:2px solid transparent;border-radius:14px;background:var(--inp);color:#fff;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -423,3 +427,4 @@ button.rir{background:rgba(255,255,255,.045)}
 /* Tutorial „Wie schwer?“: wenig Volumen, voller Fokus */
 #intro .rirs .vol{font-size:15.5px;line-height:1.45;color:#c9d5ee;margin:4px 0 0}
 #intro .rirs .vol b{color:#fff}
+#hist .hclose{width:100%;margin-top:6px}

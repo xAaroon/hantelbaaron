@@ -236,7 +236,13 @@ function setExtra(name, j, f, v, kind) { // Zusatz zum letzten Satz (Drop-Set, H
   const c = (t[j] && t[j][2] === kind ? t[j] : ["", "", kind]).slice(); c[f] = v; c[2] = kind; t[j] = c;
 }
 
-if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("app"); // vom Home-Bildschirm geöffnet
+if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
+  const R = document.documentElement, sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
+  R.classList.add("app"); // vom Home-Bildschirm geöffnet
+  if (navigator.standalone && sw <= 500 && sh >= 812) { // iPhone ohne Home-Button: Mindestabstand oben, falls iOS 0 meldet
+    R.classList.add("notch"); R.style.setProperty("--satmin", [812, 844, 896, 926].includes(sh) ? "47px" : "59px");
+  }
+}
 /* ---------- Grundgerüst ---------- */
 const days = P.days;
 const chev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -876,11 +882,11 @@ function history() {
   }
   const el = document.createElement("div"); el.id = "hist"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Verlauf");
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Verlauf</h2><button class="hx" aria-label="Schließen">✕</button></div>
-    ${cards.length ? cards.join("") : `<p class="hempty">Noch keine Einträge.</p>`}</div>`;
+    ${cards.length ? cards.join("") : `<p class="hempty">Noch keine Einträge.</p>`}<button class="btn ghost hclose">Schließen</button></div>`;
   const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); };
   const esc_ = ev => { if (ev.key === "Escape") close(); };
   el.addEventListener("click", ev => {
-    if (ev.target.closest(".hx")) return close();
+    if (ev.target.closest(".hx, .hclose")) return close();
     const g = ev.target.closest(".hc-go");
     if (g) { ui.w = +g.dataset.hw; ui.i = +g.dataset.hi; close(); save(); render(); window.scrollTo({top: 0}); }
   });
@@ -910,7 +916,7 @@ function techPage(tapped) {
   };
   const close = () => { el.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", esc_); removeEventListener("resize", fitTech); };
   const esc_ = ev => { if (ev.key === "Escape") close(); };
-  el.addEventListener("click", ev => { if (ev.target.closest(".hx")) close(); });
+  el.addEventListener("click", close); // Tippen irgendwo schließt
   document.addEventListener("keydown", esc_);
   document.documentElement.style.overflow = "hidden";
   document.body.appendChild(el); fitTech(); addEventListener("resize", fitTech);
