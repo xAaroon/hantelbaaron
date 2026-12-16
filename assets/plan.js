@@ -350,7 +350,7 @@ function rirSheet(b) {
   });
   document.addEventListener("keydown", key); document.body.appendChild(el);
 }
-/* „↑ kg“ steht neben dem Übungsnamen. Passt es nicht mehr in die Zeile, wird der Name etwas kleiner – die Karte wird nie höher. */
+/* „↑ KG“ steht neben dem Übungsnamen. Passt es nicht mehr in die Zeile, wird der Name etwas kleiner – die Karte wird nie höher. */
 function fitNames() {
   document.querySelectorAll("#view .ex h3 .tag.up").forEach(t => {
     const h = t.parentNode; h.style.fontSize = ""; t.style.display = "none"; const full = h.offsetHeight; t.style.display = "";
@@ -407,7 +407,7 @@ function renderSession() {
     ].join("");
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
       <div class="top"><span class="num">${i + 1}</span><div class="tt">
-        <h3>${esc(label)}${up && wk.r !== "deload" ? ` <span class="tag up" aria-label="Gewicht erhöhen">↑ kg</span>` : ""}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
+        <h3>${esc(label)}${up && wk.r !== "deload" ? ` <span class="tag up" aria-label="Gewicht erhöhen">↑ KG</span>` : ""}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
         <div class="tgt"><b>${n} × ${dash(e.r)}</b>${e.side ? " pro Seite" : ""}${wuLabel(e)}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
@@ -747,7 +747,7 @@ function intro() {
       <p class="vol"><b>Wenig Sätze, dafür zählt jeder.</b> Der Plan hat bewusst wenig Volumen. Geh jeden Satz mit vollem Fokus an. Bei RIR 1 und 0 muss es ein Kampf sein.</p></div>`);
     slides.push(`<div class="k">Training eintragen</div>
       <h2>Satz für Satz.</h2>
-      <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ kg</span> <i class="mk">4</i></h3>
+      <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ KG</span> <i class="mk">4</i></h3>
         <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)}</b>${wuLabel(ex0)}</div></div></div>
         <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span>✓ <i class="mk">3</i></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
@@ -755,7 +755,7 @@ function intro() {
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
         <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, tipp auf die Zahl und ändere sie.</p></li>
         <li><i class="mk">3</i><p><b>Haken setzen.</b> Die Pausenuhr startet von selbst und piept, wenn's weitergeht.</p></li>
-        <li><i class="mk">4</i><p><b>Steht „↑ kg“ neben der Übung, nimm mehr Gewicht.</b> Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg. Du hast letztes Mal überall das obere Ende geschafft.</p></li>
+        <li><i class="mk">4</i><p><b>Steht „↑ KG“ neben der Übung, nimm mehr Gewicht.</b> Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg. Du hast letztes Mal überall das obere Ende geschafft.</p></li>
       </ol>`);
   }
 
