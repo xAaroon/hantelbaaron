@@ -258,6 +258,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) {
 /* ---------- Grundgerüst ---------- */
 const days = P.days;
 const chev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const boot = document.querySelector(".boot"); // großes Logo beim Öffnen, bleibt über dem Plan liegen und blendet dann aus
 document.body.innerHTML = `
 <header class="hd"><div class="wrap">
   <div class="hdrow"><a class="brand" href="/" aria-label="Hantelbaaron Startseite"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a><h1>${esc(P.title)}</h1></div>
@@ -1292,6 +1293,13 @@ function techPage(tapped) {
 let introSeen = false; try { introSeen = !!localStorage.getItem(INTRO_KEY); } catch (e) {}
 if (!introSeen) intro();
 
+/* Logo: bei jedem echten Öffnen der App kurz zeigen. Nicht bei laufendem Training und nicht, wenn die App sich nur selbst neu lädt. */
+function bootOut() {
+  let again = false; try { again = !!sessionStorage.getItem("hb-boot"); sessionStorage.setItem("hb-boot", "1"); } catch (e) {}
+  if (!boot || again || S._run) return;
+  document.body.appendChild(boot);
+  setTimeout(() => { boot.classList.add("out"); setTimeout(() => boot.remove(), 450); }, Math.max(400, 1300 - performance.now()));
+}
 /* iPhone beendet Apps im Hintergrund gern. Deshalb beim Verlassen merken, wo man war, und beim Öffnen genau dort weitermachen:
    gleicher Tag, gleiche Stelle, laufende Satzpause. Gilt 1 Stunde, bei laufendem Training 4 Stunden. */
 const LAST_KEY = "hb-" + P.id + "-last";
@@ -1312,7 +1320,7 @@ save(); render(); woRestore();
 if (last && last.rest && last.rest.end > Date.now() + 1000 && !wo) startTimer(last.rest.len, last.rest.name, "", last.rest.len - (last.rest.end - Date.now()) / 1000);
 runFloat();
 if (last && last.y) { try { history.scrollRestoration = "manual"; } catch (e) {} window.scrollTo(0, last.y); requestAnimationFrame(() => window.scrollTo(0, last.y)); }
-pull();
+bootOut(); pull();
 }
 
 /* ---------- Start: Plan vorbereiten (ggf. privat aus der Datenbank laden) ---------- */
@@ -1340,7 +1348,7 @@ pull();
   if (!code || !C.url || !C.key) { const c = cached(); return c ? go(c) : msg("Dieser Plan ist privat. Bitte öffne ihn über deinen persönlichen Link."); }
   window.HB_PK = PK;
   const have = cached(); if (have) return go(have); // schon mal geöffnet → sofort zeigen, Änderungen holt pull() im Hintergrund
-  msg("Plan wird geladen …");
+  // erstes Öffnen: Das Logo steht schon da (class="boot"), bis der Plan geladen ist
   fetch(C.url.replace(/\/$/, "") + "/rest/v1/rpc/hb_load", {method: "POST", headers: {"apikey": C.key, "Content-Type": "application/json"}, body: JSON.stringify({p_plan: P0.id, p_code: code})})
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(j => { if (!j || !j.plan) throw 0; try { localStorage.setItem(PK, JSON.stringify(j.plan)); } catch (e) {} go(j.plan); })
