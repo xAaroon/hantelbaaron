@@ -532,6 +532,26 @@ function padRirSet(v) {
   setCell(name, j, 3, v === plan ? "" : v); save(true);
   b.outerHTML = rirBtn(name, j, plan, v === plan ? "" : v); padRirMark(); // nur den Knopf tauschen, das Zahlenfeld bleibt offen
 }
+/* Die Zeile, in die man gerade schreibt, steht immer knapp über dem Zahlenfeld, egal wo man sie angetippt hat.
+   Eigene Bewegung statt scrollBy("smooth"): iOS bricht die sonst ab, wenn sich die Seitenhöhe gerade ändert. */
+let padMove = 0;
+function padScroll() {
+  const h = pad.el.offsetHeight, row = pad.el.querySelector(".pr"), sc = padScope(pad.inp);
+  const full = h + (!row && sc.querySelector("[data-rir]") ? 49 : 0); // Platz der RIR-Reihe mitrechnen, sonst springt die Seite von kg zu Wdh
+  document.body.style.paddingBottom = full + 24 + "px";
+  const from = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  const to = Math.max(0, Math.min(max, from + sc.getBoundingClientRect().bottom - (innerHeight - full - 12)));
+  const id = ++padMove, t0 = performance.now();
+  if (Math.abs(to - from) < 2) return;
+  const step = now => {
+    if (id !== padMove || !pad.el) return;
+    const p = Math.min(1, Math.max(0, (now - t0) / 220));
+    window.scrollTo(0, from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+["touchstart", "wheel"].forEach(t => document.addEventListener(t, ev => { if (!ev.target.closest || !ev.target.closest("#pad")) padMove++; }, {passive: true})); // selbst scrollen geht vor
 function closePad() {
   if (!pad.el) return;
   if (pad.inp) pad.inp.classList.remove("pf", "fresh");
@@ -564,12 +584,11 @@ function openPad(x) {
     ${n(0)}${kg ? `<button data-k="," aria-label="Komma">,</button>` : "<span></span>"}
     <button class="go${ck ? " ck" : ""}" data-a="go"${ck ? ` aria-label="Fertig und abhaken">${ICON.check}` : nx ? ">Weiter" : ">Fertig"}</button></div>`;
   padRirMark();
-  const h = pad.el.offsetHeight; document.body.style.paddingBottom = h + "px";
-  const b = padScope(x).getBoundingClientRect(), lim = innerHeight - h - 14; // ganze Zeile über dem Zahlenfeld halten
-  if (b.bottom > lim) window.scrollBy({top: b.bottom - lim, behavior: "smooth"});
+  padScroll();
 }
 function padKey(key) {
   const x = pad.inp; if (!x) return;
+  const at = x.getBoundingClientRect(); if (at.top < 0 || at.bottom > pad.el.getBoundingClientRect().top) padScroll(); // weggescrollt und weitergetippt → zurück zum Feld
   const kg = x.dataset.pad === "kg", ten = !!x.closest(".wres"); let v = x.value;
   if (key === "del") v = pad.fresh ? "" : v.slice(0, -1);
   else if (key === "+" || key === "-") {
