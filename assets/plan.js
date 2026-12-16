@@ -466,10 +466,11 @@ function runHold() { // Training anhalten / weiterlaufen lassen
   else { x.p = Date.now(); if (!tUp && $("timer").classList.contains("show")) $("tstop").click(); } // laufende Satzpause geht mit aus
   save(true); runFloat();
 }
+const runTitle = () => { const d = S._run.k.split("|")[1]; return `Training Tag ${sched.findIndex(([, x]) => x === d) + 1} · ${esc((days[d] || {}).t || d)}${S._run.p ? "<small>Angehalten</small>" : ""}`; };
 function runSheet(kind) {
   const key = k(ui.w, sched[ui.i][1]), el = document.createElement("div"), live = kind === "open";
   el.id = "rirs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Trainingszeit");
-  el.innerHTML = `<div class="rs"><h3>${live ? (S._run.p ? "Training angehalten" : "Training läuft") : kind === "end" ? "Training geschafft" : "Trainingszeit"}</h3>
+  el.innerHTML = `<div class="rs"><h3>${live ? runTitle() : kind === "end" ? "Training geschafft" : "Trainingszeit"}</h3>
     <div class="rbig${live ? " rt" : ""}">${live ? hms(runSec()) : durMin((S._dur || {})[key] || 0)}</div>
     <div class="rb">${live ? `<button data-a="go">Weiter</button><button class="red" data-a="stop">Training beenden</button><button class="gh" data-a="drop">Verwerfen</button>`
       : kind === "end" ? '<button data-a="ok">Fertig</button>' : '<button data-a="more">Weiterlaufen lassen</button><button class="gh" data-a="drop">Zeit löschen</button>'}</div></div>`;
