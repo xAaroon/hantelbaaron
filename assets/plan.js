@@ -1149,8 +1149,7 @@ function intro(only) {
       <p>${workouts.length ? "Sie stehen unter jeder Übung und jedem Workout. Bei Übungen findest du dort auch Alternativen." : "Sie stehen unter jeder Übung, zusammen mit den Alternativen."}</p></div>
     <div class="qa"><b>Tutorial nochmal ansehen</b>
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
-      <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div>
-      <button class="btn ghost" data-again>Jetzt nochmal von vorn</button></div>
+      <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div></div>
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
       <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
@@ -1186,7 +1185,6 @@ function intro(only) {
   };
   const nav = d => { if (i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(+b.dataset.nav); });
-  box.addEventListener("click", ev => { if (ev.target.closest("[data-again]")) { i = 0; show(-1); } }); // Tutorial von vorn
   let x0 = null, y0 = 0;
   sl.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, {passive: true});
   sl.addEventListener("touchend", ev => {

@@ -526,10 +526,9 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #intro .qa{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-top:14px}
 #intro .qa b{display:block;font:700 22px/1.15 var(--cond);color:#fff}
 #intro .qa p{font-size:16px;line-height:1.45;color:#c9d5ee;margin:6px 0 0}
-#intro .qb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+#intro .qb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 2px}
 #intro .qb span{display:grid;place-items:center;height:42px;border:1px solid var(--line);border-radius:11px;color:var(--mut);font:600 14px/1 var(--sans);opacity:.55}
 #intro .qb .on{opacity:1;color:var(--acc);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.22)}
-#intro .qa .btn{width:100%;margin:0;min-height:48px;border-radius:12px;background:var(--acc);border:0;color:#fff;font-size:15px}
 /* Logo beim Öffnen */
 html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, darf darunter nichts durchblitzen */
 .boot{transition:opacity .4s ease}
