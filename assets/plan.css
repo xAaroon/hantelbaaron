@@ -481,3 +481,7 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #run.mini .t{flex-direction:row;align-items:center;justify-content:space-between}
 #run.mini .tr{order:2}#run.mini .tr i{order:-1}
 #timer .wrap{padding-bottom:max(12px,var(--sab))}
+/* Rotes ✕ zum Beenden */
+#run .quit{width:46px;padding:0;display:grid;place-items:center;background:rgba(255,95,95,.18);color:#ff6b6b}
+#run .quit svg{width:22px;height:22px}
+#rirs .rb .red{background:rgba(255,95,95,.16);color:#ff7a7a}
