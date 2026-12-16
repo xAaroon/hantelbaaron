@@ -532,4 +532,3 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #intro .qb span{display:grid;place-items:center;height:42px;border:1px solid var(--line);border-radius:11px;color:var(--mut);font:600 14px/1 var(--sans);opacity:.55}
 #intro .qb .on{opacity:1;color:var(--acc);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.22)}
 #intro .qa .btn{width:100%;margin:0;min-height:48px;border-radius:12px;background:var(--acc);border:0;color:#fff;font-size:15px}
-#intro .qa .sig{font:700 20px/1 var(--cond);color:var(--gold);margin-top:12px}

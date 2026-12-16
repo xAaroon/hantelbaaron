@@ -1133,7 +1133,7 @@ function intro(only) {
       <div class="qb" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span><span>Ton an</span></div>
       <button class="btn ghost" data-again>Jetzt nochmal von vorn</button></div>
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
-      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p><p class="sig">Aaron</p></div>`}`);
+      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
   if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
   let i = 0;
