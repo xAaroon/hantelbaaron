@@ -386,12 +386,13 @@ button.tag.x::after{content:" ›";opacity:.8}
 .lset .set.ok input{background:transparent;border-color:#2b4580}
 .lset .chk:not(.on){border-color:#38549a}
 .sx .n{color:var(--acc)}
-.sx .wide{grid-column:span 2;position:relative;display:block}
-.sx .wide>span:last-child{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:500 14px/1 var(--sans);color:var(--mut);pointer-events:none}
 .sx .xt{grid-column:span 2;display:grid;justify-items:center}
 .sx .xt .tag{padding:0 9px;min-height:34px;display:inline-flex;align-items:center;white-space:nowrap}
 .sx .xt button.tag::after{margin-left:4px}
 .sx .xt span.tag{white-space:normal;text-align:center}
+/* Half-Reps, Halten, Myo-Reps: links (kg-Spalte) was zu tun ist, rechts das Feld in der Wdh-Spalte */
+.sx .xt.do{grid-column:auto;justify-items:stretch;align-self:stretch}
+.sx .xt.do .tag{justify-content:center;border-radius:11px;font-size:14px;padding:0 6px}
 .techp .sets{margin-top:10px}
 .techp .fi small{font:500 13px/1 var(--sans);color:var(--mut);margin-left:4px}
 .techp .fi{height:clamp(32px,4.6vh,42px);grid-auto-flow:column;place-content:center;border-radius:11px;background:var(--inp);display:grid;place-items:center;font:600 17px var(--sans)}
@@ -399,4 +400,4 @@ button.tag.x::after{content:" ›";opacity:.8}
 .techp .lset{margin-bottom:0}
 @media (max-height:700px){.techp .lset>.set:first-child{display:none}#hist.techp .hwrap{padding-top:calc(env(safe-area-inset-top) + 6px)}#hist.techp .hhd{margin-bottom:4px}.techp .hc{padding:8px 16px 10px;margin-bottom:8px}.techp .sets{margin-top:6px}}
 /* Leere Felder: Platzhalter (–, kg, Wdh) verschwindet beim Antippen, graue Werte vom letzten Mal bleiben stehen */
-.wide input[data-pv=""]:focus::placeholder,.wres input[placeholder="–"]:focus::placeholder,.set input[placeholder="kg"]:focus::placeholder,.set input[placeholder="Wdh"]:focus::placeholder{color:transparent}
+.sx input[data-pv=""]:focus::placeholder,.wres input[placeholder="–"]:focus::placeholder,.set input[placeholder="kg"]:focus::placeholder,.set input[placeholder="Wdh"]:focus::placeholder{color:transparent}

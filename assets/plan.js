@@ -329,8 +329,8 @@ function extraRows(w, d, e, tq, n, label, lt, ok) {
     const inp = (f, ph, what, mode) => `<input inputmode="${mode}" enterkeyhint="next" autocomplete="off" placeholder="${esc(pv[f] || ph)}" aria-label="${esc(label)}, ${esc(kind || tq)}, ${what}" data-e="${esc(e.n)}" data-x="${j}" data-f="${f}" data-kind="${esc(kind)}" data-pv="${esc(pv[f] || "")}" value="${esc(c[f] || "")}">`;
     return `<div class="set sx${ok ? " ok" : ""}"><span class="n">${kind === "Drop-Set" ? `${n}.${m > 1 ? j + 1 : 5}` : "+"}</span>
       ${kind === "Drop-Set" ? inp(0, "kg", "Gewicht in kg", "decimal") + inp(1, "Wdh", "Wiederholungen", "numeric")
-        : `<label class="wide">${inp(1, kind === "Myo-Reps" ? "4+4+3" : "–", T[3] || "Wiederholungen", kind === "Myo-Reps" ? "text" : "numeric")}<span>${T[3] || "Wdh"}</span></label>`}
-      <span class="xt">${tag}</span></div>`;
+        : `<span class="xt do">${tag}</span>` + inp(1, T[3] || "Wdh", T[3] === "Sek" ? "Sekunden" : "Wiederholungen", kind === "Myo-Reps" ? "text" : "numeric")}
+      ${kind === "Drop-Set" ? `<span class="xt">${tag}</span>` : ""}</div>`;
   }).join("");
 }
 
@@ -640,8 +640,8 @@ const KIND = {
 const TECH = [
   ["Drop-Set", "Sofort etwa ein Viertel Gewicht runter und weiter, bis nichts mehr geht.", "Drop-Set", "Wdh"],
   ["Myo-Reps", "Fünf Atemzüge Pause, dann 3–5 Wiederholungen. Weiter, bis keine 3 mehr gehen.", "Myo-Reps", "Wdh"],
-  ["Half-Reps", "Geht keine volle Wiederholung mehr, mit halben im gedehnten Teil weiter.", "Half-Reps", "halbe Wdh"],
-  ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten.", "Halten", "Sekunden"]
+  ["Half-Reps", "Geht keine volle Wiederholung mehr, mit halben im gedehnten Teil weiter.", "Half-Reps", "Wdh"],
+  ["Statisch halten", "Das Gewicht in der härtesten Position 20–30 Sekunden halten.", "Halten", "Sek"]
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
@@ -650,7 +650,7 @@ function exampleRows(kind, n, kg, wdh, rir, tag) {
   const T = TECH.find(([t]) => t === kind), fi = (v, u) => `<span class="fi">${v}${u && !tag ? `<small>${u}</small>` : ""}</span>`; // Einheiten nur dort, wo keine Spaltenköpfe stehen
   const val = {"Half-Reps": 5, "Statisch halten": 25, "Myo-Reps": "4+4+3"}[kind];
   return `<div class="lset"><div class="set"><span class="n">${n}</span>${fi(kg, "kg")}${fi(wdh, "Wdh")}<span class="rir">${rir}</span><span class="chk on">${ICON.check}</span></div>
-    <div class="set sx"><span class="n">${kind === "Drop-Set" ? n + ".5" : "+"}</span>${kind === "Drop-Set" ? fi(Math.round(kg * .75), "kg") + fi(Math.round(wdh * .6), "Wdh") : `<span class="wide">${fi(val)}<span>${T[3]}</span></span>`}<span class="xt">${tag ? `<span class="tag x">${T[2]}</span>` : ""}</span></div></div>`;
+    <div class="set sx"><span class="n">${kind === "Drop-Set" ? n + ".5" : "+"}</span>${kind === "Drop-Set" ? fi(Math.round(kg * .75), "kg") + fi(Math.round(wdh * .6), "Wdh") : `<span class="xt do"><span class="tag x">${T[2]}</span></span>${fi(val, T[3])}`}${kind === "Drop-Set" && tag ? `<span class="xt"><span class="tag x">${T[2]}</span></span>` : ""}</div></div>`;
 }
 const INTRO_KEY = "hb-" + P.id + "-intro2";
 function intro() {
