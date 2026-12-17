@@ -959,7 +959,7 @@ if (VIB) {
     let p = Notification.permission; if (p !== "granted") try { p = await Notification.requestPermission(); } catch (e) {}
     if (p !== "granted") return say("Mitteilungen sind gesperrt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.");
     say(""); set(true);
-    const t = "Vibration ist an", b = "So meldet sich dein Handy, wenn die Pause vorbei ist. Auch wenn es gesperrt ist.";
+    const t = "Vibration ist an", b = "So meldet sich dein Handy, wenn die Pause vorbei ist.";
     try { pushReady = pushInit(); await pushReady; await pushSend("/plan", {in: 1, t, b}); setTimeout(pushAgain, 3500); } // Probe über den Server, danach die laufende Pause neu bestellen
     catch (e) { pushReady = Promise.resolve(); say("Die Vibration geht gerade nur bei offener App. Schalte sie mit Internet nochmal aus und an."); buzz(t, "So meldet sich dein Handy, wenn die Pause vorbei ist.").catch(() => { set(false); say("Die Vibration geht auf diesem Handy nicht."); }); }
   });
