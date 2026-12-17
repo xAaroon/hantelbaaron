@@ -3,12 +3,12 @@
    Erst eine volle Wiederholung, dann halbe im gedehnten Teil, die immer kürzer werden (HALF), bis nichts mehr geht.
    Aufruf: halfAnim(element). Läuft nur, solange das Element auf der Seite ist. */
 (() => {
-  const N = 49, DIR = "/assets/half/", VER = "?v=1", EX = [["leg", "Beinbeugen"], ["row", "Rudern"], ["curl", "Bizeps-Curls"]];
+  const N = 49, DIR = "/assets/half/", VER = "?v=2", EX = [["leg", "Beinbeugen"], ["row", "Rudern"], ["curl", "Bizeps-Curls"]];
   // Lage der Bilder und des Fächers: piv = Drehpunkt, a0/a1 = Winkel gedehnt/oben, r = Größe, ex/ey = Blickrichtung der Kamera
-  const GEO = {"leg":{"x":54,"y":90,"w":516,"h":380,"c":6,"a0":194,"a1":84,"r":72.308,"ex":[0.97,-0.071],"ey":[0,-0.956],"piv":[[120.7,137.8]]},
-    "row":{"x":118,"y":40,"w":486,"h":326,"c":6,"a0":198,"a1":310,"r":73.929,"ex":[0.839,0.104],"ey":[0,-0.982],"piv":[[186.6,91.3],[189.8,89.3],[193.1,87.6],[196.6,86.2],[200.2,85],[203.9,84.2],[207.7,83.8],[211.6,83.6],[215.6,83.7],[219.5,84.1],[223.5,84.9],[227.5,86],[231.4,87.4]]},
-    "curl":{"x":196,"y":66,"w":274,"h":418,"c":9,"a0":221,"a1":96,"r":72.692,"ex":[0.914,-0.071],"ey":[0,-0.985],"piv":[[197.6,117.6]]}};
-  const HALF = [.7, .55, .4, .25, .1];
+  const GEO = {"leg":{"x":54,"y":90,"w":568,"h":382,"c":6,"a0":194,"a1":84,"r":72.308,"ex":[0.97,-0.071],"ey":[0,-0.956],"piv":[[120.7,137.8]]},
+    "row":{"x":120,"y":40,"w":484,"h":322,"c":6,"a0":198,"a1":310,"r":73.929,"ex":[0.839,0.104],"ey":[0,-0.982],"piv":[[186.6,91.3],[189.8,89.3],[193.1,87.6],[196.6,86.2],[200.2,85],[203.9,84.2],[207.7,83.8],[211.6,83.6],[215.6,83.7],[219.5,84.1],[223.5,84.9],[227.5,86],[231.4,87.4]]},
+    "curl":{"x":196,"y":66,"w":276,"h":406,"c":8,"a0":221,"a1":96,"r":72.692,"ex":[0.914,-0.071],"ey":[0,-0.985],"piv":[[197.6,117.6]]}};
+  const HALF = [.7, .4, .1];
   // Ablauf einer Übung: [von, bis, Dauer, halbe?, so weit kommt man in dieser Wiederholung]
   const STEPS = [[0, 0, 450], [0, 1, 1000], [1, 1, 220], [1, 0, 1250], [0, 0, 350, 1, HALF[0]]];
   HALF.forEach((h, i) => STEPS.push([0, h, 680, 1, h], [h, h, 120, 1, h], [h, 0, 360 + 640 * h, 1, h], [0, 0, i < HALF.length - 1 ? 180 : 900, 1, HALF[i + 1] || h]));
