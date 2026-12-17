@@ -1336,9 +1336,7 @@ function intro(only) {
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
       <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div></div>
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Schreib mir</b>
-      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>
-    <div class="qa"><b>Bugs oder Verbesserungen?</b>
-      <p>Fällt dir in der App ein Fehler auf oder hast du eine Idee, sag mir Bescheid.</p></div>`}`);
+      <p>Wenn etwas unklar ist oder nicht passt. Auch, wenn dir Bugs oder Verbesserungen für die App auffallen.</p></div>`}`);
 
   if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
   let i = 0;
