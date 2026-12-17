@@ -226,7 +226,8 @@ body.noscroll{overflow:hidden}
 #intro .mock .set.cur .chk{border-color:var(--gold);animation:ipulse 1.9s ease-out infinite}
 @keyframes ipulse{0%{box-shadow:0 0 0 0 rgba(242,193,78,.5)}70%,100%{box-shadow:0 0 0 9px rgba(242,193,78,0)}}
 #intro .mk{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#1d1500;font:700 10px/1 var(--sans);font-style:normal;letter-spacing:0;vertical-align:1px;margin-left:1px}
-#intro .qa p{text-wrap:balance}
+#intro .qa p{text-wrap:balance}#intro .lead{text-wrap:pretty}
+@media (max-height:700px){#intro .qa{padding:12px 14px!important;margin-top:10px!important}#intro .tmock{margin-bottom:12px}}
 #intro .qa .mk{width:22px;height:22px;font-size:12px;vertical-align:3px;margin:0 4px 0 0}
 #intro .qa .tag{font-size:15px;padding:5px 10px;vertical-align:3px;margin:0 2px 0 0}
 /* RIR-Skala */
@@ -407,9 +408,6 @@ button.rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap
 .htext b{color:#fff;font-weight:700}
 .techp .htext p+p{margin-top:12px}
 .techp .htext+.sets{margin-top:16px}
-#intro .techs .htext{padding:14px 16px}
-#intro .techs .htext p{font-size:16px;line-height:1.5;color:#c9d5ee}
-#intro .techs .htext p+p{margin-top:10px}
 /* RIR-Farben: 0 und 1 rot, 2 orange, ab 3 grün */
 .set .rir.r-hi,#rirs .r-hi b{color:#ff5f5f}
 .set .rir.r-mid,#rirs .r-mid b{color:#ff9f43}
@@ -576,7 +574,7 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .fi.wf i{font-style:normal;height:100%;width:100%;display:grid;place-items:center}
 .fi.wf i+i{color:#8fb6ff;box-shadow:inset 1.5px 0 0 #38549a}
 .techp .lset.hr{margin-bottom:0}
-.htext .nb{white-space:nowrap}
+.htext .nb,#intro .qa .nb{white-space:nowrap}
 /* Zielzeiten je Strecke beim Lauf */
 .wo-p{list-style:none;margin:14px 0 0;padding:0}
 .wo-p li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}

@@ -1197,10 +1197,9 @@ const TECH = [
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
-const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr geht.</p>
-  <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und wenn nötig mit etwas Schwung. Schluss ist, wenn gar nichts mehr geht.</p></div>`;
-const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
-const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
+const HALF_DO = `Geht keine volle Wiederholung mehr, mach direkt mit halben weiter. Nur im gedehnten Teil, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.`;
+const HALF_LOG = n => `Tippe im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.`;
+const halfText = n => `<div class="htext"><p><b>So machst du sie:</b> ${HALF_DO}</p><p><b>So trägst du sie ein:</b> ${HALF_LOG(n)}</p></div>`;
 const HEAVY = "<b>Ausnahme schwere Grundübungen:</b> Bis zum Versagen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> nur, wenn du einen Spotter dabeihast.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
@@ -1267,16 +1266,18 @@ function intro(only) {
         <p>War der Satz leichter oder härter, ändere die Zahl.</p></div>`);
   }
 
+  const halfOnly = techList.length === 1 && techList[0][0] === "Half-Reps" && !ss;
   if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
     <h2>Der letzte Satz.</h2>
-    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt. Dort trägst du auch ein, was du danach noch geschafft hast.</p>
+    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt.${halfOnly ? "" : " Dort trägst du auch ein, was du danach noch geschafft hast."}</p>
     ${techEx ? (() => { const [w, e, t, no] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
       return `<div class="mock ex tmock"><div class="top"><span class="num">${no}</span><div class="tt"><h3>${esc(e.n)}</h3>
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)} Wdh</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
           <span class="fi">20</span><span class="fi">${top}</span><span class="rir${rirCol(r[j])}">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
-    <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? halfText(techEx ? topRep(techEx[1].r) : 12) : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
-    ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
+    ${halfOnly ? `<div class="qa"><b>Half-Reps machen</b><p>${HALF_DO}</p></div>
+    <div class="qa"><b>Half-Reps eintragen</b><p>${HALF_LOG(techEx ? topRep(techEx[1].r) : 12)}</p></div>` : `<div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
+    ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`}`);
 
   if (workouts.length) {
     const kinds = new Set(workouts.map(([, e]) => e.m));
