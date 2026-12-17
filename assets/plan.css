@@ -130,6 +130,10 @@ details.more p{margin:0 0 10px;font-size:15px}
 #timer button{border:0;border-radius:11px;min-height:46px;padding:0 13px;font:600 15px var(--sans);background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
 #timer.end{background:#14835a}#timer.end .t small{color:#fff}#timer.end button{background:#fff;color:#0b4a33}
 #timer.end .tb i{background:#fff}
+/* Satzpause: rechts neben der Uhr steht, was als Nächstes kommt */
+#timer.nx .wrap{gap:14px}#timer.nx .t{display:flex;align-items:center;gap:14px}
+#timer.nx .t small{flex:1;min-width:0;white-space:normal}#timer.nx .t i{display:block;font:500 13px/1.2 var(--sans);font-style:normal;white-space:nowrap}
+#timer.nx .t b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px;font:700 17px/1.15 var(--cond);color:#fff}
 
 @media (max-width:380px){
  .wrap{padding:0 12px}
@@ -415,7 +419,7 @@ button.rir small{font:600 10px/1 var(--sans);color:var(--mut);white-space:nowrap
 button.rir{background:rgba(255,255,255,.045)}
 #rirs .ro .on{background:#0a1839;border-color:#fff}
 /* Tutorial „Wie schwer?“: wenig Volumen, voller Fokus */
-#intro .rirs .vol{font-size:15.5px;line-height:1.45;color:#c9d5ee;margin:4px 0 0}
+#intro .rirs .vol{font-size:15.5px;line-height:1.45;color:#c9d5ee;margin:10px 0 0}
 #intro .rirs .vol b{color:#fff}
 #hist .hclose{width:100%;margin-top:6px}
 /* Eigenes Zahlenfeld im Hantelbaaron-Stil */
@@ -426,7 +430,8 @@ button.rir{background:rgba(255,255,255,.045)}
 #pad button:active{background:rgba(255,255,255,.16)}
 #pad .fn{background:rgba(255,255,255,.1)}
 #pad svg{width:27px;height:27px}
-#pad .go,#pad .go:active{grid-column:4;grid-row:3/span 2;height:auto;background:#fff;color:var(--navy-d);font-size:20px}#pad .lang .go{grid-row:2/span 3}
+#pad .c1{grid-area:1/4}#pad .c2{grid-area:2/4}#pad .c2.lang{grid-row:2/span 2;height:auto}#pad .c3{grid-area:3/4}#pad [data-k="0"]{grid-area:4/2}
+#pad .go,#pad .go:active{grid-area:4/4;background:#fff;color:var(--navy-d);font-size:20px}
 #pad .go:active{filter:brightness(.85)}#pad .go svg{width:31px;height:31px}
 .set input.pf,.wres input.pf{outline:2px solid var(--gold);outline-offset:0;background:var(--card)}
 .set input.fresh,.wres input.fresh{color:var(--gold)}
@@ -565,8 +570,8 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .wh.h::after{content:"";position:absolute;left:75%;top:12px;bottom:12px;width:2px;margin-left:-1px;border-radius:1px;background:var(--gold);animation:caret 1s steps(1) infinite;opacity:0}
 .wh.h:has(.half:not(:placeholder-shown))::after{display:none}
 @keyframes caret{0%{opacity:1}50%{opacity:0}}
-#pad .vh{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:13px;background:rgba(255,255,255,.1)}#pad .vh button{height:auto;border-radius:10px;font-size:20px}
-#pad .vh .on,#pad .vh .on:active{background:#fff;color:var(--navy-d)}
+#pad .hb,#pad .hb:active{background:rgba(79,141,255,.14);color:#8fb6ff;font:700 17px/1 var(--cond);box-shadow:inset 0 0 0 1.5px var(--acc)}
+#pad .hb.on,#pad .hb.on:active{background:var(--acc);color:#fff}
 .pnote{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:11px 16px;border-radius:11px;background:#fff;color:var(--navy-d);font:600 15px/1 var(--sans);white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(3,10,26,.5);animation:pnote 1.6s ease both}
 @keyframes pnote{0%{opacity:0;transform:translate(-50%,8px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
 .fi.wf,#intro .mock .fi.wf{grid-template-columns:1fr 1fr;grid-auto-flow:column;place-content:stretch;padding:0;overflow:hidden}

@@ -66,7 +66,7 @@ const SOUND = false;
 /* Vibration am Pausenende. Android: navigator.vibrate, immer an. iPhone: Webseiten dürfen nicht vibrieren, nur eine Mitteilung löst es aus
    (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis, deshalb der Knopf).
    Seit 17.12.2026 zum Testen nur in Aarons Plan. Für alle: die Bedingung P.id entfernen. */
-const VIB = P.id === "aaron" && /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
+const VIB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
 let S = {}, ui = {w: 1, i: 0, date: ""};
 const k = (w, d) => w + "|" + d;
 function fromV1(old) { // altes Format: Einträge nach Position statt Name (Plan bis Dez. 2026)
@@ -322,15 +322,15 @@ function woBlocks(d) {
   return bl.map(b => `<div class="wo-b">${b.h ? `<div class="wo-bh">${esc(b.h)}</div>` : ""}<ul class="wo-l">${b.l.map(x => x.startsWith("—")
     ? `<li class="sep">${esc(x.replace(/^—\s*/, ""))}</li>` : `<li>${qty(x)}</li>`).join("")}</ul></div>`).join("");
 }
-/* Zielzeiten beim Lauf: s.zp = [[Strecke, Meter, von, bis], …] – so viele Sekunden schneller (+) oder langsamer (−) als im 5-km-Tempo, auf die ganze Strecke.
-   Steht die Zeit vom 5-km-Test drin, rechnet die App daraus die genauen Zeiten. */
+/* Zielzeiten beim Lauf: s.zk = [[Strecke, Meter, von, bis], …] – so viele Sekunden PRO KILOMETER schneller (+) oder langsamer (−) als im 5-km-Tempo.
+   Steht die Zeit vom 5-km-Test drin, rechnet die App daraus die genauen Zeiten für die Strecke. */
 function paceRows(w, d, e, s) {
-  if (!s.zp) return "";
-  const l = lastWorkout(w, d, e, "5-km-Test"), m = l && /^(\d{1,2}):([0-5]\d)$/.exec(String(l.c[0]).trim()), sec = m ? +m[1] * 60 + +m[2] : 0, k = sec >= 720 && sec <= 2700 ? sec / 5000 : 0;
-  return `<ul class="wo-p">${s.zp.map(([n, me, a, b]) => {
-    const lo = mmss(Math.round(me * k - Math.max(a, b))), hi = mmss(Math.round(me * k - Math.min(a, b)));
-    return `<li><b>${esc(n)}</b><span>${a || b ? `${Math.abs(a)}–${Math.abs(b)} Sek ${a > 0 ? "schneller" : "langsamer"}` : "genau im 5-km-Tempo"}</span>${k ? `<i>${lo === hi ? lo : lo + "–" + hi}</i>` : ""}</li>`; }).join("")}</ul>
-    <p class="wo-pn">Verglichen mit deinem 5-km-Tempo. ${k ? `Zeiten gerechnet aus deinem Test (${esc(String(l.c[0]).trim())}).` : "Nach dem 5-km-Test stehen hier deine genauen Zeiten."}</p>`;
+  if (!s.zk) return "";
+  const l = lastWorkout(w, d, e, "5-km-Test"), m = l && /^(\d{1,2}):([0-5]\d)$/.exec(String(l.c[0]).trim()), sec = m ? +m[1] * 60 + +m[2] : 0, k = sec >= 720 && sec <= 2700 ? sec / 5 : 0; // k = Sekunden pro Kilometer
+  return `<ul class="wo-p">${s.zk.map(([n, me, a, b]) => {
+    const lo = mmss(Math.round(me / 1000 * (k - Math.max(a, b)))), hi = mmss(Math.round(me / 1000 * (k - Math.min(a, b))));
+    return `<li><b>${esc(n)}</b><span>${a || b ? `${Math.abs(a)}–${Math.abs(b)} Sek/km ${a > 0 ? "schneller" : "langsamer"}` : "genau im 5-km-Tempo"}</span>${k ? `<i>${lo === hi ? lo : lo + "–" + hi}</i>` : ""}</li>`; }).join("")}</ul>
+    <p class="wo-pn">Verglichen mit deinem 5-km-Tempo${k ? ` (${mmss(Math.round(k))} pro km im Test). Rechts steht deine Zeit für die Strecke.` : ". Nach dem 5-km-Test stehen hier deine genauen Zeiten."}</p>`;
 }
 function renderWorkout(w, d, e, i) {
   const s = spec(w, e), c = cell(w, d, e.n, 0), lw = lastWorkout(w, d, e, s.n), tm = s.tm || {};
@@ -410,7 +410,7 @@ addEventListener("resize", fitNames);
 if (document.fonts) document.fonts.ready.then(fitNames);
 
 /* Half-Reps stehen mit im Wdh-Feld des letzten Satzes: „12 | 5“ = 12 volle, 5 halbe. Das Feld teilt sich erst, wenn man im Zahlenfeld auf
-   „H“ tippt, oder wenn schon welche drinstehen (grau = vom letzten Mal). Am PC ohne Zahlenfeld ist es immer geteilt.
+   „Half-Reps“ tippt, oder wenn schon welche drinstehen (grau = vom letzten Mal). Am PC ohne Zahlenfeld ist es immer geteilt.
    Gespeichert wie vorher in S[..].t = [["", halbe, "Half-Reps"]]. */
 const HALF_ALL = P.id === "aaron"; // Aarons eigener Plan: Half-Reps bei jedem Satz möglich, gespeichert in S[..].s[satz][4]
 const tHalf = t => t && t[0] && t[0][2] === "Half-Reps" ? t[0][1] || "" : "";
@@ -573,11 +573,14 @@ new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeF
    und wir blenden ein eigenes Feld ein. Freitext (WOD-/Lauf-Ergebnis, Notizen) behält die normale Tastatur. */
 const PAD = matchMedia("(pointer:coarse)").matches;
 /* Ergebnis bei Lauf und WOD: Art der Eingabe → Sondertaste im Zahlenfeld. Leer = Freitext (z. B. „lief gut“), dafür bleibt die normale Tastatur */
-const SEP = {zt: ":", pace: ":", rw: "+", km: ","}; // rd = nur Runden: reine Zahl. Skalierung gehört in die Notizen
+const SEP = {rw: "+", km: ","}; // rd = nur Runden: reine Zahl. Skalierung gehört in die Notizen
 function resKind(s) {
   const a = s.r || "Zeit", b = s.ph || "24:30";
   return /Notiz/.test(a) ? "" : /Runden \+/.test(a) ? "rw" : /Runden/.test(a) ? "rd" : /\d:\d\d \/km/.test(b) ? "pace" : /\d:\d\d/.test(b) ? "zt" : /\d km/.test(b) ? "km" : "";
 }
+/* Zeiten tippt man ohne Doppelpunkt: 123 → 1:23, 5534 → 55:34, 10234 → 1:02:34 */
+const TIME = {zt: 6, pace: 4}; // so viele Ziffern höchstens
+const asTime = z => z.length > 4 ? z.slice(0, -4) + ":" + z.slice(-4, -2) + ":" + z.slice(-2) : z.length > 2 ? z.slice(0, -2) + ":" + z.slice(-2) : z;
 const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, die erste Ziffer ersetzt ihn
 const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
 const isHalf = x => x.classList.contains("half");
@@ -615,9 +618,13 @@ function padRirSet(v) {
    Ist der Bildschirm dafür zu klein, zählt die Zeile, in die man gerade schreibt.
    Eigene Bewegung statt scrollBy("smooth"): iOS bricht die sonst ab, wenn sich die Seitenhöhe gerade ändert. */
 let padMove = 0;
-function padScroll() {
-  const h = pad.el.offsetHeight, sc = padScope(pad.inp), same = pad.card === sc.closest(".ex"); pad.card = sc.closest(".ex");
-  document.body.style.paddingBottom = h + 72 + "px"; // etwas Reserve, damit auch die letzte Übung hoch genug rutschen kann
+function padH() { // Höhe des Zahlenfelds beim Gewicht, auch wenn es gerade zu ist
+  const t = document.createElement("div"); t.id = "pad"; t.style.visibility = "hidden"; t.innerHTML = `<div class="pk">${"<button></button>".repeat(16)}</div>`;
+  document.body.appendChild(t); const h = t.offsetHeight; t.remove(); return h;
+}
+function padScroll(inp) { // inp = Übung nur schon passend hinschieben (nach dem letzten Haken der vorigen), das Zahlenfeld bleibt zu
+  const h = inp ? padH() : pad.el.offsetHeight, sc = padScope(inp || pad.inp), same = !inp && pad.card === sc.closest(".ex"); if (!inp) pad.card = sc.closest(".ex");
+  if (!inp) document.body.style.paddingBottom = h + 72 + "px"; // etwas Reserve, damit auch die letzte Übung hoch genug rutschen kann
   const from = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
   const lim = innerHeight - h - 8, // Karten haben 12 px Abstand: so ist die nächste Übung ganz hinter dem Zahlenfeld, auch wenn die RIR-Reihe dazukommt oder wegfällt
     top = Math.max(8, parseFloat(getComputedStyle(document.querySelector(".hd")).paddingTop) - 8); // top = unter der Statusleiste
@@ -632,8 +639,8 @@ function padScroll() {
   const id = ++padMove, t0 = performance.now();
   if (Math.abs(to - from) < 2) return;
   const step = now => {
-    if (id !== padMove || !pad.el) return;
-    const p = Math.min(1, Math.max(0, (now - t0) / (same ? 140 : 220)));
+    if (id !== padMove || (!inp && !pad.el)) return;
+    const p = Math.min(1, Math.max(0, (now - t0) / (inp ? 380 : same ? 140 : 220)));
     window.scrollTo(0, from + (to - from) * (1 - Math.pow(1 - p, 3)));
     if (p < 1) requestAnimationFrame(step);
   };
@@ -644,7 +651,6 @@ function padScroll() {
 function padTidy() {
   const x = pad.inp, k = x && x.dataset.res; if (!x || !x.value || (!k && !/,$/.test(x.value))) return; // Gewicht „102,“ → 102
   let v = x.value.replace(/\s*\+\s*$/, "").replace(/[:,]$/, "");
-  if (SEP[k] === ":" && /^\d{3,6}$/.test(v)) v = v.replace(/(\d\d)$/, ":$1").replace(/(\d)(\d\d:)/, (m, a, b, i, t) => t.length > 5 ? a + ":" + b : m);
   if (k === "km" && /^[\d,]+$/.test(v)) v += " km";
   if (k === "pace" && /^\d+:\d\d$/.test(v)) v += " /km";
   if (v !== x.value) { x.value = v; x.dispatchEvent(new Event("input", {bubbles: true})); }
@@ -669,7 +675,6 @@ function openPad(x) {
       const b = ev.target.closest("button"); if (!b) return;
       if (b.dataset.r) return padRirSet(b.dataset.r);
       if (b.dataset.a === "half") { const i = pad.inp; return openPad(i.closest(".wh").querySelector(isHalf(i) ? "input:not(.half)" : ".half")); }
-      if (b.dataset.a === "none") return; // V oder H ist schon gewählt
       if (b.dataset.a === "rir") return intro("rirs"); // Erklärung öffnen, Zahlenfeld bleibt dahinter offen
       if (b.dataset.k) { if (!b.dataset.t) padKey(b.dataset.k); delete b.dataset.t; return; } // ohne Zeigergerät (Vorlesefunktion)
       b.dataset.a === "go" ? padGo() : closePad();
@@ -680,14 +685,14 @@ function openPad(x) {
   pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh); padWh(x, true);
   const kg = x.dataset.pad === "kg", nx = padNext(x), ck = !nx && padChk(x), sep = SEP[x.dataset.res], hf = isHalf(x);
   const n = v => `<button data-k="${v}">${v}</button>`, ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  // Rechte Spalte von oben: schließen, Umschalter V/H (volle/halbe Wdh) oder Sondertaste, darunter der große Haken
-  const mid = x.closest(".wh") ? `<div class="vh" role="group" aria-label="Welche Wiederholungen">${[["V", "Volle Wiederholungen", !hf], ["H", "Half-Reps", hf]].map(([l, a, on]) => `<button data-a="${on ? "none" : "half"}" class="${on ? "on" : ""}" aria-label="${a}" aria-pressed="${on}">${l}</button>`).join("")}</div>`
-    : sep ? `<button class="fn sep" data-k="${sep}" aria-label="${{":": "Doppelpunkt", "+": "plus", ",": "Komma"}[sep] || sep}">${sep}</button>` : "";
-  pad.el.innerHTML = `${padRir(x) ? `<div class="pr">${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}"><i>${v}</i></button>`).join("")}<button class="q" data-a="rir" aria-label="Was bedeutet RIR?"><i>?</i></button></div>` : ""}<div class="pk${mid ? "" : " lang"}">
-    ${n(1)}${n(2)}${n(3)}<button class="fn" data-a="close" aria-label="Zahlenfeld schließen">${ic("M4 3.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5zM6.5 7.2h.01M10.2 7.2h.01M13.8 7.2h.01M17.5 7.2h.01M8 10.9h8M9 18.2l3 3 3-3")}</button>
-    ${n(4)}${n(5)}${n(6)}${mid}
-    ${n(7)}${n(8)}${n(9)}<button class="go" data-a="go"${nx ? ">Weiter" : ` aria-label="${ck ? "Fertig und abhaken" : "Fertig"}">${ICON.check}`}</button>
-    ${kg ? `<button data-k="," aria-label="Komma">,</button>` : "<span></span>"}${n(0)}<button data-k="del" aria-label="Löschen">${ic("M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5")}</button></div>`;
+  // Rechte Spalte von oben: schließen, löschen, Sondertaste (Komma, plus oder Half-Reps), weiter. Ohne Sondertaste ist „löschen“ doppelt so hoch
+  const key = v => `<button class="fn c3 sep" data-k="${v}" aria-label="${v === "+" ? "plus" : "Komma"}">${v}</button>`;
+  const mid = x.closest(".wh") ? `<button class="c3 hb${hf ? " on" : ""}" data-a="half" aria-pressed="${hf}">Half-Reps</button>` : kg ? key(",") : sep ? key(sep) : "";
+  pad.el.innerHTML = `${padRir(x) ? `<div class="pr">${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}"><i>${v}</i></button>`).join("")}<button class="q" data-a="rir" aria-label="Was bedeutet RIR?"><i>?</i></button></div>` : ""}<div class="pk">
+    ${n(1)}${n(2)}${n(3)}<button class="fn c1" data-a="close" aria-label="Zahlenfeld schließen">${ic("M4 3.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5zM6.5 7.2h.01M10.2 7.2h.01M13.8 7.2h.01M17.5 7.2h.01M8 10.9h8M9 18.2l3 3 3-3")}</button>
+    ${n(4)}${n(5)}${n(6)}<button class="fn c2${mid ? "" : " lang"}" data-k="del" aria-label="Löschen">${ic("M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5")}</button>
+    ${n(7)}${n(8)}${n(9)}${mid}
+    ${n(0)}<button class="go" data-a="go"${nx ? ">Weiter" : ` aria-label="${ck ? "Fertig und abhaken" : "Fertig"}">${ICON.check}`}</button></div>`;
   padRirMark();
   padScroll();
   if (isHalf(x)) padNote("Jetzt Half-Reps eintragen");
@@ -698,7 +703,8 @@ function padKey(key) {
   const at = x.getBoundingClientRect(); if (at.top < 0 || at.bottom > pad.el.getBoundingClientRect().top) padScroll(); // weggescrollt und weitergetippt → zurück zum Feld
   const kg = x.dataset.pad === "kg", ten = !!x.closest(".wres") && !x.dataset.res; let v = x.value;
   const res = x.dataset.res === "rd" ? "" : x.dataset.res;
-  if (key === "del") v = pad.fresh ? "" : res ? v.replace(/( \+ | \/km| km|.)$/, "") : v.slice(0, -1);
+  if (key === "del") v = pad.fresh ? "" : TIME[res] ? asTime(v.replace(/\D/g, "").slice(0, -1)) : res ? v.replace(/( \+ | \/km| km|.)$/, "") : v.slice(0, -1);
+  else if (TIME[res]) { const z = pad.fresh ? "" : v.replace(/\D/g, ""); if (!/^\d$/.test(key) || z.length >= TIME[res]) return; v = asTime(z + key); }
   else if (res) {
     const sep = SEP[res]; if (pad.fresh) v = "";
     if (key === sep) { if (!v || /[:,+] ?$/.test(v) || (v.split(sep).length > (sep === ":" ? 2 : 1))) return; v += sep === "+" ? " + " : sep; }
@@ -808,8 +814,11 @@ $("view").addEventListener("click", ev => {
     if (now && !c.dataset.wo) {
       const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
       const [ok, tot] = progress(ui.w, d);
-      if (r && ok < tot) startTimer(+r.dataset.rest, r.dataset.name);
+      const at = {w: ui.w, i: ui.i, x: +c.dataset.i}, nx = ok < tot && nextSet(at);
+      if (r && ok < tot) startTimer(+r.dataset.rest, r.dataset.name, "", 0, at);
+      if (PAD && nx && nx.x !== at.x) { const t = $("view").querySelectorAll(".ex")[nx.x], inp = t && t.querySelector(`[data-f="0"][data-j="${nx.j}"]`); if (inp) padScroll(inp); } // Übung fertig → nächste steht schon richtig
     }
+    if (!now) restNew();
     return;
   }
   const alt = ev.target.closest(".alt");
@@ -818,10 +827,10 @@ $("view").addEventListener("click", ev => {
     S[key] = S[key] || {}; const en = S[key][name] = S[key][name] || {s: []};
     if (v === name) delete en.v; else en.v = v;
     S._alt = S._alt || {}; if (v === name) delete S._alt[name]; else S._alt[name] = v; // auch für alle weiteren Einheiten
-    save(true); const y = window.scrollY; render(); window.scrollTo({top: y});
+    save(true); const y = window.scrollY; render(); window.scrollTo({top: y}); restNew();
     return;
   }
-  const r = ev.target.closest(".rest"); if (r) startTimer(+r.dataset.rest, r.dataset.name);
+  const r = ev.target.closest(".rest"); if (r) startTimer(+r.dataset.rest, r.dataset.name, "", 0, {w: ui.w, i: ui.i, x: [...$("view").querySelectorAll(".ex")].indexOf(r.closest(".ex"))});
   const wt = ev.target.closest(".wo-t");
   if (wt) { // WOD: erst 10 Sek Countdown, beim Fortsetzen geht es sofort weiter
     const d = wt.dataset, o = {key: k(ui.w, sched[ui.i][1]), e: d.e, name: d.name, down: +d.tdown || 0, cap: +d.tup || 0};
@@ -1037,15 +1046,29 @@ function woRestore() { // nach dem Neuladen: läuft weiter, angehaltene oder abg
   if (!x.p && sec < max) return woStart(x.o, sec);
   woKeep(); if (x.p || x.o.down) { woSave(x.o, Math.min(sec, max)); reRender(); }
 }
-let restName = "";
-function startTimer(sec, name, what, from) {
+let restName = "", restAt = null; // restAt = {w, i, x}: Woche, Tag und Übung, zu der die Pause gehört
+/* Welcher Satz kommt als Nächstes? Erst die Übung selbst (Supersatz: im Wechsel mit dem Partner), dann die nächste mit offenen Sätzen */
+function nextSet(r) {
+  const d = sched[r.i] && sched[r.i][1], l = d ? exs(r.w, d) : [], e = l[r.x]; if (!e) return null;
+  const open = x => { for (let j = 0; !l[x].m && j < nSets(r.w, l[x]); j++) if (!cell(r.w, d, l[x].n, j)[2]) return j; return -1; };
+  const pair = !e.ss ? [r.x] : [r.x - 1, r.x, r.x + 1].filter(x => l[x] && l[x].ss === e.ss), o = pair.filter(x => open(x) >= 0).sort((a, b) => open(a) - open(b) || a - b);
+  for (let k = 1; !o.length && k < l.length; k++) { const x = (r.x + k) % l.length; if (open(x) >= 0) o.push(x); }
+  return o.length ? {x: o[0], j: open(o[0]), of: nSets(r.w, l[o[0]]), n: shown(r.w, d, l[o[0]])} : null;
+}
+function restShow() { // neben der Uhr: was als Nächstes kommt
+  const n = restAt && nextSet(restAt), end = $("timer").classList.contains("end"); $("timer").classList.toggle("nx", !!n);
+  if (n) $("tl").innerHTML = `<i>${end ? "Jetzt" : "Als Nächstes"} · Satz ${n.j + 1} von ${n.of}</i><b>${esc(n.n)}</b>`; else $("tl").textContent = end ? "Weiter!" : "Pause · " + restName;
+}
+function restPush() { const n = restAt && nextSet(restAt); n ? pushPlan(tEnd, n.n, `Weiter geht's mit Satz ${n.j + 1} von ${n.of}.`) : pushPlan(tEnd, "Weiter geht's", "Die Pause ist vorbei."); }
+function restNew() { if (restAt && !tUp && !pre && timerRunning()) { restShow(); restPush(); } } // Alternative gewählt oder Haken entfernt, während die Pause läuft
+function startTimer(sec, name, what, from, at) {
   if (what !== "WOD") woStop();
   restName = name; unlockAudio(); tUp = null; $("tstop").textContent = "Fertig";
-  tLen = sec; tEnd = Date.now() + (sec - (from || 0)) * 1000; $("tl").textContent = what === "WOD" ? name : (what || "Pause") + " · " + name; tName = what === "WOD" ? name : "";
+  tLen = sec; tEnd = Date.now() + (sec - (from || 0)) * 1000; restAt = what === "WOD" ? null : at || null; $("tl").textContent = name; tName = what === "WOD" ? name : "";
   paused = null; $("tpause").textContent = "Pause";
-  $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+  $("timer").className = what === "WOD" ? "show wod" : "show"; if (what !== "WOD") restShow(); runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
   planBeep(sec - (from || 0));
-  what === "WOD" ? pushPlan(tEnd, "Zeit ist um", name) : pushPlan(tEnd, "Weiter geht's", "Die Pause ist vorbei.");
+  what === "WOD" ? pushPlan(tEnd, "Zeit ist um", name) : restPush();
 }
 function startWatch(cap, name, e, from) {
   unlockAudio(); tUp = {start: Date.now() - (from || 0) * 1000, cap, e, name, capped: !!cap && from >= cap}; $("tstop").textContent = "Stopp";
@@ -1062,7 +1085,7 @@ function tickUp() {
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   const v = mmss(s), n = $("tt").firstChild; if (n.nodeValue !== v) n.nodeValue = v;
-  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; runBar(); $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; if (Date.now() - tEnd < 2000) beep(); else cancelPlanned(); // längst vorbei (App war im Hintergrund) → kein Ton mehr
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; runBar(); if (tName) $("tl").textContent = "Zeit ist um"; else restShow(); if (Date.now() - tEnd < 2000) beep(); else cancelPlanned(); // längst vorbei (App war im Hintergrund) → kein Ton mehr
     if (!tName) { const end = tEnd; setTimeout(() => { if (tEnd === end && $("timer").classList.contains("end")) $("tstop").click(); }, 4000); } } // Satzpause: „Weiter!“ steht 4 Sekunden da, dann geht die Leiste von selbst zu. Beim Workout bleibt sie stehen
 }
 /* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
@@ -1150,9 +1173,9 @@ const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
 const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr geht.</p>
   <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
-const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld von <b>V</b> (volle) auf <b>H</b> (halbe) umschalten. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
+const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
 const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
-const HEAVY = "<b>Ausnahme:</b> Bei schweren Übungen wie Kniebeugen und Bankdrücken machst du Half-Reps nur, wenn du einen Spotter hast. Sonst ist Schluss, wenn keine volle mehr geht.";
+const HEAVY = "<b>Ausnahme schwere Grundübungen</b> (Kniebeuge, Schrägbankdrücken, Beinpresse, Ausfallschritte): Schluss, wenn keine mehr geht. Failen musst du zur Sicherheit nicht, Half-Reps nur mit Spotter.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
@@ -1201,10 +1224,11 @@ function intro(only) {
       <div class="scale">${[
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
-        [1, "Sehr hart", "Eine ginge noch, mehr nicht."],
-        [0, "Alles", "Es geht keine mehr."]
+        [1, "Sehr hart", "Du hörst eine Wiederholung vor dem Failen auf."],
+        [0, "Failen", "Du versuchst noch eine und schaffst sie nicht mehr." + (HALF_ALL ? " Dann direkt Half-Reps." : techList.some(([t]) => t === "Half-Reps") ? " Dann Half-Reps, wenn sie dabeistehen." : "")]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
-      <p class="vol"><b>Wenig Sätze, dafür zählt jeder.</b> Der Plan hat bewusst wenig Volumen. Geh jeden Satz mit vollem Fokus an. Bei RIR 1 und 0 muss es ein Kampf sein.</p></div>`);
+      <p class="vol"><b>Bei RIR 0 wirklich noch eine versuchen,</b> auch wenn du glaubst, dass sie nicht mehr geht. Der Plan hat wenig Sätze, dafür zählt jeder.</p>
+      <p class="vol">${HEAVY}</p></div>`);
     slides.push(`<div class="k">Training eintragen</div>
       <h2>Satz für Satz.</h2>
       <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ KG</span> <i class="mk">4</i></h3>
@@ -1249,7 +1273,9 @@ function intro(only) {
       <p>${workouts.length ? "Sie stehen unter jeder Übung und jedem Workout. Bei Übungen findest du dort auch Alternativen." : "Sie stehen unter jeder Übung, zusammen mit den Alternativen."}</p></div>
     <div class="qa"><b>Tutorial nochmal ansehen</b>
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
-      <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div></div>
+      <div class="qb${SOUND || VIB ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}${VIB ? "<span>Alarm</span>" : ""}</div></div>
+    ${VIB ? `<div class="qa"><b>Alarm am Ende der Pause</b>
+      <p>Schalte unten „Alarm“ ein. Dann meldet sich dein Handy, wenn es weitergeht, auch gesperrt.</p></div>` : ""}
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
       <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
@@ -1350,7 +1376,7 @@ function techPage(tapped) {
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
     <div class="tpb"><div class="tpi">${list.map(x => { const big = hit(x) || list.length === 1; // ausführlich nur die angetippte Technik
       return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? halfText(12) : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
-    ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Eine ginge noch, mehr nicht. Schon das ist sehr hart.</span><b>0</b><span>Es geht keine volle mehr.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
+    ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Du hörst eine Wiederholung vor dem Failen auf.</span><b>0</b><span>Du versuchst noch eine und schaffst sie nicht mehr. Dann direkt Half-Reps.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
   const fitTech = () => { // so weit verkleinern, bis alles auf den Bildschirm passt
     const box = el.querySelector(".tpb"), inn = el.querySelector(".tpi");
     for (let z = 1; z >= .55; z -= .02) {
@@ -1387,7 +1413,7 @@ let gone = 0, lastT = 0;
 const LAST_KEY = "hb-" + P.id + "-last";
 function leave() {
   if (gone < 0) return; // Neustart nach langer Pause: alte Stelle nicht wieder merken
-  const rest = timerRunning() && !tUp && !pre && !wo && tEnd > Date.now() ? {end: tEnd, len: tLen, name: restName} : null;
+  const rest = timerRunning() && !tUp && !pre && !wo && tEnd > Date.now() ? {end: tEnd, len: tLen, name: restName, at: restAt} : null;
   try { localStorage.setItem(LAST_KEY, JSON.stringify({t: Date.now(), w: ui.w, i: ui.i, y: window.scrollY, rest})); } catch (e) {}
 }
 addEventListener("pagehide", leave);
@@ -1406,7 +1432,7 @@ lastT = (last && last.t) || 0;
 if (last && !(Date.now() - last.t < KEEP() && last.w >= 1 && last.w <= W && sched[last.i])) last = null;
 goNext(); if (last) { ui.w = last.w; ui.i = last.i; }
 save(); render(); woRestore();
-if (last && last.rest && last.rest.end > Date.now() + 1000 && !wo) startTimer(last.rest.len, last.rest.name, "", last.rest.len - (last.rest.end - Date.now()) / 1000);
+if (last && last.rest && last.rest.end > Date.now() + 1000 && !wo) startTimer(last.rest.len, last.rest.name, "", last.rest.len - (last.rest.end - Date.now()) / 1000, last.rest.at);
 runFloat();
 try { history.scrollRestoration = "manual"; } catch (e) {} // sonst springt der Browser selbst an die alte Stelle
 const y0 = (last && last.y) || 0; window.scrollTo(0, y0); requestAnimationFrame(() => window.scrollTo(0, y0));
