@@ -1201,7 +1201,7 @@ const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine me
   <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und wenn nötig mit etwas Schwung. Schluss ist, wenn gar nichts mehr geht.</p></div>`;
 const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
 const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
-const HEAVY = "<b>Ausnahme schwere Grundübungen</b> (Kniebeuge, Schrägbankdrücken, Beinpresse): Schluss, wenn keine mehr geht. Failen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> bei den Grundübungen nur, wenn du einen Spotter dabeihast.";
+const HEAVY = "<b>Ausnahme schwere Grundübungen:</b> Failen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> nur, wenn du einen Spotter dabeihast.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
