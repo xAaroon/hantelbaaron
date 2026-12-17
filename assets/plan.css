@@ -273,7 +273,7 @@ body.noscroll{overflow:hidden}
 @media (max-width:370px){#intro h2{font-size:40px}#intro .lead{font-size:16px}#intro .sd .dn{font-size:11px}#intro .pair{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#intro,#intro .pane{animation:none!important}#intro .mock .set.cur .chk{animation:none}}
 @media (min-width:640px){#intro .sl{margin:0 -28px;padding:20px 28px 12px}}
-#intro .cmp{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+#intro .cmp{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 #intro .cmp li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(242,193,78,.08)}
 #intro .cmp b{font:700 17px/1.1 var(--cond);white-space:nowrap}
 #intro .cmp span{font:600 14px/1.2 var(--sans);color:var(--gold);white-space:nowrap}

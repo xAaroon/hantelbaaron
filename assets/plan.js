@@ -1301,7 +1301,7 @@ function intro(only) {
       <div class="qb${SOUND || VIB ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}${VIB ? "<span>Vibration</span>" : ""}</div></div>
     ${VIB ? `<div class="qa"><b>Vibration am Ende der Pause</b>
       <p>Schalte unten „Vibration“ ein. Dann meldet sich dein Handy, wenn es weitergeht.</p></div>` : ""}
-    ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
+    ${P.id === "aaron" ? "" : `<div class="qa"><b>Schreib mir</b>
       <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
   if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
