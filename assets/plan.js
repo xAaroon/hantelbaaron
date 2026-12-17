@@ -1257,16 +1257,14 @@ function intro(only) {
       <p class="vol">${HEAVY}</p></div>`);
     slides.push(`<div class="k">Training eintragen</div>
       <h2>Satz für Satz.</h2>
-      <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ KG</span> <i class="mk">4</i></h3>
+      <div class="mock ex"><div class="top"><span class="num">1</span><div class="tt"><h3>${esc(ex0.n)} <span class="tag up">↑ KG</span> <i class="mk">1</i></h3>
         <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)} Wdh</b>${wuLabel(ex0)}</div></div></div>
-        <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span><i class="mk">3</i></span></div>
+        <div class="sets"><div class="sh"><span>Satz</span><span>kg</span><span>Wdh</span><span style="white-space:nowrap">RIR <i class="mk">2</i></span><span></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
-      <ol class="legend">
-        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b></p></li>
-        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, ändere sie.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> ${SOUND ? "Die Pausenuhr startet von selbst und piept, wenn's weitergeht." : "Die Pausenuhr startet von selbst und wird grün, wenn's weitergeht."}</p></li>
-        <li><i class="mk">4</i><p><b>Steht „↑ KG“ neben der Übung, nimm mehr Gewicht.</b> Bei Oberkörper 1–2,5&nbsp;kg und bei Beinen 2,5–5&nbsp;kg.</p></li>
-      </ol>`);
+      <div class="qa"><b><i class="mk">1</i> „↑ KG“ heißt: mehr Gewicht</b>
+        <p>Bei Oberkörper 1–2,5&nbsp;kg und bei Beinen 2,5–5&nbsp;kg.</p></div>
+      <div class="qa"><b><i class="mk">2</i> RIR ist das Ziel für den Satz</b>
+        <p>War der Satz leichter oder härter, ändere die Zahl.</p></div>`);
   }
 
   if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>

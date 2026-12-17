@@ -226,11 +226,8 @@ body.noscroll{overflow:hidden}
 #intro .mock .set.cur .chk{border-color:var(--gold);animation:ipulse 1.9s ease-out infinite}
 @keyframes ipulse{0%{box-shadow:0 0 0 0 rgba(242,193,78,.5)}70%,100%{box-shadow:0 0 0 9px rgba(242,193,78,0)}}
 #intro .mk{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#1d1500;font:700 10px/1 var(--sans);font-style:normal;letter-spacing:0;vertical-align:1px;margin-left:1px}
-#intro .legend{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-#intro .legend li{display:grid;grid-template-columns:22px 1fr;gap:12px}
-#intro .legend .mk{width:22px;height:22px;font-size:12px;margin-top:1px}
-#intro .legend p{font-size:15px;line-height:1.45;color:var(--mut)}
-#intro .legend b{color:var(--ink);font-weight:600}
+#intro .qa p{text-wrap:balance}
+#intro .qa .mk{width:22px;height:22px;font-size:12px;vertical-align:3px;margin:0 4px 0 0}
 /* RIR-Skala */
 #intro .scale{display:grid;gap:6px;margin-bottom:18px}
 #intro .sc{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:12px 14px 12px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);--c:var(--acc)}
