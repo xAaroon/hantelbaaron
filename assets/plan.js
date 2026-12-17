@@ -1198,7 +1198,7 @@ const TECH = [
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
 const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr geht.</p>
-  <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
+  <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und wenn nötig mit etwas Schwung. Schluss ist, wenn gar nichts mehr geht.</p></div>`;
 const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
 const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
 const HEAVY = "<b>Ausnahme schwere Grundübungen</b> (Kniebeuge, Schrägbankdrücken, Beinpresse, Ausfallschritte): Schluss, wenn keine mehr geht. Failen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> nur, wenn du einen Spotter dabeihast.";
@@ -1263,9 +1263,9 @@ function intro(only) {
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
         <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
-        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, tipp auf die Zahl und ändere sie.</p></li>
+        <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, ändere sie.</p></li>
         <li><i class="mk">3</i><p><b>Haken setzen.</b> ${SOUND ? "Die Pausenuhr startet von selbst und piept, wenn's weitergeht." : "Die Pausenuhr startet von selbst und wird grün, wenn's weitergeht."} Beim ersten Haken startet auch die Trainingszeit.</p></li>
-        <li><i class="mk">4</i><p><b>Steht „↑ KG“ neben der Übung, nimm mehr Gewicht.</b> Oberkörper 1–2,5&nbsp;kg, Beine 2,5–5&nbsp;kg. Du hast letztes Mal überall das obere Ende geschafft.</p></li>
+        <li><i class="mk">4</i><p><b>Steht „↑ KG“ neben der Übung, nimm mehr Gewicht.</b> Bei Oberkörper 1–2,5&nbsp;kg und bei Beinen 2,5–5&nbsp;kg.</p></li>
       </ol>`);
   }
 
@@ -1301,7 +1301,7 @@ function intro(only) {
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
       <div class="qb${SOUND || VIB ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}${VIB ? "<span>Vibration</span>" : ""}</div></div>
     ${VIB ? `<div class="qa"><b>Vibration am Ende der Pause</b>
-      <p>Schalte unten „Vibration“ ein. Dann meldet sich dein Handy, wenn es weitergeht, auch gesperrt.</p></div>` : ""}
+      <p>Schalte unten „Vibration“ ein. Dann meldet sich dein Handy, wenn es weitergeht.</p></div>` : ""}
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
       <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
