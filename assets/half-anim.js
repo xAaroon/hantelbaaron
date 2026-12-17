@@ -1,13 +1,13 @@
 /* Half-Reps als Bewegung: drei Übungen (Beinbeugen, Rudern, Bizeps-Curls) in Dauerschleife mit eigener 3D-Figur.
-   Die Figur liegt als Einzelbilder in assets/half: *-fest.webp = was sich nicht bewegt, *.webp = 49 Stellungen von gedehnt (0 %) bis ganz oben (100 %).
+   Die Figur liegt als Einzelbilder in assets/half: *-fest.webp = was sich nicht bewegt, *.webp = 41 Stellungen von gedehnt (0 %) bis ganz oben (100 %).
    Erst eine volle Wiederholung, dann halbe im gedehnten Teil, die immer kürzer werden (HALF), bis nichts mehr geht.
    Aufruf: halfAnim(element). Läuft nur, solange das Element auf der Seite ist. */
 (() => {
-  const N = 49, DIR = "/assets/half/", VER = "?v=2", EX = [["leg", "Beinbeugen"], ["row", "Rudern"], ["curl", "Bizeps-Curls"]];
+  const N = 41, DIR = "/assets/half/", VER = "?v=3", EX = [["leg", "Beinbeugen"], ["row", "Rudern"], ["curl", "Bizeps-Curls"]];
   // Lage der Bilder und des Fächers: piv = Drehpunkt, a0/a1 = Winkel gedehnt/oben, r = Größe, ex/ey = Blickrichtung der Kamera
-  const GEO = {"leg":{"x":54,"y":90,"w":568,"h":382,"c":6,"a0":194,"a1":84,"r":72.308,"ex":[0.97,-0.071],"ey":[0,-0.956],"piv":[[120.7,137.8]]},
-    "row":{"x":120,"y":40,"w":484,"h":322,"c":6,"a0":198,"a1":310,"r":73.929,"ex":[0.839,0.104],"ey":[0,-0.982],"piv":[[186.6,91.3],[189.8,89.3],[193.1,87.6],[196.6,86.2],[200.2,85],[203.9,84.2],[207.7,83.8],[211.6,83.6],[215.6,83.7],[219.5,84.1],[223.5,84.9],[227.5,86],[231.4,87.4]]},
-    "curl":{"x":196,"y":66,"w":276,"h":406,"c":8,"a0":221,"a1":96,"r":72.692,"ex":[0.914,-0.071],"ey":[0,-0.985],"piv":[[197.6,117.6]]}};
+  const GEO = {"leg":{"x":62,"y":106,"w":390,"h":492,"c":7,"a0":194,"a1":84,"r":68.226,"ex":[0.961,-0.09],"ey":[0,-0.946],"piv":[[124.7,141]]},
+    "row":{"x":150,"y":66,"w":588,"h":364,"c":5,"a0":199,"a1":308,"r":69.828,"ex":[0.839,0.104],"ey":[0,-0.982],"piv":[[193.6,95.5],[197.3,92.4],[201.4,89.8],[205.9,87.6],[210.8,85.9],[215.9,84.8],[221.2,84.2],[226.7,84.1],[232.3,84.6],[237.9,85.6],[243.6,87.1]]},
+    "curl":{"x":242,"y":94,"w":368,"h":502,"c":7,"a0":222,"a1":113,"r":66.903,"ex":[0.946,-0.057],"ey":[0,-0.985],"piv":[[183.9,114.1]]}};
   const HALF = [.7, .4, .1];
   // Ablauf einer Übung: [von, bis, Dauer, halbe?, so weit kommt man in dieser Wiederholung]
   const STEPS = [[0, 0, 450], [0, 1, 1000], [1, 1, 220], [1, 0, 1250], [0, 0, 350, 1, HALF[0]]];
@@ -30,7 +30,7 @@
   window.halfAnim = (el, opt = {}) => {
     el.classList.add("ha");
     el.innerHTML = `<div class="ha-top"><span class="ha-l"></span><b class="ha-p"></b></div>
-      <div class="ha-st" role="img" aria-label="Erst eine volle Wiederholung, dann halbe Wiederholungen im gedehnten Teil, die immer kürzer werden"><canvas width="720" height="484"></canvas>
+      <div class="ha-st" role="img" aria-label="Erst eine volle Wiederholung, dann halbe Wiederholungen im gedehnten Teil, die immer kürzer werden"><canvas width="900" height="605"></canvas>
       <svg viewBox="0 0 360 242" aria-hidden="true"><defs><pattern id="ha-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(255,255,255,.10)"/><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(255,255,255,.34)" stroke-width="1.4"/></pattern></defs>
         <path class="ha-all" fill="url(#ha-h)"/><path class="ha-rim"/><path class="ha-low"/><path class="ha-now"/><path class="ha-arc"/><path class="ha-lim"/></svg></div>
       <div class="ha-tabs" role="tablist">${EX.map((e, i) => `<button type="button" role="tab" data-ha="${i}"><i></i><span>${e[1]}</span></button>`).join("")}</div>`;
@@ -41,7 +41,7 @@
       const g = GEO[EX[cur][0]], s = state(t), c = pivot(g, s.p), top = s.half ? s.lim : 1;
       if (im) {
         const x = s.p * (N - 1), i = Math.floor(x), k = x - i, put = n => cx.drawImage(im[1], (n % g.c) * g.w, Math.floor(n / g.c) * g.h, g.w, g.h, g.x, g.y, g.w, g.h);
-        cx.clearRect(0, 0, 720, 484); cx.drawImage(im[0], 0, 0); put(i);
+        cx.clearRect(0, 0, 900, 605); cx.drawImage(im[0], 0, 0); put(i);
         if (k > .02 && i < N - 1) { cx.globalAlpha = k; put(i + 1); cx.globalAlpha = 1; } // zwischen zwei Bildern weich überblenden
       }
       P.all.setAttribute("d", pie(g, c, 0, 1)); P.rim.setAttribute("d", "M" + arc(g, c, 0, 1, g.r));
@@ -54,7 +54,7 @@
     const open = i => {
       cur = i; t = 0; const id = EX[i][0]; im = null; el.classList.add("ha-w");
       tabs.forEach((b, j) => { b.setAttribute("aria-selected", j === i); b.firstElementChild.style.transform = "scaleX(0)"; });
-      return load(id).then(x => { if (cur !== i) return; im = x; last = 0; el.classList.remove("ha-w"); draw(); load(EX[(i + 1) % EX.length][0]).catch(() => {}); }).catch(() => {});
+      return load(id).then(x => { if (cur !== i) return; im = x; last = 0; el.classList.remove("ha-w"); draw(); const nx = EX[(i + 1) % EX.length][0]; Object.keys(pics).forEach(k => { if (k !== id && k !== nx) delete pics[k]; }); load(nx).catch(() => {}); }).catch(() => {});
     };
     const step = now => {
       if (!el.isConnected) return;
