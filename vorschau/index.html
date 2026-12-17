@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de" style="background:#07122a">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="hb-version" content="184">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Vorschau Half-Reps · Hantelbaaron</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07122a">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/assets/base.css?v=184">
+<link rel="stylesheet" href="/assets/plan.css?v=184">
+<!-- Entwurf: neue Tutorial-Seite „Half-Reps“ mit Animation. Noch nicht in der App. -->
+<style>
+#intro .ha{position:relative;margin:0 0 12px;border-radius:18px;background:radial-gradient(90% 80% at 50% 35%,#16357c 0,#0d1f47 75%);border:1px solid var(--line);overflow:hidden}
+#intro .ha svg{display:block;width:100%;height:auto}
+#intro .ha-top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center;z-index:1;pointer-events:none}
+#intro .ha-l{font:700 14px/1 var(--sans);padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--navy-d)}
+#intro .ha.half .ha-l{background:var(--acc);color:#fff}
+#intro .ha-p{font:800 30px/1 var(--cond);color:#fff}
+#intro .ha-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+#intro .ha-tabs button{position:relative;border:0;background:rgba(7,18,42,.35);color:var(--mut);font:700 16px/1 var(--cond);min-height:44px;padding:0 4px;cursor:pointer}
+#intro .ha-tabs button+button{border-left:1px solid var(--line)}
+#intro .ha-tabs button[aria-selected=true]{color:#fff;background:rgba(79,141,255,.16)}
+#intro .ha-tabs i{position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%}
+#intro .hx .qa{margin-top:12px;padding:15px 16px}
+#intro .hx .sets{margin:12px 0 0;pointer-events:none}
+#intro .hx .lset{margin-bottom:0!important}
+@media (max-height:790px){#intro .hx h2{font-size:38px;margin:8px 0 10px}#intro .ha svg{height:185px}#intro .hx .qa{margin-top:8px!important}#intro .hx .qa p{font-size:15px;line-height:1.35}}
+#intro .hx .fi{height:42px;border-radius:11px;background:#0a1839;display:grid;place-items:center;font:600 17px var(--sans)}
+#intro .hx .fi.wf{grid-template-columns:1fr 1fr}
+#intro .hx .fi.wf i{display:grid;place-items:center;height:100%;font-style:normal}
+#intro .hx .chk{width:42px;height:42px;justify-self:center}
+</style>
+</head>
+<body class="noscroll">
+<div id="intro" style="animation:none"><div class="in">
+  <div class="bar"><div class="segs"><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i><i></i><i></i></div></div>
+  <div class="sl"><div class="pane"><div class="fz"><div class="hx">
+    <div class="k">Half-Reps</div>
+    <h2>Der letzte Satz.</h2>
+    <div id="anim"></div>
+    <div class="qa"><b>Half-Reps machen</b><p>Geht keine volle Wiederholung mehr, mach direkt mit halben weiter. Nur im gedehnten Teil, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.</p></div>
+    <div class="qa"><b>Half-Reps eintragen</b><p>Ab Woche 2 ist der letzte Satz meistens blau umrahmt. Tippe dort im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„12 | 5“</span> heißt 12 volle und 5 halbe Wiederholungen.</p>
+      <div class="sets"><div class="lset hr"><div class="set"><span class="n">2</span><span class="fi">20</span><span class="fi wf"><i>12</i><i>5</i></span><span class="rir r-hi">0</span><span class="chk on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div></div></div>
+  </div></div></div></div>
+  <div class="nv"><button class="btn ghost" type="button">Zurück</button><button class="btn go" type="button">Weiter</button></div>
+</div></div>
+<script src="/assets/half-anim.js?v=184"></script>
+<script>
+halfAnim(document.getElementById("anim"));
+// wie im Tutorial: Inhalt so groß, dass er genau auf den Bildschirm passt
+const sl = document.querySelector(".sl"), fz = document.querySelector(".fz");
+function fit() {
+  fz.parentNode.style.height = ""; const cs = getComputedStyle(sl), room = sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const tall = z => { fz.style.width = 100 / z + "%"; return fz.offsetHeight * z; };
+  let lo = .64, hi = 1.3; if (tall(hi) > room) { for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; if (tall(m) <= room) lo = m; else hi = m; } hi = lo; }
+  const h = tall(hi) / hi; fz.style.transform = `scale(${hi})`; fz.parentNode.style.height = h * hi + "px";
+}
+fit(); addEventListener("resize", fit); document.fonts.ready.then(fit); new ResizeObserver(fit).observe(sl);
+</script>
+</body>
+</html>
