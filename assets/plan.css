@@ -596,11 +596,11 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .wo-iv + .chk.wide{margin-top:12px}
 /* Lauf/WOD: unter der Karte ist etwas Luft bis zum Zahlenfeld. Dort soll keine halbe Überschrift „Notizen“ hervorschauen */
 .daynote label{transition:opacity .15s}body:has(#pad) .ex.wo ~ .daynote label{opacity:0}
-/* Tutorial-Seite „Half-Reps“ mit Bewegung (half-anim.js): Film, darüber der Fächer, darunter die Übungen zum Antippen und der Hinweis */
+/* Tutorial-Seite „Half-Reps“ mit Bewegung (half-anim.js): Film, darüber der Fächer, darunter der Hinweis. Die drei Übungen laufen von selbst nacheinander durch (keine Reiter, auf Aarons Wunsch) */
 #intro .ha{position:relative;margin:0 0 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden}
 #intro .ha-st{position:relative;aspect-ratio:360/242;margin:0 auto;overflow:hidden}
 #intro .ha-st video,#intro .ha-st svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#intro .ha-st video{object-fit:cover;opacity:0;pointer-events:none}#intro .ha-st video.on{opacity:1}
+#intro .ha-st video{object-fit:cover;opacity:0;pointer-events:none;transition:opacity .4s}#intro .ha-st svg{transition:opacity .4s}#intro .ha.sw svg{opacity:0;transition:none}#intro .ha-st video.on{opacity:1}
 #intro .ha-rim{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.5}
 #intro .ha-low{fill:rgba(140,185,255,.14)}
 #intro .ha-now{fill:rgba(255,255,255,.13)}#intro .ha.half .ha-now{fill:rgba(79,141,255,.36)}
@@ -611,17 +611,12 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 #intro .ha-top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center;z-index:1;pointer-events:none}
 #intro .ha-l{font:700 14px/1 var(--sans);padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--navy-d)}
 #intro .ha.half .ha-l{background:var(--acc);color:#fff}
-#intro .ha-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
-#intro .ha-tabs button{position:relative;border:0;background:rgba(7,18,42,.35);color:var(--mut);font:700 16px/1 var(--cond);min-height:44px;padding:0 4px;cursor:pointer}
-#intro .ha-tabs button+button{border-left:1px solid var(--line)}
-#intro .ha-tabs button[aria-selected=true]{color:#fff;background:rgba(79,141,255,.16)}
-#intro .ha-tabs i{position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%}
 #intro .ha-n{margin:0;padding:12px 16px 13px;border-top:1px solid var(--line);font-size:16px;line-height:1.4;color:#c9d5ee;text-wrap:pretty}#intro .ha-n b{color:#fff}
 #intro .halfp .qa{margin-top:12px;padding:15px 16px}
 #intro .halfp .sets{margin:12px 0 0;pointer-events:none}
 #intro .halfp .lset{margin-bottom:0!important}
-@media (max-height:790px){#intro .halfp h2{font-size:38px;margin:8px 0 10px}#intro .ha-st{height:200px}#intro .ha-st video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}#intro .halfp .qa{margin-top:8px!important}#intro .halfp .qa p,#intro .ha-n{font-size:15px;line-height:1.35}#intro .ha-n{padding:9px 16px 10px}}
-@media (max-height:600px){#intro .ha-st{height:140px}}
+@media (max-height:790px){#intro .halfp h2{font-size:38px;margin:8px 0 10px}#intro .ha-st{height:236px}#intro .ha-st video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}#intro .halfp .qa{margin-top:8px!important}#intro .halfp .qa p,#intro .ha-n{font-size:15px;line-height:1.35}#intro .ha-n{padding:9px 16px 10px}}
+@media (max-height:600px){#intro .ha-st{height:176px}}
 #intro .halfp .fi{height:42px;border-radius:11px;background:#0a1839;display:grid;place-items:center;font:600 17px var(--sans)}
 #intro .halfp .fi.wf{grid-template-columns:1fr 1fr}
 #intro .halfp .fi.wf i{display:grid;place-items:center;height:100%;font-style:normal}
