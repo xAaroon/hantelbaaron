@@ -5,12 +5,12 @@
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Dein Plan · Hantelbaaron</title>
-<meta name="hb-version" content="162">
+<meta name="hb-version" content="163">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mein Plan">
+<meta name="apple-mobile-web-app-title" content="Hantelbaaron">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <!-- Startbild vom Home-Bildschirm: Wappen statt schwarzem Bildschirm -->
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/start/1320x2868.png">
@@ -64,8 +64,8 @@
   const el = (t, o) => document.head.appendChild(Object.assign(document.createElement(t), o));
   const go = () => {
     if (ran) return; ran = true;
-    const css = ["/assets/base.css?v=162", "/assets/plan.css?v=162"].map(href => new Promise(ok => el("link", {rel: "stylesheet", href, onload: ok, onerror: ok})));
-    const js = ["/assets/update.js?v=162", "/assets/hb-config.js?v=162", "/assets/plan.js?v=162"];
+    const css = ["/assets/base.css?v=163", "/assets/plan.css?v=163"].map(href => new Promise(ok => el("link", {rel: "stylesheet", href, onload: ok, onerror: ok})));
+    const js = ["/assets/update.js?v=163", "/assets/hb-config.js?v=163", "/assets/plan.js?v=163"];
     js.forEach(href => el("link", {rel: "preload", as: "script", href}));
     Promise.all(css).then(() => js.forEach(src => el("script", {src, async: false})));
   };
