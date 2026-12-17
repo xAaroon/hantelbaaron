@@ -58,7 +58,7 @@ const sessions = []; // chronologische Reihenfolge aller Einheiten
 for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w, d]); });
 
 /* ---------- Speicher ---------- */
-// S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt, tatsächliche RIR falls anders als geplant], …], v:"gewählte Alternative", t:[[kg, wert, art], …]}
+// S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt, tatsächliche RIR falls anders als geplant, Half-Reps (nur Aarons Plan)], …], v:"gewählte Alternative", t:[[kg, wert, art], …]}
 // t = Zusatz zum letzten Satz: Drop-Set (kg + Wdh), Half-Reps (Wdh), statisch halten (Sekunden), Myo-Reps
 /* Ton ist seit 16.12.2026 auf Aarons Wunsch komplett aus (Piep, Knopf „Ton an“, Texte im Tutorial).
    Zurückholen: hier true setzen – und den Satz zum Timer auf der Startseite (index.html) anpassen. */
@@ -122,7 +122,7 @@ const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
 const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
 /* Getauschte Übung: gilt ab dann für alle weiteren Einheiten (S._alt, liegt mit in der Datenbank).
    Einheiten, in denen schon etwas eingetragen ist, behalten die Übung, mit der sie gemacht wurden. */
-const used = en => en && (en.v || (en.t || []).some(c => c && (c[0] || c[1])) || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2] || c[3])));
+const used = en => en && (en.v || (en.t || []).some(c => c && (c[0] || c[1])) || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2] || c[3] || c[4])));
 const shown = (w, d, e) => { const en = entry(w, d, e.n); return used(en) ? en.v || e.n : (S._alt || {})[e.n] || e.n; };
 function progress(w, d) {
   let tot = 0, ok = 0;
@@ -398,9 +398,11 @@ if (document.fonts) document.fonts.ready.then(fitNames);
 /* Half-Reps stehen mit im Wdh-Feld des letzten Satzes: „12 | 5“ = 12 volle, 5 halbe. Das Feld teilt sich erst, wenn man im Zahlenfeld auf
    „Half-Reps“ tippt, oder wenn schon welche drinstehen (grau = vom letzten Mal). Am PC ohne Zahlenfeld ist es immer geteilt.
    Gespeichert wie vorher in S[..].t = [["", halbe, "Half-Reps"]]. */
-function halfField(w, d, e, lt, label, ok, full) {
-  const of = t => t && t[0] && t[0][2] === "Half-Reps" ? t[0][1] || "" : "", val = of((entry(w, d, e.n) || {}).t), pv = of(lt && lt.t);
-  return `<div class="wh${val || (pv && !ok) || !PAD ? " split" : ""}">${full}<input class="half" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${esc(pv || (PAD ? "" : "Half"))}" aria-label="${esc(label)}, letzter Satz, Half-Reps" data-e="${esc(e.n)}" data-x="0" data-f="1" data-kind="Half-Reps" data-pv="${esc(pv)}" value="${esc(val)}"></div>`;
+const HALF_ALL = P.id === "aaron"; // Aarons eigener Plan: Half-Reps bei jedem Satz möglich, gespeichert in S[..].s[satz][4]
+const tHalf = t => t && t[0] && t[0][2] === "Half-Reps" ? t[0][1] || "" : "";
+function halfField(w, d, e, lt, label, ok, full, j, last, plan) { // last = letzter Satz, plan = Half-Reps stehen für diesen Satz im Plan
+  const val = plan ? tHalf((entry(w, d, e.n) || {}).t) : cell(w, d, e.n, j)[4] || "", pv = lt ? (lt.sets[j] || [])[4] || (last ? tHalf(lt.t) : "") : "";
+  return `<div class="wh${val || (pv && !ok) || !PAD ? " split" : ""}">${full}<input class="half" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${esc(pv || (PAD ? "" : "Half"))}" aria-label="${esc(label)}, Satz ${j + 1}, Half-Reps" data-e="${esc(e.n)}" ${plan ? `data-x="0" data-f="1" data-kind="Half-Reps"` : `data-j="${j}" data-f="4"`} data-pv="${esc(pv)}" value="${esc(val)}"></div>`;
 }
 const HALF_TAG = `<button class="tag x" data-tech="Half-Reps" aria-label="Half-Reps erklären">Half-Reps</button>`;
 /* Letzter Satz mit Technik: blauer Rahmen um den Satz. Half-Reps: alles in einer Zeile, sonst darunter die Zeile zum Eintragen */
@@ -438,7 +440,7 @@ function renderSession() {
       const reps = `<input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">`;
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
         <input inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[0] ? esc(prev[0]) : "kg"}" aria-label="${esc(label)}, Satz ${j + 1}, Gewicht in kg" data-e="${esc(e.n)}" data-j="${j}" data-f="0" value="${esc(c[0])}">
-        ${half && j === n - 1 ? halfField(w, d, e, lt, label, c[2], reps) : reps}
+        ${HALF_ALL || (half && j === n - 1) ? halfField(w, d, e, lt, label, c[2], reps, j, j === n - 1, half && j === n - 1) : reps}
         ${rirBtn(e.n, j, r[j], c[3])}
         <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
     });
@@ -565,7 +567,7 @@ function resKind(s) {
 const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, die erste Ziffer ersetzt ihn
 const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
 const isHalf = x => x.classList.contains("half");
-const padNext = x => { if (isHalf(x)) return; const l = [...padScope(x).querySelectorAll("[data-pad]:not(.half)")]; return l[l.indexOf(x) + 1]; }; // zu den Half-Reps geht es nur über den Knopf
+const padNext = x => { if (isHalf(x)) x = x.closest(".wh").querySelector("input:not(.half)"); const l = [...padScope(x).querySelectorAll("[data-pad]:not(.half)")]; return l[l.indexOf(x) + 1]; }; // zu den Half-Reps geht es nur über den Knopf
 /* Geteiltes Wdh-Feld (volle | halbe): Rahmen um das ganze Feld, die Hälfte, in die man schreibt, ist heller. Ohne Half-Reps geht es wieder zu. */
 function padWh(x, on) {
   const b = x && x.closest(".wh"); if (!b) return;
@@ -776,6 +778,7 @@ $("view").addEventListener("click", ev => {
       const row = c.closest(".set"), [kg, rp] = row.querySelectorAll("input"), noHalf = rp.value !== "" || rp.placeholder === "Wdh";
       if (!kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
       if (!rp.value && rp.placeholder !== "Wdh") setCell(name, j, 1, rp.placeholder);
+      const hf = row.querySelector(".half[data-j]"); if (hf && !hf.value && hf.dataset.pv && !noHalf) setCell(name, j, 4, hf.dataset.pv);
       const box = c.closest(".lset"); // Zusatz zum letzten Satz genauso. Half-Reps nur, wenn auch die vollen Wdh vom letzten Mal kommen: selbst eingetragen heißt, es gab keine
       if (box) box.querySelectorAll("[data-x]").forEach(x => { if (!x.value && x.dataset.pv && !(noHalf && isHalf(x))) setExtra(name, +x.dataset.x, +x.dataset.f, x.dataset.pv, x.dataset.kind); });
     }
@@ -1247,7 +1250,7 @@ function showHistory() {
       if (!en) continue;
       const sets = (en.s || []).filter(didSet);
       if (!sets.length) continue;
-      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => (c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`) + (c[3] ? ` (RIR&nbsp;${esc(c[3])})` : "")).concat(extraText(en)).join(" · ")}</span></li>`);
+      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => (c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`) + (c[4] ? ` +&nbsp;${esc(c[4])}&nbsp;Half-Reps` : "") + (c[3] ? ` (RIR&nbsp;${esc(c[3])})` : "")).concat(extraText(en)).join(" · ")}</span></li>`);
     }
     const note = ((S._notes || {})[k(w, d)] || "").trim();
     if (!rows.length && !note) continue;

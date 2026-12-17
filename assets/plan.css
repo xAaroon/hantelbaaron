@@ -550,16 +550,17 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .lset.hr>.tag{position:absolute;left:calc(75% - 66px);bottom:-18px;transform:translateX(-50%);padding:5px 10px;white-space:nowrap}
 .lset.hr>button.tag::before{content:"";position:absolute;inset:-2px -14px -12px}
 @media (max-width:380px){.lset.hr>.tag{left:calc(75% - 60.5px)}}
-.wh{display:flex;height:46px;border:1px solid transparent;border-radius:11px;background:#0a1839;overflow:hidden;min-width:0}
+.wh{display:flex;height:46px;border:1px solid transparent;border-radius:11px;background:var(--inp);overflow:hidden;min-width:0}
+.lset .wh{background:#0a1839}
 .wh input,.lset .set .wh input{flex:1 1 0;min-width:0;width:0;height:100%;border:0;border-radius:0;background:transparent;padding:0;transition:flex-grow .16s ease-out}
 .wh .half,.lset .set .wh .half{flex-grow:0;visibility:hidden;color:#8fb6ff}
 .wh.split .half,.lset .set .wh.split .half{flex-grow:1;visibility:visible;box-shadow:inset 1.5px 0 0 #38549a}
 .set .wh input:focus,.set .wh input.pf{outline:0;background:transparent}
 .wh:focus-within{outline:2px solid var(--acc)}
-.wh.act{outline:2px solid var(--gold);background:var(--card)}
-.lset .set .wh.act.h .half{background:rgba(79,141,255,.22)}
+.wh.act,.lset .wh.act{outline:2px solid var(--gold);background:var(--card)}
+.set .wh.act.h .half,.lset .set .wh.act.h .half{background:rgba(79,141,255,.22)}
 .set .wh input.fresh{color:var(--gold)}
-.set.ok .wh{background:transparent;border-color:#2b4580}
+.set.ok .wh{background:transparent;border-color:var(--line)}.lset .set.ok .wh{border-color:#2b4580}
 .wh.h{position:relative}
 .wh.h::after{content:"";position:absolute;left:75%;top:12px;bottom:12px;width:2px;margin-left:-1px;border-radius:1px;background:var(--gold);animation:caret 1s steps(1) infinite;opacity:0}
 .wh.h:has(.half:not(:placeholder-shown))::after{display:none}
