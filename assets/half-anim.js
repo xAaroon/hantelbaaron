@@ -17,11 +17,13 @@
   window.halfAnim = (el, opt = {}) => {
     el.classList.add("ha");
     el.innerHTML = `<div class="ha-top"><span class="ha-l"></span></div>
-      <div class="ha-st" role="img" aria-label="Erst eine volle Wiederholung, dann halbe Wiederholungen im gedehnten Teil, bis fast nichts mehr geht">${EX.map(e => `<video muted playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="${DIR + e[0]}.webp${VER}" tabindex="-1"></video>`).join("")}</div>`;
-    const lab = el.querySelector(".ha-l"), vids = [...el.querySelectorAll("video")];
+      <div class="ha-st" role="img" aria-label="Erst eine volle Wiederholung, dann halbe Wiederholungen im gedehnten Teil, bis fast nichts mehr geht">${EX.map(e => `<video muted playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="${DIR + e[0]}.webp${VER}" tabindex="-1"></video>`).join("")}</div>
+      <div class="ha-z" aria-hidden="true">${EX.map(() => "<i><b></b></i>").join("")}</div>`;
+    const lab = el.querySelector(".ha-l"), vids = [...el.querySelectorAll("video")], bars = [...el.querySelectorAll(".ha-z b")];
     let cur = 0;
     vids.forEach(v => { v.muted = true; });
-    const name = t => { const h = t >= HALF_AB, l = h ? "Half-Reps" : "Volle Wiederholung"; if (lab.textContent !== l) { lab.textContent = l; el.classList.toggle("half", h); } };
+    const name = t => { const h = t >= HALF_AB, l = h ? "Half-Reps" : "Volle Wiederholung"; if (lab.textContent !== l) { lab.textContent = l; el.classList.toggle("half", h); }
+      const d = vids[cur].duration; bars.forEach((b, j) => { b.style.transform = `scaleX(${j < cur ? 1 : j > cur || !d ? 0 : Math.min(1, t / 1000 / d).toFixed(4)})`; }); }; // Zeitleiste: ein Balken je Übung
     const play = () => { const v = vids[cur]; if (!opt.still && v.src && v.paused && el.isConnected) v.play().catch(() => {}); };
     const open = i => {
       const old = vids[cur]; old.pause(); cur = i; const id = EX[i][0], v = vids[i];
