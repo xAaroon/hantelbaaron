@@ -66,7 +66,7 @@ for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w,
 const SOUND = false;
 /* Vibration am Pausenende. Android: navigator.vibrate, immer an. iPhone: Webseiten dürfen nicht vibrieren, nur eine Mitteilung löst es aus
    (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis). Auf Aarons Wunsch von Anfang an eingeschaltet: Die Erlaubnis fragt vibAsk() beim
-   ersten passenden Tippen ab (Ende des Tutorials, „Training starten“ oder erster Haken), der Knopf unten schaltet nur noch aus und wieder an.
+   ersten passenden Tippen ab („Training starten“ oder erster Haken), der Knopf unten schaltet nur noch aus und wieder an.
    Seit 17.12.2026 für alle Pläne. */
 const VIB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
 let S = {}, ui = {w: 1, i: 0, date: ""};
@@ -1334,11 +1334,11 @@ function intro(only) {
       <p>${workouts.length ? "Sie stehen unter jeder Übung und jedem Workout. Bei Übungen findest du dort auch Alternativen." : "Sie stehen unter jeder Übung, zusammen mit den Alternativen."}</p></div>
     <div class="qa"><b>Tutorial nochmal ansehen</b>
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
-      <div class="qb${SOUND || VIB ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}${VIB ? "<span>Vibration</span>" : ""}</div></div>
-    ${VIB ? `<div class="qa"><b>Vibration am Ende der Pause</b>
-      <p>${!vibShow() ? "Schalte unten „Vibration“ ein. Dann meldet sich dein Handy, wenn es weitergeht." : vibOn ? "Sie ist schon an. Ausschalten kannst du sie ganz unten auf der Seite." : "Sie ist schon an. Fragt dein Handy gleich nach Mitteilungen, tippe auf „Erlauben“."}</p></div>` : ""}
+      <div class="qb${SOUND ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}</div></div>
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Schreib mir</b>
-      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
+      <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>
+    <div class="qa"><b>Bugs oder Verbesserungen?</b>
+      <p>Fällt dir in der App ein Fehler auf oder hast du eine Idee, sag mir Bescheid.</p></div>`}`);
 
   if (only) { const one = slides.find(x => x.includes(`class="${only}"`)); if (!one) return; slides.splice(0, slides.length, one); }
   let i = 0;
@@ -1372,7 +1372,7 @@ function intro(only) {
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
     box.querySelector(".go").textContent = only ? "Alles klar" : i === slides.length - 1 ? "Plan öffnen" : "Weiter";
   };
-  const nav = d => { if (i + d >= slides.length) { if (!only) vibAsk(); return close(); } if (i + d < 0) return; i += d; show(d); };
+  const nav = d => { if (i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(+b.dataset.nav); });
   let x0 = null, y0 = 0;
   sl.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, {passive: true});
