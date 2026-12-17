@@ -64,7 +64,7 @@ for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w,
    Zurückholen: hier true setzen – und den Satz zum Timer auf der Startseite (index.html) anpassen. */
 const SOUND = false;
 /* Vibration am Pausenende. Android: navigator.vibrate, immer an. iPhone: Webseiten dürfen nicht vibrieren, nur eine Mitteilung löst es aus
-   (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis, deshalb der Knopf). Nur solange die App offen ist.
+   (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis, deshalb der Knopf).
    Seit 17.12.2026 zum Testen nur in Aarons Plan. Für alle: die Bedingung P.id entfernen. */
 const VIB = P.id === "aaron" && /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
 let S = {}, ui = {w: 1, i: 0, date: ""};
@@ -322,6 +322,16 @@ function woBlocks(d) {
   return bl.map(b => `<div class="wo-b">${b.h ? `<div class="wo-bh">${esc(b.h)}</div>` : ""}<ul class="wo-l">${b.l.map(x => x.startsWith("—")
     ? `<li class="sep">${esc(x.replace(/^—\s*/, ""))}</li>` : `<li>${qty(x)}</li>`).join("")}</ul></div>`).join("");
 }
+/* Zielzeiten beim Lauf: s.zp = [[Strecke, Meter, von, bis], …] – so viele Sekunden schneller (+) oder langsamer (−) als im 5-km-Tempo, auf die ganze Strecke.
+   Steht die Zeit vom 5-km-Test drin, rechnet die App daraus die genauen Zeiten. */
+function paceRows(w, d, e, s) {
+  if (!s.zp) return "";
+  const l = lastWorkout(w, d, e, "5-km-Test"), m = l && /^(\d{1,2}):([0-5]\d)$/.exec(String(l.c[0]).trim()), sec = m ? +m[1] * 60 + +m[2] : 0, k = sec >= 720 && sec <= 2700 ? sec / 5000 : 0;
+  return `<ul class="wo-p">${s.zp.map(([n, me, a, b]) => {
+    const lo = mmss(Math.round(me * k - Math.max(a, b))), hi = mmss(Math.round(me * k - Math.min(a, b)));
+    return `<li><b>${esc(n)}</b><span>${a || b ? `${Math.abs(a)}–${Math.abs(b)} Sek ${a > 0 ? "schneller" : "langsamer"}` : "genau im 5-km-Tempo"}</span>${k ? `<i>${lo === hi ? lo : lo + "–" + hi}</i>` : ""}</li>`; }).join("")}</ul>
+    <p class="wo-pn">Verglichen mit deinem 5-km-Tempo. ${k ? `Zeiten gerechnet aus deinem Test (${esc(String(l.c[0]).trim())}).` : "Nach dem 5-km-Test stehen hier deine genauen Zeiten."}</p>`;
+}
 function renderWorkout(w, d, e, i) {
   const s = spec(w, e), c = cell(w, d, e.n, 0), lw = lastWorkout(w, d, e, s.n), tm = s.tm || {};
   let tbtn = tm.down ? `<button class="wo-t" data-tdown="${tm.down * 60}" data-e="${esc(e.n)}" data-name="${esc(s.n)}">${ICON.clock}Timer ${tm.down}:00 starten</button>`
@@ -345,7 +355,7 @@ function renderWorkout(w, d, e, i) {
     ${chip ? `<div class="wo-hd"><span class="wo-f">${esc(chip)}</span></div>` : ""}
     ${e.m === "run" && main.some(x => x.startsWith("Hauptteil")) ? "" : `<h3 class="wo-n">${esc(s.n)}${s.sub ? ` <small>${esc(s.sub)}</small>` : ""}</h3>`}
     ${woBlocks(main)}
-    ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
+    ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}${paceRows(w, d, e, s)}
     ${tbtn}
     ${s.r === "Haken" ? `<button class="chk wide${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}${c[2] ? "Erledigt" : "Abhaken"}</button>` /* nichts zu messen (Deload): nur abhaken */ : `<div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
     <div class="wres${c[2] ? " ok" : ""}">
@@ -877,28 +887,57 @@ function planBeep(sec) {
     try { const at = actx.currentTime + left; planned = {at, nodes: tones(at)}; } catch (e) {} };
   if (actx.state === "running") go(); else { try { actx.resume().then(go, () => {}); } catch (e) {} } // Freischalten dauert beim ersten Mal einen Moment
 }
-const VIB_KEY = "hb-vib";
+/* Zwei Wege: (1) Web-Push über unseren kleinen Server (Trainingspläne/Mitteilungen): wird beim Start der Pause bestellt und kommt auch bei gesperrtem
+   Handy oder wenn eine andere App offen ist. (2) Klappt das Bestellen nicht (kein Netz), meldet sich die offene App selbst. */
+const VIB_KEY = "hb-vib", VIB_TAG = "hb-pause";
 let vibOn = false; if (VIB) try { vibOn = localStorage.getItem(VIB_KEY) === "1" && Notification.permission === "granted"; } catch (e) {}
-const VIB_TAG = "hb-pause";
 const vibClear = () => navigator.serviceWorker.ready.then(r => r.getNotifications({tag: VIB_TAG})).then(l => l.forEach(n => n.close())).catch(() => {});
 function buzz(title, body) { // alte Mitteilung erst weg, sonst wird sie nur still ersetzt. Nach 6 Sekunden räumt sie sich selbst auf
   return vibClear().then(() => navigator.serviceWorker.ready).then(r => r.showNotification(title, {body, tag: VIB_TAG, renotify: true, silent: false, icon: "/assets/icon-192.png"})).then(() => { setTimeout(vibClear, 6000); });
 }
-function showVib() { const b = $("tvib"); b.textContent = vibOn ? "Vibration an" : "Vibration aus"; b.setAttribute("aria-pressed", vibOn); b.classList.toggle("off", !vibOn); }
+let pushSub = null, pushReady = Promise.resolve(), pushN = 0, pushId = 0, pushOk = false, pushOut = false, pushGot = 0, pushMsg = null; // pushMsg = {at, t, b}: worauf gerade gewartet wird
+async function pushInit() {
+  if (!CFG.push || !CFG.pushKey) return;
+  const r = await navigator.serviceWorker.ready, k64 = CFG.pushKey.replace(/-/g, "+").replace(/_/g, "/");
+  pushSub = await r.pushManager.getSubscription() || await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(k64 + "=".repeat((4 - k64.length % 4) % 4)), c => c.charCodeAt(0))});
+}
+function pushSend(path, o) {
+  if (!pushSub) return Promise.reject(new Error("kein Abo"));
+  pushN = Math.max(Date.now(), pushN + 1);
+  return fetch(CFG.push + path, {method: "POST", keepalive: true, headers: {"Content-Type": "text/plain"}, body: JSON.stringify(Object.assign({s: pushSub.toJSON(), n: pushN}, o))}).then(r => { if (!r.ok) throw new Error(r.status); });
+}
+function pushAgain() {
+  const id = ++pushId, m = pushMsg; pushOk = false; if (!VIB || !vibOn || !m) return;
+  pushReady.then(() => { const sec = (m.at - Date.now()) / 1000; if (id !== pushId || sec < .5) return; pushOut = true; return pushSend("/plan", {in: sec, t: m.t, b: m.b}).then(() => { if (id === pushId) pushOk = true; }); }).catch(() => {});
+}
+function pushPlan(at, t, b) { pushMsg = {at, t, b}; pushAgain(); }
+function pushOff() { pushId++; pushMsg = null; pushOk = false; if (pushOut) { pushOut = false; pushSend("/cancel", {}).catch(() => {}); } }
+function showVib() { const b = $("tvib"); b.textContent = vibOn ? "Alarm an" : "Alarm aus"; b.setAttribute("aria-label", "Mitteilung, wenn die Pause vorbei ist: " + (vibOn ? "an" : "aus")); b.setAttribute("aria-pressed", vibOn); b.classList.toggle("off", !vibOn); }
 if (VIB) {
   showVib();
+  if (vibOn) { pushReady = pushInit().catch(() => { document.addEventListener("click", () => { pushReady = pushInit().catch(() => {}); }, {once: true}); }); }
+  navigator.serviceWorker.addEventListener("message", ev => { if (ev.data === "hb-push") { pushGot = Date.now(); setTimeout(() => { if (document.visibilityState === "visible") vibClear(); }, 6000); } });
+  document.addEventListener("visibilitychange", () => { if (vibOn && document.visibilityState === "visible") setTimeout(vibClear, 1500); }); // zurück in der App → Mitteilung hat ihren Zweck erfüllt
   $("tvib").addEventListener("click", async () => {
-    const set = v => { vibOn = v; try { localStorage.setItem(VIB_KEY, v ? "1" : "0"); } catch (e) {} showVib(); };
-    if (vibOn) return set(false);
+    const set = v => { vibOn = v; try { localStorage.setItem(VIB_KEY, v ? "1" : "0"); } catch (e) {} showVib(); }, say = t => { $("status").textContent = t; };
+    if (vibOn) { const m = pushMsg; pushOff(); pushMsg = m; return set(false); }
     let p = Notification.permission; if (p !== "granted") try { p = await Notification.requestPermission(); } catch (e) {}
-    if (p !== "granted") { $("status").textContent = "Mitteilungen sind gesperrt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen."; return; }
-    $("status").textContent = ""; set(true);
-    buzz("Vibration ist an", "So meldet sich das Handy, wenn die Pause vorbei ist.").catch(() => { set(false); $("status").textContent = "Vibration geht auf diesem Handy nicht."; });
+    if (p !== "granted") return say("Mitteilungen sind gesperrt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.");
+    say(""); set(true);
+    const t = "Alarm ist an", b = "So meldet sich dein Handy, wenn die Pause vorbei ist. Auch wenn es gesperrt ist.";
+    try { pushReady = pushInit(); await pushReady; await pushSend("/plan", {in: 1, t, b}); setTimeout(pushAgain, 3500); } // Probe über den Server, danach die laufende Pause neu bestellen
+    catch (e) { pushReady = Promise.resolve(); say("Der Alarm geht gerade nur bei offener App. Schalte ihn mit Internet nochmal aus und an."); buzz(t, "So meldet sich dein Handy, wenn die Pause vorbei ist.").catch(() => { set(false); say("Der Alarm geht auf diesem Handy nicht."); }); }
   });
+}
+function pushEnd() { // Zeit ist um und die App ist offen: kommt vom Server nichts an, selbst melden
+  if (!VIB || !vibOn || !pushMsg) return;
+  const m = pushMsg, t0 = Date.now(), self_ = () => buzz(m.t, m.b).catch(() => {});
+  if (!pushOk) self_(); else setTimeout(() => { if (Date.now() - pushGot > 8000 && Date.now() - t0 < 4500) self_(); }, 2500);
+  pushMsg = null; pushOut = false; pushOk = false;
 }
 function beep() { // am Ende: eingeplanter Ton lief schon? sonst jetzt spielen
   try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {}
-  if (vibOn) buzz(tName ? "Zeit ist um" : "Pause vorbei", tName || (restName ? "Weiter mit " + restName : "Weiter geht's")).catch(() => {});
+  pushEnd();
   if (!soundOn || !actx) return;
   const ok = planned && actx.state === "running" && actx.currentTime >= planned.at - .3;
   if (ok) { planned = null; return; }
@@ -955,7 +994,7 @@ function pip(at, f, len) {
 }
 function preCount(name, then) {
   woStop();
-  unlockAudio(); cancelPlanned(); tUp = null; clearInterval(tInt);
+  unlockAudio(); cancelPlanned(); pushOff(); tUp = null; clearInterval(tInt);
   pre = {end: Date.now() + 10000, then, nodes: []};
   $("tstop").textContent = "Abbrechen"; $("tl").textContent = "Gleich geht's los"; tName = name;
   $("timer").className = "show pre"; runBar();
@@ -1006,13 +1045,14 @@ function startTimer(sec, name, what, from) {
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = what === "WOD" ? "show wod" : "show"; runBar(); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
   planBeep(sec - (from || 0));
+  what === "WOD" ? pushPlan(tEnd, "Zeit ist um", name) : pushPlan(tEnd, "Weiter geht's", "Die Pause ist vorbei.");
 }
 function startWatch(cap, name, e, from) {
   unlockAudio(); tUp = {start: Date.now() - (from || 0) * 1000, cap, e, name, capped: !!cap && from >= cap}; $("tstop").textContent = "Stopp";
   tName = name; $("tl").textContent = name + (cap ? " · Limit " + cap / 60 + " Min" : "");
   paused = null; $("tpause").textContent = "Pause";
   $("timer").className = "show up wod"; runBar(); clearInterval(tInt); tickUp(); tInt = setInterval(tickUp, 250);
-  cancelPlanned(); if (cap && !tUp.capped) planBeep(cap - (from || 0));
+  cancelPlanned(); if (cap && !tUp.capped) { planBeep(cap - (from || 0)); pushPlan(tUp.start + cap * 1000, "Zeitlimit erreicht", name); } else pushOff();
 }
 function tickUp() {
   const s = Math.floor((Date.now() - tUp.start) / 1000);
@@ -1029,9 +1069,9 @@ let paused = null;
 $("tpause").addEventListener("click", () => {
   const t = $("timer");
   if (!paused) {
-    paused = {at: Date.now()}; clearInterval(tInt); cancelPlanned(); t.classList.add("paused"); $("tpause").textContent = "Weiter"; runBar();
+    paused = {at: Date.now()}; clearInterval(tInt); cancelPlanned(); { const m = pushMsg; pushOff(); pushMsg = m; } t.classList.add("paused"); $("tpause").textContent = "Weiter"; runBar();
   } else {
-    const gap = Date.now() - paused.at; paused = null; t.classList.remove("paused"); $("tpause").textContent = "Pause"; unlockAudio();
+    const gap = Date.now() - paused.at; paused = null; t.classList.remove("paused"); $("tpause").textContent = "Pause"; unlockAudio(); if (pushMsg) pushPlan(pushMsg.at + gap, pushMsg.t, pushMsg.b);
     if (tUp) { tUp.start += gap; tInt = setInterval(tickUp, 250); tickUp(); if (tUp.cap && !tUp.capped) planBeep(tUp.cap - (Date.now() - tUp.start) / 1000); }
     else { tEnd += gap; tInt = setInterval(tick, 250); tick(); planBeep((tEnd - Date.now()) / 1000); }
     runBar();
@@ -1040,7 +1080,7 @@ $("tpause").addEventListener("click", () => {
 });
 $("tstop").addEventListener("click", () => {
   const was = !!wo; woStop(); // Workout-Zeit speichern, bevor die Uhr zugeht
-  paused = null; tUp = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned();
+  paused = null; tUp = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned(); pushOff();
   if (was) reRender();
 });
 

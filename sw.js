@@ -12,6 +12,15 @@ async function put(req, res) {
   const c = await caches.open(CACHE);
   await c.put(req, res);
 }
+// Nachricht vom Server (Pause vorbei), kommt auch bei gesperrtem Handy. Die offene App erfährt davon, damit sie sich nicht doppelt meldet
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil((async () => {
+    (await self.registration.getNotifications({tag: "hb-pause"})).forEach(n => n.close());
+    await self.registration.showNotification(d.t || "Weiter geht's", {body: d.b || "", tag: "hb-pause", renotify: true, icon: "/assets/icon-192.png"});
+    (await self.clients.matchAll({type: "window", includeUncontrolled: true})).forEach(c => c.postMessage("hb-push"));
+  })());
+});
 // Mitteilung „Pause vorbei“ angetippt: verschwindet, die offene App kommt nach vorn
 self.addEventListener("notificationclick", e => {
   e.notification.close();
