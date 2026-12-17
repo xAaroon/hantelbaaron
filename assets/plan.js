@@ -35,7 +35,7 @@ const rirFor = (w, e, n) => {
   if (Array.isArray(e.q)) return e.q.filter(x => x != null && x !== "").concat(Array(n).fill("–")).slice(0, n); // RIR pro Satz fest vorgegeben
   if (week(w).r === "intro" && Array.isArray(e.qi)) return e.qi.slice(-n); // eigene RIR nur für die Einstiegswoche
   const b = RIR[week(w).r][e.t], q = n < 3 ? b.slice(-n) : b.slice();
-  if (tech(w, e)) q[q.length - 1] = 0; // Technik im letzten Satz heißt: erst bis nichts mehr geht
+  if (tech(w, e) || (P.last0 && week(w).r === "mid")) q[q.length - 1] = 0; // Technik im letzten Satz heißt: erst bis nichts mehr geht. P.last0 (Rudi): auch Grundübungen schon in den normalen Wochen
   return q;
 };
 const restSec = p => { if (!p || p === "0") return 0; const n = p.replace(/[^\d.\-]/g, "").split("-").map(Number); return Math.round(n.reduce((a, b) => a + b, 0) / n.length * 60); };
@@ -343,12 +343,12 @@ function renderWorkout(w, d, e, i) {
     ${woBlocks(main)}
     ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
     ${tbtn}
-    <div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
+    ${s.r === "Haken" ? `<button class="chk wide${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}${c[2] ? "Erledigt" : "Abhaken"}</button>` /* nichts zu messen (Deload): nur abhaken */ : `<div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
     <div class="wres${c[2] ? " ok" : ""}">
       <input inputmode="text" enterkeyhint="next" autocomplete="off" data-res="${resKind(s)}" placeholder="${esc(s.ph || "z. B. 24:30")}" aria-label="${esc(s.n)}, ${esc(s.r || "Ergebnis")}" data-e="${esc(e.n)}" data-j="0" data-f="0" value="${esc(c[0])}">
       <input inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="${esc(s.n)}, wie hart war es von 1 bis 10" data-e="${esc(e.n)}" data-j="0" data-f="1" value="${esc(c[1])}">
       <button class="chk${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}</button>
-    </div>
+    </div>`}
     ${lw ? `<div class="last">Woche ${lw.w}: <b>${esc(lw.c[0])}</b>${lw.c[1] ? ` · Gefühl ${esc(lw.c[1])}` : ""}</div>` : ""}
     ${s.h || e.h ? `<details class="more"><summary>Hinweise</summary><p>${esc(s.h || e.h)}</p></details>` : ""}
   </article>`;
@@ -466,7 +466,7 @@ function renderSession() {
     </article>`;
   }).join("");
   const note = (S._notes || {})[k(w, d)] || ""; // Notizen zum Tag (S._notes, liegt mit in der Datenbank)
-  h += `<div class="daynote"><label for="note">Notizen</label><textarea id="note" data-note="1" rows="3" placeholder="z. B. ${{run: "Gegenwind, letzte 2 km schwer", wod: "ab Runde 3 skaliert"}[dayKind(d)] || "Sitz auf Stufe 4, Griff enger"}">${esc(note)}</textarea></div>`;
+  h += `<div class="daynote"><label for="note">Notizen</label><textarea id="note" data-note="1" rows="3" placeholder="z. B. ${{run: "Gegenwind, letzte 2 km schwer", wod: list.some(e => e.m && spec(w, e).r === "Haken") ? "lief gut" : "ab Runde 3 skaliert"}[dayKind(d)] || "Sitz auf Stufe 4, Griff enger"}">${esc(note)}</textarea></div>`;
   $("view").innerHTML = h; fitNames();
 }
 
