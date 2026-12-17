@@ -1485,7 +1485,7 @@ function hbInstall(plan, start) {
   /* Jeder Browser hat das Menü woanders, deshalb eigene Schritte. Geöffnet aus Instagram, Facebook usw. geht es gar nicht → Link kopieren. */
   const ua = navigator.userAgent, inApp = /Instagram|FBAN|FBAV|GSA\/|Snapchat|TikTok|musical_ly|LinkedInApp|; wv\)/.test(ua) || (HB_IOS && !/Safari\//.test(ua));
   const kind = inApp ? "inapp" : HB_IOS ? (/CriOS/.test(ua) ? "ios-chrome" : /FxiOS|EdgiOS|OPT\/|DuckDuckGo|Brave/.test(ua) ? "ios-other" : "safari") : /SamsungBrowser/.test(ua) ? "samsung" : "android";
-  const add = ["Oben rechts <b>„Hinzufügen“</b><small>Den Namen einfach so lassen</small>", ok];
+  const add = ["Oben rechts <b>„Hinzufügen“</b>", ok];
   const main = HB_IOS ? "Safari" : "Chrome", addIos = [["<b>„Zum Home-Bildschirm“</b><small>Nicht da? Erst auf <b>Mehr</b></small>", plus], add, open];
   const steps = {
     safari: [[`Unten rechts auf <b>•••</b> tippen<small>Nicht da? Dann unten links auf <b class="ic">${menu}</b></small>`, dots()], [`<b>Teilen</b>, dann <b class="ic">Mehr anzeigen ${down}</b>`, share], ["<b>„Zum Home-Bildschirm“</b>", plus], add, open],
