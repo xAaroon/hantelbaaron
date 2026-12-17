@@ -1284,17 +1284,25 @@ function intro(only) {
   }
 
   const halfOnly = techList.length === 1 && techList[0][0] === "Half-Reps" && !ss;
-  if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
+  if (halfOnly) { // Seite mit Bewegung (half-anim.js), gestartet in show()
+    const [w, e] = techEx || [], n = e ? Math.min(3, nSets(w, e)) : 2, top = e ? topRep(e.r) : 12;
+    if (window.halfAnim) halfAnim.pre();
+    slides.push(`<div class="halfp"><div class="k">Half-Reps</div>
     <h2>Der letzte Satz.</h2>
-    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt.${halfOnly ? "" : " Dort trägst du auch ein, was du danach noch geschafft hast."}</p>
+    <div class="ha" data-note="${firstTech > 1 ? `Ab Woche ${firstTech} machst du Half-Reps` : "Half-Reps machst du"} bei allen Übungen, deren letzter Satz blau umrahmt ist."></div>
+    <div class="qa"><b>Half-Reps machen</b><p>${HALF_DO}</p></div>
+    <div class="qa"><b>Half-Reps eintragen</b><p>${HALF_LOG(top)}</p>
+      <div class="sets">${exampleRows("Half-Reps", n, 20, top, 0, false).replace("<small>kg</small>", "")}</div></div></div>`);
+  } else if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
+    <h2>Der letzte Satz.</h2>
+    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt. Dort trägst du auch ein, was du danach noch geschafft hast.</p>
     ${techEx ? (() => { const [w, e, t, no] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
       return `<div class="mock ex tmock"><div class="top"><span class="num">${no}</span><div class="tt"><h3>${esc(e.n)}</h3>
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)} Wdh</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
           <span class="fi">20</span><span class="fi">${top}</span><span class="rir${rirCol(r[j])}">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
-    ${halfOnly ? `<div class="qa"><b>Half-Reps machen</b><p>${HALF_DO}</p></div>
-    <div class="qa"><b>Half-Reps eintragen</b><p>${HALF_LOG(techEx ? topRep(techEx[1].r) : 12)}</p></div>` : `<div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
-    ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`}`);
+    <div class="techs">${techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
+    ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 
   if (workouts.length) {
     const kinds = new Set(workouts.map(([, e]) => e.m));
@@ -1345,7 +1353,9 @@ function intro(only) {
   if (document.fonts) { document.fonts.ready.then(() => box.isConnected && fit()); document.fonts.addEventListener("loadingdone", () => box.isConnected && fit()); }
   if (window.ResizeObserver) new ResizeObserver(() => box.isConnected && fit()).observe(sl); // beim ersten Start ist das Fenster kurz zu klein
   const show = dir => {
-    sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}"><div class="fz">${slides[i]}</div></div>`; sl.scrollTop = 0; fit();
+    sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}"><div class="fz">${slides[i]}</div></div>`; sl.scrollTop = 0;
+    const ha = sl.querySelector(".ha"); if (ha && window.halfAnim) halfAnim(ha, {note: "<b>Nur Beispiele:</b> " + esc(ha.dataset.note)});
+    fit();
     box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
     box.querySelector(".go").textContent = only ? "Alles klar" : i === slides.length - 1 ? "Plan öffnen" : "Weiter";
