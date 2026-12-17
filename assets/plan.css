@@ -420,7 +420,7 @@ button.rir{background:rgba(255,255,255,.045)}
 #rirs .ro .on{background:#0a1839;border-color:#fff}
 /* Tutorial „Wie schwer?“: wenig Volumen, voller Fokus */
 #intro .rirs .vol{font-size:15.5px;line-height:1.45;color:#c9d5ee;margin:10px 0 0}
-#intro .rirs .vol b{color:#fff}
+#intro .rirs .vol b,#intro .rirs .lead b{color:#fff}
 #hist .hclose{width:100%;margin-top:6px}
 /* Eigenes Zahlenfeld im Hantelbaaron-Stil */
 #pad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,var(--navy) 0,var(--navy-d) 100%);border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:12px 12px calc(var(--sab) + 10px);box-shadow:0 -12px 32px rgba(3,10,26,.55);animation:padin .18s ease-out;-webkit-user-select:none;user-select:none}
