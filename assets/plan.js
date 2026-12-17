@@ -906,10 +906,10 @@ function pushSend(path, o) {
   pushN = Math.max(Date.now(), pushN + 1);
   return fetch(CFG.push + path, {method: "POST", keepalive: true, headers: {"Content-Type": "text/plain"}, body: JSON.stringify(Object.assign({s: pushSub.toJSON(), n: pushN}, o))}).then(r => { if (!r.ok) throw new Error(r.status); });
 }
-function pushAgain() {
+function pushAgain(k = 0) { // k = wievielter neuer Versuch (schlechtes Netz im Gym)
   const id = ++pushId, m = pushMsg; pushOk = false; if (!VIB || !vibOn || !m) return;
   if (!pushSub) pushReady = pushReady.then(() => pushSub ? null : pushInit()).catch(() => {}); // beim Öffnen kein Netz gehabt → jetzt nachholen
-  pushReady.then(() => { const sec = (m.at - Date.now()) / 1000; if (id !== pushId || sec < .5) return; pushOut = true; return pushSend("/plan", {in: sec, t: m.t, b: m.b}).then(() => { if (id === pushId) pushOk = true; }); }).catch(() => {});
+  pushReady.then(() => { const sec = (m.at - Date.now()) / 1000; if (id !== pushId || sec < .5) return; pushOut = true; return pushSend("/plan", {in: sec, t: m.t, b: m.b}).then(() => { if (id === pushId) pushOk = true; }); }).catch(() => { if (k < 5) setTimeout(() => { if (id === pushId) pushAgain(k + 1); }, 2000 * (k + 1)); });
 }
 function pushPlan(at, t, b) { pushMsg = {at, t, b}; pushAgain(); }
 function pushOff() { pushId++; pushMsg = null; pushOk = false; if (pushOut) { pushOut = false; pushSend("/cancel", {}).catch(() => {}); } }
