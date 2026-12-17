@@ -63,6 +63,10 @@ for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w,
 /* Ton ist seit 16.12.2026 auf Aarons Wunsch komplett aus (Piep, Knopf „Ton an“, Texte im Tutorial).
    Zurückholen: hier true setzen – und den Satz zum Timer auf der Startseite (index.html) anpassen. */
 const SOUND = false;
+/* Vibration am Pausenende. Android: navigator.vibrate, immer an. iPhone: Webseiten dürfen nicht vibrieren, nur eine Mitteilung löst es aus
+   (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis, deshalb der Knopf). Nur solange die App offen ist.
+   Seit 17.12.2026 zum Testen nur in Aarons Plan. Für alle: die Bedingung P.id entfernen. */
+const VIB = P.id === "aaron" && /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
 let S = {}, ui = {w: 1, i: 0, date: ""};
 const k = (w, d) => w + "|" + d;
 function fromV1(old) { // altes Format: Einträge nach Position statt Name (Plan bis Dez. 2026)
@@ -271,7 +275,7 @@ document.body.innerHTML = `
 </div></header>
 <main class="wrap">
   <div id="view"></div>
-  <div class="botbtns${SOUND ? "" : " two"}"><button class="btn ghost" id="introopen">Tutorial</button><button class="btn ghost" id="histopen" aria-label="Verlauf: vergangene Einheiten">Verlauf</button>${SOUND ? '<button class="btn ghost snd" id="tsnd" aria-pressed="true"></button>' : ""}</div>
+  <div class="botbtns${SOUND || VIB ? "" : " two"}"><button class="btn ghost" id="introopen">Tutorial</button><button class="btn ghost" id="histopen" aria-label="Verlauf: vergangene Einheiten">Verlauf</button>${SOUND ? '<button class="btn ghost snd" id="tsnd" aria-pressed="true"></button>' : ""}${VIB ? '<button class="btn ghost snd" id="tvib"></button>' : ""}</div>
   <div class="status" id="status"></div>
   <a class="foot" href="/"><img src="/assets/wappen.svg" alt="" width="20" height="23"><span>Ein Plan von <b>Hantelbaaron</b></span></a>
 </main>
@@ -873,8 +877,28 @@ function planBeep(sec) {
     try { const at = actx.currentTime + left; planned = {at, nodes: tones(at)}; } catch (e) {} };
   if (actx.state === "running") go(); else { try { actx.resume().then(go, () => {}); } catch (e) {} } // Freischalten dauert beim ersten Mal einen Moment
 }
+const VIB_KEY = "hb-vib";
+let vibOn = false; if (VIB) try { vibOn = localStorage.getItem(VIB_KEY) === "1" && Notification.permission === "granted"; } catch (e) {}
+const VIB_TAG = "hb-pause";
+const vibClear = () => navigator.serviceWorker.ready.then(r => r.getNotifications({tag: VIB_TAG})).then(l => l.forEach(n => n.close())).catch(() => {});
+function buzz(title, body) { // alte Mitteilung erst weg, sonst wird sie nur still ersetzt. Nach 6 Sekunden räumt sie sich selbst auf
+  return vibClear().then(() => navigator.serviceWorker.ready).then(r => r.showNotification(title, {body, tag: VIB_TAG, renotify: true, silent: false, icon: "/assets/icon-192.png"})).then(() => { setTimeout(vibClear, 6000); });
+}
+function showVib() { const b = $("tvib"); b.textContent = vibOn ? "Vibration an" : "Vibration aus"; b.setAttribute("aria-pressed", vibOn); b.classList.toggle("off", !vibOn); }
+if (VIB) {
+  showVib();
+  $("tvib").addEventListener("click", async () => {
+    const set = v => { vibOn = v; try { localStorage.setItem(VIB_KEY, v ? "1" : "0"); } catch (e) {} showVib(); };
+    if (vibOn) return set(false);
+    let p = Notification.permission; if (p !== "granted") try { p = await Notification.requestPermission(); } catch (e) {}
+    if (p !== "granted") { $("status").textContent = "Mitteilungen sind gesperrt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen."; return; }
+    $("status").textContent = ""; set(true);
+    buzz("Vibration ist an", "So meldet sich das Handy, wenn die Pause vorbei ist.").catch(() => { set(false); $("status").textContent = "Vibration geht auf diesem Handy nicht."; });
+  });
+}
 function beep() { // am Ende: eingeplanter Ton lief schon? sonst jetzt spielen
-  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {}
+  if (vibOn) buzz(tName ? "Zeit ist um" : "Pause vorbei", tName || (restName ? "Weiter mit " + restName : "Weiter geht's")).catch(() => {});
   if (!soundOn || !actx) return;
   const ok = planned && actx.state === "running" && actx.currentTime >= planned.at - .3;
   if (ok) { planned = null; return; }

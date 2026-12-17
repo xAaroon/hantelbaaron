@@ -12,6 +12,11 @@ async function put(req, res) {
   const c = await caches.open(CACHE);
   await c.put(req, res);
 }
+// Mitteilung „Pause vorbei“ angetippt: verschwindet, die offene App kommt nach vorn
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(l => { if (l[0]) return l[0].focus(); }));
+});
 self.addEventListener("fetch", e => {
   const req = e.request, u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== location.origin || u.pathname === "/assets/version.json") return;
