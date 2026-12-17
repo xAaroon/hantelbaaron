@@ -1225,9 +1225,10 @@ const TECH = [
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
-const HALF_DO = `Geht keine volle Wiederholung mehr, mach direkt mit halben weiter. Nur im gedehnten Teil der Übung, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.`;
+// Aarons Reihenfolge: erst die kurze Erklärung, dann wann man sie macht
+const HALF_DO = `Halbe Wiederholungen, nur im gedehnten Teil der Übung. Geht im letzten Satz keine volle mehr, machst du direkt damit weiter, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.`;
 const HALF_LOG = (n, dort = "") => `Tippe ${dort}im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe Wiederholungen.`;
-const halfText = n => `<div class="htext"><p><b>So machst du sie:</b> ${HALF_DO}</p><p><b>So trägst du sie ein:</b> ${HALF_LOG(n)}</p></div>`;
+const halfText = n => `<div class="htext"><p><b>Was ist das?</b> ${HALF_DO}</p><p><b>So trägst du sie ein:</b> ${HALF_LOG(n)}</p></div>`;
 const HEAVY = "<b>Ausnahme schwere Grundübungen:</b> Bis zum Versagen nur, wenn du einen Spotter dabeihast.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
