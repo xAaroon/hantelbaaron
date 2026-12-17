@@ -26,13 +26,13 @@
 
   window.halfAnim = (el, opt = {}) => {
     el.classList.add("ha");
-    el.innerHTML = `<div class="ha-top"><span class="ha-l"></span><b class="ha-p"></b></div>
+    el.innerHTML = `<div class="ha-top"><span class="ha-l"></span></div>
       <div class="ha-st" role="img" aria-label="Erst eine volle Wiederholung, dann halbe Wiederholungen im gedehnten Teil, die immer kürzer werden">${EX.map(e => `<video muted playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="${DIR + e[0]}.webp${VER}" tabindex="-1"></video>`).join("")}
       <svg viewBox="0 0 360 242" aria-hidden="true"><defs><pattern id="ha-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(255,255,255,.07)"/><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(255,255,255,.26)" stroke-width="1.2"/></pattern></defs>
         <path class="ha-all" fill="url(#ha-h)"/><path class="ha-rim"/><path class="ha-low"/><path class="ha-now"/><path class="ha-ab"/><path class="ha-arc"/><path class="ha-lb"/><path class="ha-lim"/></svg></div>
       <div class="ha-tabs" role="tablist">${EX.map((e, i) => `<button type="button" role="tab" data-ha="${i}"><i></i><span>${e[1]}</span></button>`).join("")}</div>${opt.note ? `<p class="ha-n">${opt.note}</p>` : ""}`;
     const $ = q => el.querySelector(q), P = {}; ["all", "rim", "low", "now", "ab", "arc", "lb", "lim"].forEach(k => P[k] = $(".ha-" + k));
-    const lab = $(".ha-l"), pc = $(".ha-p"), tabs = [...el.querySelectorAll("[data-ha]")], vids = [...el.querySelectorAll("video")], total = STEPS.reduce((s, x) => s + x[2], 0);
+    const lab = $(".ha-l"), tabs = [...el.querySelectorAll("[data-ha]")], vids = [...el.querySelectorAll("video")], total = STEPS.reduce((s, x) => s + x[2], 0);
     let cur = 0, t = 0, shown = -1;
     vids.forEach(v => { v.muted = true; });
     const draw = () => {
@@ -41,7 +41,6 @@
       P.low.setAttribute("d", s.half ? pie(g, c, 0, s.lim) : ""); P.now.setAttribute("d", s.p > .004 ? pie(g, c, 0, s.p) : "");
       const A = "M" + arc(g, c, 0, top, g.r), B = s.half ? `M${c.map(f).join(" ")}L${pt(g, c, ang(g, s.lim), g.r).map(f).join(" ")}` : "";
       P.ab.setAttribute("d", A); P.arc.setAttribute("d", A); P.lb.setAttribute("d", B); P.lim.setAttribute("d", B); // ab/lb: dunkler Rand, damit die Linien auch auf der hellen Figur zu sehen sind
-      pc.textContent = Math.round(s.p * 100) + " %";
       const l = s.half ? "Half-Reps" : "Volle Wiederholung"; if (lab.textContent !== l) { lab.textContent = l; el.classList.toggle("half", s.half); }
       tabs[cur].firstElementChild.style.transform = `scaleX(${Math.min(1, t / total).toFixed(3)})`;
     };
@@ -52,7 +51,7 @@
       vids.forEach((x, j) => x.classList.toggle("on", j === i)); draw();
       return load(id).then(u => { if (cur !== i) return; if (v.src !== u) v.src = u; else v.currentTime = 0; play(); const n = (i + 1) % EX.length; load(EX[n][0]).then(w => { if (vids[n].src !== w) vids[n].src = w; }).catch(() => {}); }).catch(() => {});
     };
-    // Fächer und Prozentzahl laufen genau mit dem gezeigten Filmbild mit
+    // Der Fächer läuft genau mit dem gezeigten Filmbild mit
     vids.forEach((v, i) => {
       v.addEventListener("ended", () => { if (i === cur) open((i + 1) % EX.length); });
       if (v.requestVideoFrameCallback) { const fr = (_, m) => { if (i === cur && !opt.still) { t = m.mediaTime * 1000; draw(); } v.requestVideoFrameCallback(fr); }; v.requestVideoFrameCallback(fr); }
