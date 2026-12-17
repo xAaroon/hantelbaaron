@@ -395,7 +395,15 @@ function fitTargets() {
 addEventListener("resize", fitNames);
 if (document.fonts) document.fonts.ready.then(fitNames);
 
-/* Letzter Satz mit Technik: blauer Rahmen um den Satz, darunter die Zeile zum Eintragen */
+/* Half-Reps stehen mit im Wdh-Feld des letzten Satzes: „12 | 5“ = 12 volle, 5 halbe. Das Feld teilt sich erst, wenn man im Zahlenfeld auf
+   „Half-Reps“ tippt, oder wenn schon welche drinstehen (grau = vom letzten Mal). Am PC ohne Zahlenfeld ist es immer geteilt.
+   Gespeichert wie vorher in S[..].t = [["", halbe, "Half-Reps"]]. */
+function halfField(w, d, e, lt, label, ok, full) {
+  const of = t => t && t[0] && t[0][2] === "Half-Reps" ? t[0][1] || "" : "", val = of((entry(w, d, e.n) || {}).t), pv = of(lt && lt.t);
+  return `<div class="wh${val || (pv && !ok) || !PAD ? " split" : ""}">${full}<input class="half" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${esc(pv || (PAD ? "" : "Half"))}" aria-label="${esc(label)}, letzter Satz, Half-Reps" data-e="${esc(e.n)}" data-x="0" data-f="1" data-kind="Half-Reps" data-pv="${esc(pv)}" value="${esc(val)}"></div>`;
+}
+const HALF_TAG = `<button class="tag x" data-tech="Half-Reps" aria-label="Half-Reps erklären">Half-Reps</button>`;
+/* Letzter Satz mit Technik: blauer Rahmen um den Satz. Half-Reps: alles in einer Zeile, sonst darunter die Zeile zum Eintragen */
 const nDrops = x => Math.min(4, +(String(x).match(/^(\d+)\s*Drop/i) || [])[1] || 1);
 function extraRows(w, d, e, tq, n, label, lt, ok) {
   const kind = kindOf(tq), T = TECH.find(([t]) => t === kind) || [], t = (entry(w, d, e.n) || {}).t || [];
@@ -424,16 +432,18 @@ function renderSession() {
     const n = nSets(w, e), r = rirFor(w, e, n), tq = tech(w, e), label = shown(w, d, e), lt = lastTime(w, d, label);
     const ss = e.ss ? (list[i + 1] && list[i + 1].ss === e.ss ? 1 : 2) : 0;
     const rs = restSec(e.p);
-    let fin = true;
+    let fin = true; const half = kindOf(tq) === "Half-Reps";
     const rowL = Array.from({length: n}, (_, j) => {
       const c = cell(w, d, e.n, j), prev = lt && lt.sets[j]; if (!c[2]) fin = false;
+      const reps = `<input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">`;
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
         <input inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[0] ? esc(prev[0]) : "kg"}" aria-label="${esc(label)}, Satz ${j + 1}, Gewicht in kg" data-e="${esc(e.n)}" data-j="${j}" data-f="0" value="${esc(c[0])}">
-        <input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">
+        ${half && j === n - 1 ? halfField(w, d, e, lt, label, c[2], reps) : reps}
         ${rirBtn(e.n, j, r[j], c[3])}
         <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
     });
-    if (tq) rowL.push(`<div class="lset">${rowL.pop()}${extraRows(w, d, e, tq, n, label, lt, cell(w, d, e.n, n - 1)[2])}</div>`);
+    if (half) rowL.push(`<div class="lset hr">${rowL.pop()}${HALF_TAG}</div>`);
+    else if (tq) rowL.push(`<div class="lset">${rowL.pop()}${extraRows(w, d, e, tq, n, label, lt, cell(w, d, e.n, n - 1)[2])}</div>`);
     const rows = rowL.join("");
     const up = lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
     const tags = [
@@ -554,7 +564,23 @@ function resKind(s) {
 }
 const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, die erste Ziffer ersetzt ihn
 const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
-const padNext = x => { const l = [...padScope(x).querySelectorAll("[data-pad]")]; return l[l.indexOf(x) + 1]; };
+const isHalf = x => x.classList.contains("half");
+const padNext = x => { if (isHalf(x)) return; const l = [...padScope(x).querySelectorAll("[data-pad]:not(.half)")]; return l[l.indexOf(x) + 1]; }; // zu den Half-Reps geht es nur über den Knopf
+/* Geteiltes Wdh-Feld (volle | halbe): Rahmen um das ganze Feld, die Hälfte, in die man schreibt, ist heller. Ohne Half-Reps geht es wieder zu. */
+function padWh(x, on) {
+  const b = x && x.closest(".wh"); if (!b) return;
+  const h = b.querySelector(".half"), act = on && isHalf(x);
+  b.classList.toggle("act", on); b.classList.toggle("h", act);
+  b.classList.toggle("split", act || h.value !== "" || (h.dataset.pv !== "" && !b.closest(".set").classList.contains("ok")));
+}
+/* Kurzer Hinweis über dem Zahlenfeld, welche Wiederholungen man gerade einträgt. Verdeckt nie die Zeile, in die man schreibt. */
+let noteT;
+function padNote(t) {
+  const el = document.createElement("div"); el.className = "pnote"; el.setAttribute("role", "status"); el.textContent = t; pad.el.appendChild(el);
+  const r = padScope(pad.inp).getBoundingClientRect(), gap = innerHeight - pad.el.offsetHeight - (r.bottom - pad.dy);
+  if (gap < el.offsetHeight + 18) el.style.bottom = `calc(100% + ${Math.round(gap + r.height + 8)}px)`;
+  clearTimeout(noteT); noteT = setTimeout(() => el.remove(), 1600);
+}
 const padChk = x => { const b = padScope(x).querySelector(".chk"); return b && !b.classList.contains("on") ? b : null; };
 /* RIR-Reihe über den Ziffern: nur beim Wdh-Feld eines normalen Satzes */
 const padRir = x => x.dataset.pad === "kg" ? null : x.closest(".set") && x.closest(".set").querySelector("[data-rir]");
@@ -586,7 +612,7 @@ function padScroll() {
     else if (sets - a.top <= room) by = a.top - top; // ohne „Hinweise“
     else by = Math.max(a.top - top, row_.bottom - lim); // oben anfangen, aber die Zeile muss zu sehen sein
   }
-  const to = Math.max(0, Math.min(max, from + by));
+  const to = Math.max(0, Math.min(max, from + by)); pad.dy = to - from;
   const id = ++padMove, t0 = performance.now();
   if (Math.abs(to - from) < 2) return;
   const step = now => {
@@ -610,14 +636,14 @@ function padTidy() {
 function closePad() {
   if (!pad.el) return;
   padTidy();
-  if (pad.inp) pad.inp.classList.remove("pf", "fresh");
+  if (pad.inp) { pad.inp.classList.remove("pf", "fresh"); padWh(pad.inp, false); }
   pad.el.remove(); pad.el = pad.inp = pad.card = null; document.body.style.paddingBottom = "";
 }
 function openPad(x) {
   if (pad.inp === x) return;
   const act = document.activeElement; if (act && act !== x && /^(INPUT|TEXTAREA)$/.test(act.tagName)) act.blur(); // sonst sind zwei Felder gleichzeitig aktiv und die iPhone-Tastatur bleibt offen
   padTidy();
-  if (pad.inp) pad.inp.classList.remove("pf", "fresh");
+  const was = pad.inp; if (was) { was.classList.remove("pf", "fresh"); padWh(was, false); }
   if (!pad.el) {
     pad.el = document.createElement("div"); pad.el.id = "pad"; pad.el.setAttribute("role", "group"); pad.el.setAttribute("aria-label", "Zahlenfeld");
     pad.el.addEventListener("pointerdown", ev => { const b = ev.target.closest("[data-k]"); if (b) { ev.preventDefault(); b.dataset.t = "1"; padKey(b.dataset.k); } });
@@ -626,6 +652,7 @@ function openPad(x) {
     pad.el.addEventListener("click", ev => {
       const b = ev.target.closest("button"); if (!b) return;
       if (b.dataset.r) return padRirSet(b.dataset.r);
+      if (b.dataset.a === "half") { const i = pad.inp; return openPad(i.closest(".wh").querySelector(isHalf(i) ? "input:not(.half)" : ".half")); }
       if (b.dataset.a === "rir") return intro("rirs"); // Erklärung öffnen, Zahlenfeld bleibt dahinter offen
       if (b.dataset.k) { if (!b.dataset.t) padKey(b.dataset.k); delete b.dataset.t; return; } // ohne Zeigergerät (Vorlesefunktion)
       b.dataset.a === "go" ? padGo() : closePad();
@@ -633,17 +660,19 @@ function openPad(x) {
     document.body.appendChild(pad.el);
   }
   fol = {inp: null, list: []};
-  pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh);
+  pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh); padWh(x, true);
   const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x), sep = SEP[x.dataset.res];
   const n = v => `<button data-k="${v}">${v}</button>`;
   pad.el.innerHTML = `${padRir(x) ? `<div class="pr"><span>RIR</span>${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}">${v}</button>`).join("")}<button class="q" data-a="rir" aria-label="Was bedeutet RIR?">?</button></div>` : ""}<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
     ${n(4)}${n(5)}${n(6)}${sep ? `<button class="fn sep${sep.length > 1 ? " w" : ""}" data-k="${sep}" aria-label="${{":": "Doppelpunkt", "+": "plus", ",": "Komma"}[sep] || sep}">${sep}</button>` : `<button class="fn" data-k="-" aria-label="${st} weniger">−${st}</button>`}
     ${n(7)}${n(8)}${n(9)}${sep ? "" : `<button class="fn" data-k="+" aria-label="${st} mehr">+${st}</button>`}
     <button class="fn" data-a="close" aria-label="Zahlenfeld schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    ${n(0)}${kg ? `<button data-k="," aria-label="Komma">,</button>` : "<span></span>"}
+    ${n(0)}${kg ? `<button data-k="," aria-label="Komma">,</button>` : x.closest(".wh") ? `<button class="hb${isHalf(x) ? " on" : ""}" data-a="half" aria-pressed="${isHalf(x)}">Half-Reps</button>` : "<span></span>"}
     <button class="go${ck ? " ck" : ""}" data-a="go"${ck ? ` aria-label="Fertig und abhaken">${ICON.check}` : nx ? ">Weiter" : ">Fertig"}</button></div>`;
   padRirMark();
   padScroll();
+  if (isHalf(x)) padNote("Jetzt Half-Reps eintragen");
+  else if (was && isHalf(was) && was.closest(".wh") === x.closest(".wh")) padNote("Jetzt volle Wiederholungen eintragen");
 }
 function padKey(key) {
   const x = pad.inp; if (!x) return;
@@ -744,11 +773,11 @@ $("view").addEventListener("click", ev => {
   if (c) {
     const name = c.dataset.e, j = +c.dataset.j, [, d] = sched[ui.i], now = !cell(ui.w, d, name, j)[2];
     if (now && !c.dataset.wo) { // leere Felder mit den Werten vom letzten Mal füllen
-      const row = c.closest(".set"), [kg, rp] = row.querySelectorAll("input");
+      const row = c.closest(".set"), [kg, rp] = row.querySelectorAll("input"), noHalf = rp.value !== "" || rp.placeholder === "Wdh";
       if (!kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
       if (!rp.value && rp.placeholder !== "Wdh") setCell(name, j, 1, rp.placeholder);
-      const box = c.closest(".lset"); // Zusatz zum letzten Satz genauso
-      if (box) box.querySelectorAll("[data-x]").forEach(x => { if (!x.value && x.dataset.pv) setExtra(name, +x.dataset.x, +x.dataset.f, x.dataset.pv, x.dataset.kind); });
+      const box = c.closest(".lset"); // Zusatz zum letzten Satz genauso. Half-Reps nur, wenn auch die vollen Wdh vom letzten Mal kommen: selbst eingetragen heißt, es gab keine
+      if (box) box.querySelectorAll("[data-x]").forEach(x => { if (!x.value && x.dataset.pv && !(noHalf && isHalf(x))) setExtra(name, +x.dataset.x, +x.dataset.f, x.dataset.pv, x.dataset.kind); });
     }
     setCell(name, j, 2, now); save(true);
     const pr = progress(ui.w, d), key = k(ui.w, d);
@@ -1053,12 +1082,15 @@ const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
 const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr geht.</p>
   <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
+const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
+const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
 const HEAVY = "<b>Ausnahme:</b> Bei schweren Übungen wie Kniebeugen und Bankdrücken machst du Half-Reps nur, wenn du einen Spotter hast. Sonst ist Schluss, wenn keine volle mehr geht.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
   const T = TECH.find(([t]) => t === kind), fi = (v, u) => `<span class="fi">${v}${u && !tag ? `<small>${u}</small>` : ""}</span>`; // Einheiten nur dort, wo keine Spaltenköpfe stehen
-  const val = {"Half-Reps": 5, "Statisch halten": 25, "Myo-Reps": "4+4+3"}[kind];
+  if (kind === "Half-Reps") return `<div class="lset hr"><div class="set"><span class="n">${n}</span>${fi(kg, "kg")}<span class="fi wf"><i>${wdh}</i><i>5</i></span><span class="rir${rirCol(rir)}">${rir}</span><span class="chk on">${ICON.check}</span></div>${tag ? `<span class="tag x">${T[2]}</span>` : ""}</div>`;
+  const val = {"Statisch halten": 25, "Myo-Reps": "4+4+3"}[kind];
   return `<div class="lset"><div class="set"><span class="n">${n}</span>${fi(kg, "kg")}${fi(wdh, "Wdh")}<span class="rir${rirCol(rir)}">${rir}</span><span class="chk on">${ICON.check}</span></div>
     <div class="set sx"><span class="n">${kind === "Drop-Set" ? n + ".5" : "+"}</span>${kind === "Drop-Set" ? fi(Math.round(kg * .75), "kg") + fi(Math.round(wdh * .6), "Wdh") : `<span class="xt do"><span class="tag x">${T[2]}</span></span>${fi(val, T[3])}`}${kind === "Drop-Set" && tag ? `<span class="xt"><span class="tag x">${T[2]}</span></span>` : ""}</div></div>`;
 }
@@ -1121,13 +1153,13 @@ function intro(only) {
 
   if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
     <h2>Der letzte Satz.</h2>
-    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt. Darunter trägst du ein, was du noch geschafft hast.</p>
+    <p class="lead">${firstTech > 1 ? `Ab Woche ${firstTech} ist` : "Hier ist"} bei den meisten Übungen der letzte Satz blau umrahmt. Dort trägst du auch ein, was du danach noch geschafft hast.</p>
     ${techEx ? (() => { const [w, e, t, no] = techEx, n = Math.min(3, nSets(w, e)), r = rirFor(w, e, n), top = topRep(e.r);
       return `<div class="mock ex tmock"><div class="top"><span class="num">${no}</span><div class="tt"><h3>${esc(e.n)}</h3>
         <div class="tgt"><b>${nSets(w, e)} × ${dash(e.r)} Wdh</b></div></div></div>
         <div class="sets">${Array.from({length: n - 1}, (_, j) => `<div class="set ok"><span class="n">${j + 1}</span>
           <span class="fi">20</span><span class="fi">${top}</span><span class="rir${rirCol(r[j])}">${r[j]}</span><span class="chk on">${ICON.check}</span></div>`).join("")}${exampleRows(kindOf(t), n, 20, top, r[n - 1], true)}</div></div>`; })() : ""}
-    <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? HALF_TEXT : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
+    <div class="techs">${techList.length === 1 && techList[0][0] === "Half-Reps" ? halfText(techEx ? topRep(techEx[1].r) : 12) : techList.map(([t, d]) => `<div class="tc"><span class="tag x">${t}</span><p>${d}</p></div>`).join("")}
     ${ss ? `<div class="tc"><span class="tag ss">Supersatz</span><p>Zwei Übungen direkt hintereinander, erst danach Pause.</p></div>` : ""}</div>`);
 
   if (workouts.length) {
@@ -1249,7 +1281,7 @@ function techPage(tapped) {
   const el = document.createElement("div"); el.id = "hist"; el.className = "techp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Der letzte Satz");
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
     <div class="tpb"><div class="tpi">${list.map(x => { const big = hit(x) || list.length === 1; // ausführlich nur die angetippte Technik
-      return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? HALF_TEXT : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
+      return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? halfText(12) : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
     ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Eine ginge noch, mehr nicht. Schon das ist sehr hart.</span><b>0</b><span>Es geht keine volle mehr.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
   const fitTech = () => { // so weit verkleinern, bis alles auf den Bildschirm passt
     const box = el.querySelector(".tpb"), inn = el.querySelector(".tpi");
