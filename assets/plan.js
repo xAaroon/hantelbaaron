@@ -1303,7 +1303,7 @@ function intro(only) {
     <h2>Der letzte Satz.</h2>
     <div class="ha"></div>
     <div class="qa"><b>Was sind Half-Reps?</b><p>${HALF_DO}</p></div>
-    <div class="qa"><b>Half-Reps eintragen</b><p>${firstTech > 1 ? `Ab ${{2: "der zweiten Woche", 3: "der dritten Woche", 4: "der vierten Woche"}[firstTech] || "Woche " + firstTech} musst du im letzten Satz meistens` : "Im letzten Satz musst du meistens"} <span class="nb">Half-Reps</span> machen. Er ist dann blau umrahmt. ${HALF_LOG(top, "dort ")}</p>
+    <div class="qa"><b>Half-Reps eintragen</b><p>${firstTech > 1 ? `Ab ${{2: "der zweiten Woche", 3: "der dritten Woche", 4: "der vierten Woche"}[firstTech] || "Woche " + firstTech} musst du im letzten Satz meistens` : "Im letzten Satz musst du meistens"} <span class="nb">Half-Reps</span> machen. ${HALF_LOG(top, "dort ")}</p>
       <div class="sets">${exampleRows("Half-Reps", n, 20, top, 0, false).replace("<small>kg</small>", "")}</div></div></div>`);
   } else if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
     <h2>Der letzte Satz.</h2>
