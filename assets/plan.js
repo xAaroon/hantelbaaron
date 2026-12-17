@@ -1201,7 +1201,7 @@ const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine me
   <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und wenn nötig mit etwas Schwung. Schluss ist, wenn gar nichts mehr geht.</p></div>`;
 const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
 const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
-const HEAVY = "<b>Ausnahme schwere Grundübungen:</b> Failen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> nur, wenn du einen Spotter dabeihast.";
+const HEAVY = "<b>Ausnahme schwere Grundübungen:</b> Bis zum Versagen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> nur, wenn du einen Spotter dabeihast.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
@@ -1252,7 +1252,7 @@ function intro(only) {
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
         [1, "Sehr hart", "Du hörst eine Wiederholung vor dem Versagen auf."],
-        [0, "Failen", "Du versuchst noch eine, obwohl du weißt, dass du sie nicht mehr schaffst." + (HALF_ALL ? " Dann direkt <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u>." : techList.some(([t]) => t === "Half-Reps") ? " Dann <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u>, wenn sie dabeistehen." : "")]
+        [0, "Bis zum Versagen", "Du versuchst noch eine, obwohl du weißt, dass du sie nicht mehr schaffst." + (HALF_ALL ? " Dann direkt <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u>." : techList.some(([t]) => t === "Half-Reps") ? " Dann <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u>, wenn sie dabeistehen." : "")]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
       <p class="vol">${HEAVY}</p></div>`);
     slides.push(`<div class="k">Training eintragen</div>
