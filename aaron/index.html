@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mein Plan · Hantelbaaron</title>
-<meta name="hb-version" content="172">
+<meta name="hb-version" content="173">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,8 +61,8 @@ if (/Android/.test(navigator.userAgent)) document.head.insertAdjacentHTML("befor
   const el = (t, o) => document.head.appendChild(Object.assign(document.createElement(t), o));
   const go = () => {
     if (ran) return; ran = true;
-    const css = ["/assets/base.css?v=172", "/assets/plan.css?v=172"].map(href => new Promise(ok => el("link", {rel: "stylesheet", href, onload: ok, onerror: ok})));
-    const js = ["/assets/update.js?v=172", "/assets/hb-config.js?v=172", "/assets/plan.js?v=172"];
+    const css = ["/assets/base.css?v=173", "/assets/plan.css?v=173"].map(href => new Promise(ok => el("link", {rel: "stylesheet", href, onload: ok, onerror: ok})));
+    const js = ["/assets/update.js?v=173", "/assets/hb-config.js?v=173", "/assets/plan.js?v=173"];
     js.forEach(href => el("link", {rel: "preload", as: "script", href}));
     Promise.all(css).then(() => js.forEach(src => el("script", {src, async: false})));
   };
