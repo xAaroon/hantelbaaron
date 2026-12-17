@@ -59,13 +59,14 @@ for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w,
 
 /* ---------- Speicher ---------- */
 // S["w|Tag"][Übungsname] = {s:[[kg, wdh, erledigt, tatsächliche RIR falls anders als geplant, Half-Reps (nur Aarons Plan)], …], v:"gewählte Alternative", t:[[kg, wert, art], …]}
+// iv = Zeiten der einzelnen Intervalle beim Lauf ("1:28", …), der Durchschnitt steht wie bisher in s[0][0]
 // t = Zusatz zum letzten Satz: Drop-Set (kg + Wdh), Half-Reps (Wdh), statisch halten (Sekunden), Myo-Reps
 /* Ton ist seit 16.12.2026 auf Aarons Wunsch komplett aus (Piep, Knopf „Ton an“, Texte im Tutorial).
    Zurückholen: hier true setzen – und den Satz zum Timer auf der Startseite (index.html) anpassen. */
 const SOUND = false;
 /* Vibration am Pausenende. Android: navigator.vibrate, immer an. iPhone: Webseiten dürfen nicht vibrieren, nur eine Mitteilung löst es aus
    (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis, deshalb der Knopf).
-   Seit 17.12.2026 zum Testen nur in Aarons Plan. Für alle: die Bedingung P.id entfernen. */
+   Seit 17.12.2026 für alle Pläne. */
 const VIB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
 let S = {}, ui = {w: 1, i: 0, date: ""};
 const k = (w, d) => w + "|" + d;
@@ -126,7 +127,7 @@ const entry = (w, d, name) => ((S[k(w, d)] || {})[name]) || null;
 const cell = (w, d, name, j) => { const en = entry(w, d, name); return (en && en.s[j]) || ["", "", false]; };
 /* Getauschte Übung: gilt ab dann für alle weiteren Einheiten (S._alt, liegt mit in der Datenbank).
    Einheiten, in denen schon etwas eingetragen ist, behalten die Übung, mit der sie gemacht wurden. */
-const used = en => en && (en.v || (en.t || []).some(c => c && (c[0] || c[1])) || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2] || c[3] || c[4])));
+const used = en => en && (en.v || (en.iv || []).some(Boolean) || (en.t || []).some(c => c && (c[0] || c[1])) || (en.s || []).some(c => c && (c[0] !== "" || c[1] !== "" || c[2] || c[3] || c[4])));
 const shown = (w, d, e) => { const en = entry(w, d, e.n); return used(en) ? en.v || e.n : (S._alt || {})[e.n] || e.n; };
 function progress(w, d) {
   let tot = 0, ok = 0;
@@ -332,6 +333,23 @@ function paceRows(w, d, e, s) {
     return `<li><b>${esc(n)}</b><span>${a || b ? `${Math.abs(a)}–${Math.abs(b)} Sek/km ${a > 0 ? "schneller" : "langsamer"}` : "genau im 5-km-Tempo"}</span>${k ? `<i>${lo === hi ? lo : lo + "–" + hi}</i>` : ""}</li>`; }).join("")}</ul>
     <p class="wo-pn">Verglichen mit deinem 5-km-Tempo${k ? ` (${mmss(Math.round(k))} pro km im Test). Rechts steht deine Zeit für die Strecke.` : ". Nach dem 5-km-Test stehen hier deine genauen Zeiten."}</p>`;
 }
+/* Intervalle einzeln eintragen: s.iv = Anzahl (10) oder Liste der Strecken (Pyramide). Kleine Felder, die Nummer steht grau drin.
+   Der Durchschnitt wird ausgerechnet und ins Ergebnisfeld geschrieben, dort kann man ihn auch weiter selbst eintragen. */
+const ivOf = (w, d, e) => (entry(w, d, e.n) || {}).iv || [];
+function ivRows(w, d, e, s) {
+  if (!s.iv) return "";
+  const l = Array.isArray(s.iv) ? s.iv : Array.from({length: s.iv}, (_, j) => j + 1), v = ivOf(w, d, e), n = l.length, pace = resKind(s) === "pace";
+  return `<div class="wres-h iv-h" aria-hidden="true"><span>${pace ? "Pace" : "Zeit"} pro Intervall</span></div>
+    <div class="wo-iv" style="--n:${n === 10 ? 5 : n === 12 ? 6 : n > 6 ? 4 : n}">${l.map((x, j) => `<span><i>${esc(x)}</i><input inputmode="text" enterkeyhint="next" autocomplete="off" data-res="zt" data-iv="${j}" data-e="${esc(e.n)}" placeholder="${esc(x)}" aria-label="Intervall ${j + 1}${Array.isArray(s.iv) ? `, ${esc(x)} Meter` : ""}" value="${esc(v[j] || "")}"></span>`).join("")}</div>`;
+}
+const toSec = t => /^\d+(:\d\d){0,2}$/.test(t) ? t.split(":").reduce((a, b) => a * 60 + +b, 0) : 0;
+function setIv(t) {
+  const d = sched[ui.i][1], name = t.dataset.e, e = exs(ui.w, d).find(x => x.n === name), s = spec(ui.w, e), out = t.closest(".ex").querySelector('.wres [data-f="0"]');
+  setCell(name, 0, 2, cell(ui.w, d, name, 0)[2]); // legt den Eintrag an, falls noch keiner da ist
+  const en = S[k(ui.w, d)][name], v = en.iv = Array.from({length: Array.isArray(s.iv) ? s.iv.length : s.iv}, (_, j) => (en.iv || [])[j] || ""); v[+t.dataset.iv] = t.value.trim();
+  const z = v.map(toSec).filter(Boolean); if (!v.some(Boolean)) delete en.iv;
+  if (out) { out.value = z.length ? hms(Math.round(z.reduce((a, b) => a + b, 0) / z.length)) + (resKind(s) === "pace" ? " /km" : "") : ""; setCell(name, 0, 0, out.value); }
+}
 function renderWorkout(w, d, e, i) {
   const s = spec(w, e), c = cell(w, d, e.n, 0), lw = lastWorkout(w, d, e, s.n), tm = s.tm || {};
   let tbtn = tm.down ? `<button class="wo-t" data-tdown="${tm.down * 60}" data-e="${esc(e.n)}" data-name="${esc(s.n)}">${ICON.clock}Timer ${tm.down}:00 starten</button>`
@@ -356,7 +374,7 @@ function renderWorkout(w, d, e, i) {
     ${e.m === "run" && main.some(x => x.startsWith("Hauptteil")) ? "" : `<h3 class="wo-n">${esc(s.n)}${s.sub ? ` <small>${esc(s.sub)}</small>` : ""}</h3>`}
     ${woBlocks(main)}
     ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}${paceRows(w, d, e, s)}
-    ${tbtn}
+    ${tbtn}${ivRows(w, d, e, s)}
     ${s.r === "Haken" ? `<button class="chk wide${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}${c[2] ? "Erledigt" : "Abhaken"}</button>` /* nichts zu messen (Deload): nur abhaken */ : `<div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
     <div class="wres${c[2] ? " ok" : ""}">
       <input inputmode="text" enterkeyhint="next" autocomplete="off" data-res="${resKind(s)}" placeholder="${esc(s.ph || "z. B. 24:30")}" aria-label="${esc(s.n)}, ${esc(s.r || "Ergebnis")}" data-e="${esc(e.n)}" data-j="0" data-f="0" value="${esc(c[0])}">
@@ -489,7 +507,7 @@ function render() {
   renderNav();
   sched[ui.i][1] ? renderSession() : renderRest();
   if (PAD) $("view").querySelectorAll('input[inputmode="decimal"],input[inputmode="numeric"]').forEach(x => { x.dataset.pad = x.inputMode === "decimal" ? "kg" : "n"; x.readOnly = true; x.inputMode = "none"; });
-  if (PAD) $("view").querySelectorAll(".wres input[data-res]").forEach(x => { if (x.dataset.res) { x.dataset.pad = x.dataset.res; x.readOnly = true; x.inputMode = "none"; } });
+  if (PAD) $("view").querySelectorAll(".wres input[data-res],.wo-iv input").forEach(x => { if (x.dataset.res) { x.dataset.pad = x.dataset.res; x.readOnly = true; x.inputMode = "none"; } });
 }
 
 /* ---------- Trainingszeit (Krafttage) ----------
@@ -582,9 +600,10 @@ function resKind(s) {
 const TIME = {zt: 6, pace: 4}; // so viele Ziffern höchstens
 const asTime = z => z.length > 4 ? z.slice(0, -4) + ":" + z.slice(-4, -2) + ":" + z.slice(-2) : z.length > 2 ? z.slice(0, -2) + ":" + z.slice(-2) : z;
 const pad = {el: null, inp: null, fresh: false}; // fresh = Wert ist markiert, die erste Ziffer ersetzt ihn
-const padScope = x => x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
+const padScope = x => x.dataset.iv ? x.closest(".wo-iv") : x.closest(".lset") && x.closest(".lset").querySelector(".chk") ? x.closest(".lset") : x.closest(".set,.wres");
 const isHalf = x => x.classList.contains("half");
-const padNext = x => { if (isHalf(x)) x = x.closest(".wh").querySelector("input:not(.half)"); const l = [...padScope(x).querySelectorAll("[data-pad]:not(.half)")]; return l[l.indexOf(x) + 1]; }; // zu den Half-Reps geht es nur über den Knopf
+const padNext = x => { if (x.dataset.iv) { const c = x.closest(".ex"); return c.querySelector(`[data-iv="${+x.dataset.iv + 1}"]`) || c.querySelector('.wres [data-f="1"]'); } // nach dem letzten Intervall kommt das Gefühl, der Schnitt steht schon da
+  if (isHalf(x)) x = x.closest(".wh").querySelector("input:not(.half)"); const l = [...padScope(x).querySelectorAll("[data-pad]:not(.half)")]; return l[l.indexOf(x) + 1]; }; // zu den Half-Reps geht es nur über den Knopf
 /* Geteiltes Wdh-Feld (volle | halbe): Rahmen um das ganze Feld, die Hälfte, in die man schreibt, ist heller. Ohne Half-Reps geht es wieder zu. */
 function padWh(x, on) {
   const b = x && x.closest(".wh"); if (!b) return;
@@ -600,7 +619,7 @@ function padNote(t) {
   if (gap < el.offsetHeight + 18) el.style.bottom = `calc(100% + ${Math.round(gap + r.height + 8)}px)`;
   clearTimeout(noteT); noteT = setTimeout(() => el.remove(), 1600);
 }
-const padChk = x => { const b = padScope(x).querySelector(".chk"); return b && !b.classList.contains("on") ? b : null; };
+const padChk = x => { const b = (x.dataset.iv ? x.closest(".ex") : padScope(x)).querySelector(".chk"); return b && !b.classList.contains("on") ? b : null; };
 /* RIR-Reihe über den Ziffern: nur beim Wdh-Feld eines normalen Satzes */
 const padRir = x => x.dataset.pad === "kg" ? null : x.closest(".set") && x.closest(".set").querySelector("[data-rir]");
 function padRirMark() {
@@ -758,6 +777,7 @@ $("view").addEventListener("input", ev => {
   const t = ev.target;
   if (t.dataset.note) { const nk = k(ui.w, sched[ui.i][1]), n = S._notes = S._notes || {};
     if (t.value.trim()) n[nk] = t.value; else delete n[nk]; saveSoon(); return; }
+  if (t.dataset.iv) { setIv(t); saveSoon(); return; }
   if (t.dataset.f == null) return;
   if (t.dataset.x != null) setExtra(t.dataset.e, +t.dataset.x, +t.dataset.f, t.value.trim(), t.dataset.kind);
   else {
@@ -767,6 +787,7 @@ $("view").addEventListener("input", ev => {
   }
   saveSoon();
 });
+$("view").addEventListener("change", ev => { const t = ev.target; if (t.dataset.res === "zt" && /^\d{3,6}$/.test(t.value)) { t.value = asTime(t.value); t.dispatchEvent(new Event("input", {bubbles: true})); } }); // am PC auch ohne Doppelpunkt
 /* Gewicht gilt auch für die folgenden Sätze: für alle direkt danach, die noch offen sind und leer waren oder dasselbe Gewicht hatten.
    Wird einmal beim ersten Tippen in ein Feld festgelegt, damit Zwischenstände („8“ auf dem Weg zu „80“) nichts durcheinanderbringen. */
 let fol = {inp: null, list: []};
@@ -781,7 +802,7 @@ $("view").addEventListener("focusin", () => { fol = {inp: null, list: []}; });
 $("view").addEventListener("keydown", ev => { // „Weiter“ auf der Tastatur springt ins nächste Feld
   if (ev.key !== "Enter" || ev.target.tagName !== "INPUT") return;
   ev.preventDefault();
-  const all = [...$("view").querySelectorAll(".set input, .wres input")], i = all.indexOf(ev.target);
+  const all = [...$("view").querySelectorAll(".set input, .wo-iv input, .wres input")], i = all.indexOf(ev.target);
   if (all[i + 1]) all[i + 1].focus(); else ev.target.blur();
 });
 $("view").addEventListener("click", ev => {
@@ -1059,7 +1080,7 @@ function restShow() { // neben der Uhr: was als Nächstes kommt
   const n = restAt && nextSet(restAt), end = $("timer").classList.contains("end"); $("timer").classList.toggle("nx", !!n);
   if (n) $("tl").innerHTML = `<i>${end ? "Jetzt" : "Als Nächstes"} · Satz ${n.j + 1} von ${n.of}</i><b>${esc(n.n)}</b>`; else $("tl").textContent = end ? "Weiter!" : "Pause · " + restName;
 }
-function restPush() { const n = restAt && nextSet(restAt); n ? pushPlan(tEnd, n.n, `Weiter geht's mit Satz ${n.j + 1} von ${n.of}.`) : pushPlan(tEnd, "Weiter geht's", "Die Pause ist vorbei."); }
+function restPush() { const n = restAt && nextSet(restAt); pushPlan(tEnd, "Pause vorbei", n ? `${n.n} · Satz ${n.j + 1} von ${n.of}` : "Weiter geht's."); } // Die Zeile „from <Name der App>“ dazwischen setzt iOS immer selbst
 function restNew() { if (restAt && !tUp && !pre && timerRunning()) { restShow(); restPush(); } } // Alternative gewählt oder Haken entfernt, während die Pause läuft
 function startTimer(sec, name, what, from, at) {
   if (what !== "WOD") woStop();
@@ -1335,7 +1356,8 @@ function showHistory() {
       const en = day[e.n];
       if (e.m) {
         const c = (en && en.s && en.s[0]) || [];
-        if (c[0] || c[1] || c[2]) rows.push(`<li><b>${esc(spec(w, e).n)}</b><span>${c[0] ? esc(c[0]) : "erledigt"}${c[1] ? ` · Gefühl ${esc(c[1])}/10` : ""}</span></li>`);
+        const iv = ivOf(w, d, e).filter(Boolean), sp = spec(w, e);
+        if (c[0] || c[1] || c[2] || iv.length) rows.push(`<li><b>${esc(sp.n)}</b><span>${c[0] ? (iv.length ? "Ø " : "") + esc(c[0]) : c[2] ? "erledigt" : "offen"}${c[1] ? ` · Gefühl ${esc(c[1])}/10` : ""}${iv.length ? `<br>${iv.map(x => `<span class="nb">${esc(x)}</span>`).join(" · ")}` : ""}</span></li>`);
         continue;
       }
       if (!en) continue;

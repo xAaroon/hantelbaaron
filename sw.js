@@ -17,7 +17,7 @@ self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
   e.waitUntil((async () => {
     (await self.registration.getNotifications({tag: "hb-pause"})).forEach(n => n.close());
-    await self.registration.showNotification(d.t || "Weiter geht's", {body: d.b || "", tag: "hb-pause", renotify: true, icon: "/assets/icon-192.png"});
+    await self.registration.showNotification(d.t || "Pause vorbei", {body: d.b || "", tag: "hb-pause", renotify: true, icon: "/assets/icon-192.png"});
     (await self.clients.matchAll({type: "window", includeUncontrolled: true})).forEach(c => c.postMessage("hb-push"));
   })());
 });

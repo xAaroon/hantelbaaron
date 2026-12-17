@@ -433,8 +433,8 @@ button.rir{background:rgba(255,255,255,.045)}
 #pad .c1{grid-area:1/4}#pad .c2{grid-area:2/4}#pad .c2.lang{grid-row:2/span 2;height:auto}#pad .c3{grid-area:3/4}#pad [data-k="0"]{grid-area:4/2}
 #pad .go,#pad .go:active{grid-area:4/4;background:#fff;color:var(--navy-d);font-size:20px}
 #pad .go:active{filter:brightness(.85)}#pad .go svg{width:31px;height:31px}
-.set input.pf,.wres input.pf{outline:2px solid var(--gold);outline-offset:0;background:var(--card)}
-.set input.fresh,.wres input.fresh{color:var(--gold)}
+.set input.pf,.wres input.pf,.wo-iv input.pf{outline:2px solid var(--gold);outline-offset:0;background:var(--card)}
+.set input.fresh,.wres input.fresh,.wo-iv input.fresh{color:var(--gold)}
 .sx input.pf[data-pv=""]::placeholder,.wres input.pf[placeholder="–"]::placeholder,.set input.pf[placeholder="kg"]::placeholder,.set input.pf[placeholder="Wdh"]::placeholder{color:transparent}
 @media (max-height:700px){#pad button{height:43px}}
 /* Trainingszeit: Knopf oben rechts, Leiste unten, Fenster zum Beenden */
@@ -585,4 +585,14 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .wo-p b{font:700 17px/1.2 var(--cond);color:#fff}
 .wo-p span{color:var(--mut)}
 .wo-p i{font:700 18px/1.2 var(--cond);font-style:normal;color:var(--ok);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Intervalle einzeln: Nummer (oder Strecke) grau im Feld, nach dem Eintragen klein darüber */
+.wo-iv{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}
+.wo-iv span{position:relative;display:block}
+.wo-iv input{width:100%;height:46px;padding:0;border:1px solid transparent;border-radius:11px;background:var(--inp);color:#fff;font:600 16px var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+.wo-iv input::placeholder{color:var(--mut);opacity:.6;font-weight:500}
+.wo-iv input.pf::placeholder,.wo-iv input:focus::placeholder{color:transparent}
+.wo-iv i{position:absolute;left:0;right:0;top:6px;text-align:center;font:600 10px/1 var(--sans);font-style:normal;color:var(--mut);pointer-events:none;opacity:0;z-index:1}
+.wo-iv input.pf,.wo-iv input:focus,.wo-iv input:not(:placeholder-shown){padding-top:12px}
+.wo-iv span:has(input.pf) i,.wo-iv span:has(input:focus) i,.wo-iv span:has(input:not(:placeholder-shown)) i{opacity:1}
+.wo-iv + .chk.wide{margin-top:12px}
 .wo-pn{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}
