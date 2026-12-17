@@ -14,7 +14,15 @@
 <!-- Entwurf: neue Tutorial-Seite „Half-Reps“ mit Animation. Noch nicht in der App. -->
 <style>
 #intro .ha{position:relative;margin:0 0 12px;border-radius:18px;background:radial-gradient(90% 80% at 50% 35%,#16357c 0,#0d1f47 75%);border:1px solid var(--line);overflow:hidden}
-#intro .ha svg{display:block;width:100%;height:auto}
+#intro .ha-st{position:relative;aspect-ratio:360/242;margin:0 auto;transition:opacity .25s}
+#intro .ha.ha-w .ha-st{opacity:0;transition:none}
+#intro .ha-st canvas,#intro .ha-st svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro .ha-rim{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1.5}
+#intro .ha-low{fill:rgba(79,141,255,.30)}
+#intro .ha-now{fill:rgba(255,255,255,.34)}#intro .ha.half .ha-now{fill:rgba(64,134,255,.50)}
+#intro .ha-arc{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round}#intro .ha.half .ha-arc{stroke:#8fbaff}
+#intro .ha-lim{fill:none;stroke:#fff;stroke-width:2.2;stroke-dasharray:5 4;stroke-linecap:round}
+#intro .ha.half .ha-all{opacity:.35}
 #intro .ha-top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center;z-index:1;pointer-events:none}
 #intro .ha-l{font:700 14px/1 var(--sans);padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--navy-d)}
 #intro .ha.half .ha-l{background:var(--acc);color:#fff}
@@ -27,7 +35,7 @@
 #intro .hx .qa{margin-top:12px;padding:15px 16px}
 #intro .hx .sets{margin:12px 0 0;pointer-events:none}
 #intro .hx .lset{margin-bottom:0!important}
-@media (max-height:790px){#intro .hx h2{font-size:38px;margin:8px 0 10px}#intro .ha svg{height:185px}#intro .hx .qa{margin-top:8px!important}#intro .hx .qa p{font-size:15px;line-height:1.35}}
+@media (max-height:790px){#intro .hx h2{font-size:38px;margin:8px 0 10px}#intro .ha-st{height:200px}#intro .hx .qa{margin-top:8px!important}#intro .hx .qa p{font-size:15px;line-height:1.35}}
 #intro .hx .fi{height:42px;border-radius:11px;background:#0a1839;display:grid;place-items:center;font:600 17px var(--sans)}
 #intro .hx .fi.wf{grid-template-columns:1fr 1fr}
 #intro .hx .fi.wf i{display:grid;place-items:center;height:100%;font-style:normal}
@@ -47,7 +55,7 @@
   </div></div></div></div>
   <div class="nv"><button class="btn ghost" type="button">Zurück</button><button class="btn go" type="button">Weiter</button></div>
 </div></div>
-<script src="/assets/half-anim.js?v=1842"></script>
+<script src="/assets/half-anim.js?v=1843"></script>
 <script>
 halfAnim(document.getElementById("anim"));
 // wie im Tutorial: Inhalt so groß, dass er genau auf den Bildschirm passt
