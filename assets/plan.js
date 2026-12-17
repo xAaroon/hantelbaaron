@@ -1260,10 +1260,10 @@ function intro(only) {
       <span class="fi${kg ? "" : " ph"}">${kg || "60"}</span><span class="fi${wdh ? "" : " ph"}">${wdh || top}</span>
       <span class="rir${on ? " diff" : ""}${rirCol(on ? +r[j - 1] + 1 : r[j - 1])}">${on ? `${+r[j - 1] + 1}<small>Ziel ${r[j - 1]}</small>` : r[j - 1]}</span><span class="chk${on ? " on" : ""}">${ICON.check}</span></div>`;
     // Erst RIR erklären, dann die Karte, auf der es vorkommt
-    slides.push(`<div class="k">RIR · Reps in Reserve</div><div class="rirs">
+    slides.push(`<div class="k">RIR</div><div class="rirs">
       <h2>Wie schwer?</h2>
       <p class="lead"><b>Der Plan hat wenig Volumen, dafür zählt jeder Satz.</b> Geh jeden mit vollem Fokus an und gib Vollgas.</p>
-      <p class="lead">Bei jedem Satz steht eine Zahl, die RIR. Sie sagt, wie viele Wiederholungen am Ende noch gegangen wären.</p>
+      <p class="lead">Bei jedem Satz steht eine Zahl, die Reps in Reserve&nbsp;(RIR). Sie sagt, wie viele Wiederholungen am Ende noch gegangen wären.</p>
       <div class="scale">${[
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
