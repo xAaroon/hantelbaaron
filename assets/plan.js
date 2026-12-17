@@ -1261,7 +1261,7 @@ function intro(only) {
         <div class="tgt"><b>${nSets(2, ex0)} × ${dash(ex0.r)} Wdh</b>${wuLabel(ex0)}</div></div></div>
         <div class="sets"><div class="sh"><span>Satz</span><span>kg</span><span>Wdh</span><span style="white-space:nowrap">RIR <i class="mk">2</i></span><span></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
-      <div class="qa"><b><i class="mk">1</i> „↑ KG“ heißt: mehr Gewicht</b>
+      <div class="qa"><b><i class="mk">1</i> <span class="tag up">↑ KG</span> heißt mehr Gewicht</b>
         <p>Bei Oberkörper 1–2,5&nbsp;kg und bei Beinen 2,5–5&nbsp;kg.</p></div>
       <div class="qa"><b><i class="mk">2</i> RIR ist das Ziel für den Satz</b>
         <p>War der Satz leichter oder härter, ändere die Zahl.</p></div>`);

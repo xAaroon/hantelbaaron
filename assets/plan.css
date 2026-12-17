@@ -228,6 +228,7 @@ body.noscroll{overflow:hidden}
 #intro .mk{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#1d1500;font:700 10px/1 var(--sans);font-style:normal;letter-spacing:0;vertical-align:1px;margin-left:1px}
 #intro .qa p{text-wrap:balance}
 #intro .qa .mk{width:22px;height:22px;font-size:12px;vertical-align:3px;margin:0 4px 0 0}
+#intro .qa .tag{font-size:15px;padding:5px 10px;vertical-align:3px;margin:0 2px 0 0}
 /* RIR-Skala */
 #intro .scale{display:grid;gap:6px;margin-bottom:18px}
 #intro .sc{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:12px 14px 12px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);--c:var(--acc)}
