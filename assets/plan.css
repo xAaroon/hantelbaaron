@@ -422,13 +422,12 @@ button.rir{background:rgba(255,255,255,.045)}
 #pad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,var(--navy) 0,var(--navy-d) 100%);border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:12px 12px calc(var(--sab) + 10px);box-shadow:0 -12px 32px rgba(3,10,26,.55);animation:padin .18s ease-out;-webkit-user-select:none;user-select:none}
 @keyframes padin{from{transform:translateY(40%);opacity:0}}
 #pad .pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:520px;margin:0 auto}
-#pad button{height:47px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 25px/1 var(--cond);padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
-#pad button:active{background:var(--acc)}
-#pad .fn{background:rgba(5,19,47,.6);color:var(--pale);font-size:19px}
-#pad svg{width:23px;height:23px}
-#pad .go{background:var(--acc);font-size:19px}
-#pad .go.ck{background:var(--ok);color:#06281a}
-#pad .go:active{filter:brightness(1.15)}
+#pad button{height:49px;border:0;border-radius:13px;background:none;color:#fff;font:600 29px/1 var(--cond);padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+#pad button:active{background:rgba(255,255,255,.16)}
+#pad .fn{background:rgba(255,255,255,.1)}
+#pad svg{width:27px;height:27px}
+#pad .go,#pad .go:active{grid-column:4;grid-row:3/span 2;height:auto;background:#fff;color:var(--navy-d);font-size:20px}#pad .lang .go{grid-row:2/span 3}
+#pad .go:active{filter:brightness(.85)}#pad .go svg{width:31px;height:31px}
 .set input.pf,.wres input.pf{outline:2px solid var(--gold);outline-offset:0;background:var(--card)}
 .set input.fresh,.wres input.fresh{color:var(--gold)}
 .sx input.pf[data-pv=""]::placeholder,.wres input.pf[placeholder="–"]::placeholder,.set input.pf[placeholder="kg"]::placeholder,.set input.pf[placeholder="Wdh"]::placeholder{color:transparent}
@@ -508,15 +507,13 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #big svg{width:24px;height:24px}
 #big.land .bh b{font-size:26px}#big.land .bb button{height:50px}#big.land .bp{margin:8px 0 14px}
 /* RIR-Reihe im Zahlenfeld */
-#pad .pr{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr)) 28px;align-items:center;gap:8px;max-width:520px;margin:-2px auto 8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.12)}
-#pad .pr span{font:600 13px/1 var(--sans);color:var(--pale);padding:0 6px 0 4px}
-#pad .pr button,#pad .pr button:active{height:34px;border:2px solid transparent;border-radius:10px;background:rgba(5,19,47,.6);font-size:18px}
-#pad .pr .r-hi{color:#ff5f5f}#pad .pr .r-mid{color:#ff9f43}#pad .pr .r-lo{color:var(--ok)}
-#pad .pr .on,#pad .pr .on:active{border-color:#fff;background:#0a1839}
-#pad .pr .q,#pad .pr .q:active{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);color:var(--pale);font:700 14px/1 var(--sans)}
+#pad .pr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:520px;margin:-4px auto 8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.14)}
+#pad .pr button,#pad .pr button:active{height:44px;background:none}#pad .pr i{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 var(--cond);font-style:normal}
+#pad .pr .r-hi i{background:#d92b3a}#pad .pr .r-mid i{background:#ff9f43;color:#2b1600}#pad .pr .r-lo i{background:#17845a}
+#pad .pr .on i{box-shadow:0 0 0 4px #fff}
+#pad .pr .q i{background:rgba(255,255,255,.14);color:var(--pale)}
 #intro.one .bar,#intro.one .ghost{display:none}
-#pad .pr button{position:relative}#pad .pr button::after{content:"";position:absolute;inset:-7px -4px} /* Tippfläche größer als der sichtbare Knopf */
-#pad .sep{grid-row:span 2;height:auto;font-size:30px;color:#fff}#pad .sep.w{font:600 14px/1 var(--sans)}
+#pad .sep{font-size:30px}
 .wres input[data-res].pf::placeholder{color:transparent}
 /* Deload-Workout: nur abhaken, ein breiter Knopf statt Ergebnisfeldern */
 .chk.wide{width:100%;height:50px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;color:var(--ink);font:600 16px/1 var(--sans)}
@@ -568,8 +565,8 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .wh.h::after{content:"";position:absolute;left:75%;top:12px;bottom:12px;width:2px;margin-left:-1px;border-radius:1px;background:var(--gold);animation:caret 1s steps(1) infinite;opacity:0}
 .wh.h:has(.half:not(:placeholder-shown))::after{display:none}
 @keyframes caret{0%{opacity:1}50%{opacity:0}}
-#pad .hb,#pad .hb:active{background:rgba(79,141,255,.14);color:#8fb6ff;font:700 17px/1 var(--cond);box-shadow:inset 0 0 0 1.5px var(--acc)}
-#pad .hb.on,#pad .hb.on:active{background:var(--acc);color:#fff}
+#pad .vh{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:13px;background:rgba(255,255,255,.1)}#pad .vh button{height:auto;border-radius:10px;font-size:20px}
+#pad .vh .on,#pad .vh .on:active{background:#fff;color:var(--navy-d)}
 .pnote{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:11px 16px;border-radius:11px;background:#fff;color:var(--navy-d);font:600 15px/1 var(--sans);white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(3,10,26,.5);animation:pnote 1.6s ease both}
 @keyframes pnote{0%{opacity:0;transform:translate(-50%,8px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
 .fi.wf,#intro .mock .fi.wf{grid-template-columns:1fr 1fr;grid-auto-flow:column;place-content:stretch;padding:0;overflow:hidden}

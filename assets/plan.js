@@ -410,7 +410,7 @@ addEventListener("resize", fitNames);
 if (document.fonts) document.fonts.ready.then(fitNames);
 
 /* Half-Reps stehen mit im Wdh-Feld des letzten Satzes: „12 | 5“ = 12 volle, 5 halbe. Das Feld teilt sich erst, wenn man im Zahlenfeld auf
-   „Half-Reps“ tippt, oder wenn schon welche drinstehen (grau = vom letzten Mal). Am PC ohne Zahlenfeld ist es immer geteilt.
+   „H“ tippt, oder wenn schon welche drinstehen (grau = vom letzten Mal). Am PC ohne Zahlenfeld ist es immer geteilt.
    Gespeichert wie vorher in S[..].t = [["", halbe, "Half-Reps"]]. */
 const HALF_ALL = P.id === "aaron"; // Aarons eigener Plan: Half-Reps bei jedem Satz möglich, gespeichert in S[..].s[satz][4]
 const tHalf = t => t && t[0] && t[0][2] === "Half-Reps" ? t[0][1] || "" : "";
@@ -573,7 +573,7 @@ new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeF
    und wir blenden ein eigenes Feld ein. Freitext (WOD-/Lauf-Ergebnis, Notizen) behält die normale Tastatur. */
 const PAD = matchMedia("(pointer:coarse)").matches;
 /* Ergebnis bei Lauf und WOD: Art der Eingabe → Sondertaste im Zahlenfeld. Leer = Freitext (z. B. „lief gut“), dafür bleibt die normale Tastatur */
-const SEP = {zt: ":", pace: ":", rw: "+", km: ","}; // rd = nur Runden: reine Zahl mit −1/+1. Skalierung gehört in die Notizen
+const SEP = {zt: ":", pace: ":", rw: "+", km: ","}; // rd = nur Runden: reine Zahl. Skalierung gehört in die Notizen
 function resKind(s) {
   const a = s.r || "Zeit", b = s.ph || "24:30";
   return /Notiz/.test(a) ? "" : /Runden \+/.test(a) ? "rw" : /Runden/.test(a) ? "rd" : /\d:\d\d \/km/.test(b) ? "pace" : /\d:\d\d/.test(b) ? "zt" : /\d km/.test(b) ? "km" : "";
@@ -642,7 +642,7 @@ function padScroll() {
 ["touchstart", "wheel"].forEach(t => document.addEventListener(t, ev => { if (!ev.target.closest || !ev.target.closest("#pad")) padMove++; }, {passive: true})); // selbst scrollen geht vor
 /* Beim Verlassen des Feldes sauber machen: 1730 → 17:30, „22 + “ → 22, Einheit anhängen */
 function padTidy() {
-  const x = pad.inp, k = x && x.dataset.res; if (!k || !x.value) return;
+  const x = pad.inp, k = x && x.dataset.res; if (!x || !x.value || (!k && !/,$/.test(x.value))) return; // Gewicht „102,“ → 102
   let v = x.value.replace(/\s*\+\s*$/, "").replace(/[:,]$/, "");
   if (SEP[k] === ":" && /^\d{3,6}$/.test(v)) v = v.replace(/(\d\d)$/, ":$1").replace(/(\d)(\d\d:)/, (m, a, b, i, t) => t.length > 5 ? a + ":" + b : m);
   if (k === "km" && /^[\d,]+$/.test(v)) v += " km";
@@ -669,6 +669,7 @@ function openPad(x) {
       const b = ev.target.closest("button"); if (!b) return;
       if (b.dataset.r) return padRirSet(b.dataset.r);
       if (b.dataset.a === "half") { const i = pad.inp; return openPad(i.closest(".wh").querySelector(isHalf(i) ? "input:not(.half)" : ".half")); }
+      if (b.dataset.a === "none") return; // V oder H ist schon gewählt
       if (b.dataset.a === "rir") return intro("rirs"); // Erklärung öffnen, Zahlenfeld bleibt dahinter offen
       if (b.dataset.k) { if (!b.dataset.t) padKey(b.dataset.k); delete b.dataset.t; return; } // ohne Zeigergerät (Vorlesefunktion)
       b.dataset.a === "go" ? padGo() : closePad();
@@ -677,14 +678,16 @@ function openPad(x) {
   }
   fol = {inp: null, list: []};
   pad.inp = x; pad.fresh = x.value !== ""; x.classList.add("pf"); x.classList.toggle("fresh", pad.fresh); padWh(x, true);
-  const kg = x.dataset.pad === "kg", st = kg ? "2,5" : "1", nx = padNext(x), ck = !nx && padChk(x), sep = SEP[x.dataset.res];
-  const n = v => `<button data-k="${v}">${v}</button>`;
-  pad.el.innerHTML = `${padRir(x) ? `<div class="pr"><span>RIR</span>${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}">${v}</button>`).join("")}<button class="q" data-a="rir" aria-label="Was bedeutet RIR?">?</button></div>` : ""}<div class="pk">${n(1)}${n(2)}${n(3)}<button class="fn" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
-    ${n(4)}${n(5)}${n(6)}${sep ? `<button class="fn sep${sep.length > 1 ? " w" : ""}" data-k="${sep}" aria-label="${{":": "Doppelpunkt", "+": "plus", ",": "Komma"}[sep] || sep}">${sep}</button>` : `<button class="fn" data-k="-" aria-label="${st} weniger">−${st}</button>`}
-    ${n(7)}${n(8)}${n(9)}${sep ? "" : `<button class="fn" data-k="+" aria-label="${st} mehr">+${st}</button>`}
-    <button class="fn" data-a="close" aria-label="Zahlenfeld schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    ${n(0)}${kg ? `<button data-k="," aria-label="Komma">,</button>` : x.closest(".wh") ? `<button class="hb${isHalf(x) ? " on" : ""}" data-a="half" aria-pressed="${isHalf(x)}">Half-Reps</button>` : "<span></span>"}
-    <button class="go${ck ? " ck" : ""}" data-a="go"${ck ? ` aria-label="Fertig und abhaken">${ICON.check}` : nx ? ">Weiter" : ">Fertig"}</button></div>`;
+  const kg = x.dataset.pad === "kg", nx = padNext(x), ck = !nx && padChk(x), sep = SEP[x.dataset.res], hf = isHalf(x);
+  const n = v => `<button data-k="${v}">${v}</button>`, ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  // Rechte Spalte von oben: schließen, Umschalter V/H (volle/halbe Wdh) oder Sondertaste, darunter der große Haken
+  const mid = x.closest(".wh") ? `<div class="vh" role="group" aria-label="Welche Wiederholungen">${[["V", "Volle Wiederholungen", !hf], ["H", "Half-Reps", hf]].map(([l, a, on]) => `<button data-a="${on ? "none" : "half"}" class="${on ? "on" : ""}" aria-label="${a}" aria-pressed="${on}">${l}</button>`).join("")}</div>`
+    : sep ? `<button class="fn sep" data-k="${sep}" aria-label="${{":": "Doppelpunkt", "+": "plus", ",": "Komma"}[sep] || sep}">${sep}</button>` : "";
+  pad.el.innerHTML = `${padRir(x) ? `<div class="pr">${["0", "1", "2", "3", "4+"].map(v => `<button data-r="${v}" class="${rirCol(v).trim()}" aria-label="RIR ${v}"><i>${v}</i></button>`).join("")}<button class="q" data-a="rir" aria-label="Was bedeutet RIR?"><i>?</i></button></div>` : ""}<div class="pk${mid ? "" : " lang"}">
+    ${n(1)}${n(2)}${n(3)}<button class="fn" data-a="close" aria-label="Zahlenfeld schließen">${ic("M4 3.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5zM6.5 7.2h.01M10.2 7.2h.01M13.8 7.2h.01M17.5 7.2h.01M8 10.9h8M9 18.2l3 3 3-3")}</button>
+    ${n(4)}${n(5)}${n(6)}${mid}
+    ${n(7)}${n(8)}${n(9)}<button class="go" data-a="go"${nx ? ">Weiter" : ` aria-label="${ck ? "Fertig und abhaken" : "Fertig"}">${ICON.check}`}</button>
+    ${kg ? `<button data-k="," aria-label="Komma">,</button>` : "<span></span>"}${n(0)}<button data-k="del" aria-label="Löschen">${ic("M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5")}</button></div>`;
   padRirMark();
   padScroll();
   if (isHalf(x)) padNote("Jetzt Half-Reps eintragen");
@@ -702,11 +705,7 @@ function padKey(key) {
     else v += key;
     if (v.length > 14) return;
   }
-  else if (key === "+" || key === "-") {
-    const num = t => { const y = parseFloat(String(t).replace(",", ".")); return isNaN(y) ? 0 : y; }, step = (kg ? 2.5 : 1) * (key === "+" ? 1 : -1);
-    v = Math.max(0, Math.round((num(v || x.placeholder) + step) * 100) / 100); // leeres Feld: vom Wert vom letzten Mal aus
-    v = String(ten ? Math.min(10, Math.max(1, v)) : v).replace(".", ",");
-  } else {
+  else {
     if (pad.fresh) v = "";
     if (key === ",") v = /[.,]/.test(v) ? v : (v || "0") + ",";
     else v = v === "0" ? key : v + key;
@@ -1151,7 +1150,7 @@ const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
 const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine mehr geht.</p>
   <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
-const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
+const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld von <b>V</b> (volle) auf <b>H</b> (halbe) umschalten. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
 const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
 const HEAVY = "<b>Ausnahme:</b> Bei schweren Übungen wie Kniebeugen und Bankdrücken machst du Half-Reps nur, wenn du einen Spotter hast. Sonst ist Schluss, wenn keine volle mehr geht.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
