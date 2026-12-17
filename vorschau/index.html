@@ -13,13 +13,13 @@
 <link rel="stylesheet" href="/assets/plan.css?v=184">
 <!-- Entwurf: neue Tutorial-Seite „Half-Reps“ mit Animation. Noch nicht in der App. -->
 <style>
-#intro .ha{position:relative;margin:0 0 12px;border-radius:18px;background:radial-gradient(90% 80% at 50% 35%,#16357c 0,#0d1f47 75%);border:1px solid var(--line);overflow:hidden}
-#intro .ha-st{position:relative;aspect-ratio:360/242;margin:0 auto;transition:opacity .25s}
-#intro .ha.ha-w .ha-st{opacity:0;transition:none}
-#intro .ha-st canvas,#intro .ha-st svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#intro .ha-rim{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1.5}
-#intro .ha-low{fill:rgba(79,141,255,.30)}
-#intro .ha-now{fill:rgba(255,255,255,.22)}#intro .ha.half .ha-now{fill:rgba(64,134,255,.50)}
+#intro .ha{position:relative;margin:0 0 12px;border-radius:18px;background:#0a101f;border:1px solid var(--line);overflow:hidden}
+#intro .ha-st{position:relative;aspect-ratio:360/242;margin:0 auto;overflow:hidden}
+#intro .ha-st video,#intro .ha-st svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro .ha-st video{object-fit:cover;opacity:0;pointer-events:none}#intro .ha-st video.on{opacity:1}
+#intro .ha-rim{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.5}
+#intro .ha-low{fill:rgba(79,141,255,.16)}
+#intro .ha-now{fill:rgba(255,255,255,.13)}#intro .ha.half .ha-now{fill:rgba(64,134,255,.34)}
 #intro .ha-arc{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round}#intro .ha.half .ha-arc{stroke:#8fbaff}
 #intro .ha-lim{fill:none;stroke:#fff;stroke-width:2.2;stroke-dasharray:5 4;stroke-linecap:round}
 #intro .ha.half .ha-all{opacity:.35}
@@ -35,7 +35,7 @@
 #intro .hx .qa{margin-top:12px;padding:15px 16px}
 #intro .hx .sets{margin:12px 0 0;pointer-events:none}
 #intro .hx .lset{margin-bottom:0!important}
-@media (max-height:790px){#intro .hx h2{font-size:38px;margin:8px 0 10px}#intro .ha-st{height:200px}#intro .hx .qa{margin-top:8px!important}#intro .hx .qa p{font-size:15px;line-height:1.35}}
+@media (max-height:790px){#intro .hx h2{font-size:38px;margin:8px 0 10px}#intro .ha-st{height:200px}#intro .ha-st video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}#intro .hx .qa{margin-top:8px!important}#intro .hx .qa p{font-size:15px;line-height:1.35}}
 #intro .hx .fi{height:42px;border-radius:11px;background:#0a1839;display:grid;place-items:center;font:600 17px var(--sans)}
 #intro .hx .fi.wf{grid-template-columns:1fr 1fr}
 #intro .hx .fi.wf i{display:grid;place-items:center;height:100%;font-style:normal}
@@ -55,7 +55,7 @@
   </div></div></div></div>
   <div class="nv"><button class="btn ghost" type="button">Zurück</button><button class="btn go" type="button">Weiter</button></div>
 </div></div>
-<script src="/assets/half-anim.js?v=1845"></script>
+<script src="/assets/half-anim.js?v=1846"></script>
 <script>
 halfAnim(document.getElementById("anim"));
 // wie im Tutorial: Inhalt so groß, dass er genau auf den Bildschirm passt
