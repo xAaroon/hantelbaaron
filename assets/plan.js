@@ -65,7 +65,8 @@ for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w,
    Zurückholen: hier true setzen – und den Satz zum Timer auf der Startseite (index.html) anpassen. */
 const SOUND = false;
 /* Vibration am Pausenende. Android: navigator.vibrate, immer an. iPhone: Webseiten dürfen nicht vibrieren, nur eine Mitteilung löst es aus
-   (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis, deshalb der Knopf).
+   (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis). Auf Aarons Wunsch von Anfang an eingeschaltet: Die Erlaubnis fragt vibAsk() beim
+   ersten passenden Tippen ab (Ende des Tutorials, „Training starten“ oder erster Haken), der Knopf unten schaltet nur noch aus und wieder an.
    Seit 17.12.2026 für alle Pläne. */
 const VIB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
 let S = {}, ui = {w: 1, i: 0, date: ""};
@@ -941,7 +942,16 @@ function planBeep(sec) {
 /* Zwei Wege: (1) Web-Push über unseren kleinen Server (Trainingspläne/Mitteilungen): wird beim Start der Pause bestellt und kommt auch bei gesperrtem
    Handy oder wenn eine andere App offen ist. (2) Klappt das Bestellen nicht (kein Netz), meldet sich die offene App selbst. */
 const VIB_KEY = "hb-vib", VIB_TAG = "hb-pause";
-let vibOn = false; if (VIB) try { vibOn = localStorage.getItem(VIB_KEY) === "1" && Notification.permission === "granted"; } catch (e) {}
+const vibNo = () => { try { return localStorage.getItem(VIB_KEY) === "0"; } catch (e) { return false; } }; // selbst ausgeschaltet
+let vibOn = VIB && !vibNo() && Notification.permission === "granted", vibAsked = false; // vibOn = darf wirklich vibrieren
+const vibShow = () => vibOn || (VIB && !vibNo() && Notification.permission === "default"); // steht auf „an“, die Erlaubnis fehlt vielleicht noch
+async function vibAsk() { // iOS erlaubt die Frage nur direkt beim Tippen
+  if (!VIB || vibOn || vibAsked || vibNo() || Notification.permission !== "default") return;
+  vibAsked = true; let p = "default"; try { p = await Notification.requestPermission(); } catch (e) {}
+  if (p === "granted") { vibOn = true; pushStart(); pushAgain(); } // pushAgain: die Pause, die schon läuft
+  showVib();
+}
+const pushStart = () => { pushReady = pushInit().catch(() => { document.addEventListener("click", () => { pushReady = pushInit().catch(() => {}); }, {once: true}); }); };
 const vibClear = () => navigator.serviceWorker.ready.then(r => r.getNotifications({tag: VIB_TAG})).then(l => l.forEach(n => n.close())).catch(() => {});
 function buzz(title, body) { // alte Mitteilung erst weg, sonst wird sie nur still ersetzt. Nach 6 Sekunden räumt sie sich selbst auf
   return vibClear().then(() => navigator.serviceWorker.ready).then(r => r.showNotification(title, {body, tag: VIB_TAG, renotify: true, silent: false, icon: "/assets/icon-192.png"})).then(() => { setTimeout(vibClear, 6000); });
@@ -964,15 +974,16 @@ function pushAgain(k = 0) { // k = wievielter neuer Versuch (schlechtes Netz im 
 }
 function pushPlan(at, t, b) { pushMsg = {at, t, b}; pushAgain(); }
 function pushOff() { pushId++; pushMsg = null; pushOk = false; if (pushOut) { pushOut = false; pushSend("/cancel", {}).catch(() => {}); } }
-function showVib() { const b = $("tvib"); b.textContent = vibOn ? "Vibration an" : "Vibration aus"; b.setAttribute("aria-label", "Vibration, wenn die Pause vorbei ist: " + (vibOn ? "an" : "aus")); b.setAttribute("aria-pressed", vibOn); b.classList.toggle("off", !vibOn); }
+function showVib() { const b = $("tvib"); const on = vibShow(); b.textContent = on ? "Vibration an" : "Vibration aus"; b.setAttribute("aria-label", "Vibration, wenn die Pause vorbei ist: " + (on ? "an" : "aus")); b.setAttribute("aria-pressed", on); b.classList.toggle("off", !on); }
 if (VIB) {
   showVib();
-  if (vibOn) { pushReady = pushInit().catch(() => { document.addEventListener("click", () => { pushReady = pushInit().catch(() => {}); }, {once: true}); }); }
+  if (vibOn) pushStart();
+  document.addEventListener("click", ev => { if (ev.target.closest('[data-run="start"],button.chk')) vibAsk(); }, true);
   navigator.serviceWorker.addEventListener("message", ev => { if (ev.data === "hb-push") { pushGot = Date.now(); setTimeout(() => { if (document.visibilityState === "visible") vibClear(); }, 6000); } });
   document.addEventListener("visibilitychange", () => { if (vibOn && document.visibilityState === "visible") setTimeout(vibClear, 1500); }); // zurück in der App → Mitteilung hat ihren Zweck erfüllt
   $("tvib").addEventListener("click", async () => {
     const set = v => { vibOn = v; try { localStorage.setItem(VIB_KEY, v ? "1" : "0"); } catch (e) {} showVib(); }, say = t => { $("status").textContent = t; };
-    if (vibOn) { const m = pushMsg; pushOff(); pushMsg = m; return set(false); }
+    if (vibShow()) { const m = pushMsg; pushOff(); pushMsg = m; return set(false); }
     let p = Notification.permission; if (p !== "granted") try { p = await Notification.requestPermission(); } catch (e) {}
     if (p !== "granted") return say("Mitteilungen sind gesperrt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.");
     say(""); set(true);
@@ -1214,7 +1225,7 @@ const TECH = [
 ];
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
-const HALF_DO = `Geht keine volle Wiederholung mehr, mach direkt mit halben weiter. Nur im gedehnten Teil, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.`;
+const HALF_DO = `Geht keine volle Wiederholung mehr, mach direkt mit halben weiter. Nur im gedehnten Teil der Übung, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.`;
 const HALF_LOG = (n, dort = "") => `Tippe ${dort}im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe Wiederholungen.`;
 const halfText = n => `<div class="htext"><p><b>So machst du sie:</b> ${HALF_DO}</p><p><b>So trägst du sie ein:</b> ${HALF_LOG(n)}</p></div>`;
 const HEAVY = "<b>Ausnahme schwere Grundübungen:</b> Bis zum Versagen nur, wenn du einen Spotter dabeihast.";
@@ -1324,7 +1335,7 @@ function intro(only) {
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
       <div class="qb${SOUND || VIB ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}${VIB ? "<span>Vibration</span>" : ""}</div></div>
     ${VIB ? `<div class="qa"><b>Vibration am Ende der Pause</b>
-      <p>Schalte unten „Vibration“ ein. Dann meldet sich dein Handy, wenn es weitergeht.</p></div>` : ""}
+      <p>${!vibShow() ? "Schalte unten „Vibration“ ein. Dann meldet sich dein Handy, wenn es weitergeht." : vibOn ? "Sie ist schon an. Ausschalten kannst du sie ganz unten auf der Seite." : "Sie ist schon an. Fragt dein Handy gleich nach Mitteilungen, tippe auf „Erlauben“."}</p></div>` : ""}
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Schreib mir</b>
       <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
@@ -1360,7 +1371,7 @@ function intro(only) {
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
     box.querySelector(".go").textContent = only ? "Alles klar" : i === slides.length - 1 ? "Plan öffnen" : "Weiter";
   };
-  const nav = d => { if (i + d >= slides.length) return close(); if (i + d < 0) return; i += d; show(d); };
+  const nav = d => { if (i + d >= slides.length) { if (!only) vibAsk(); return close(); } if (i + d < 0) return; i += d; show(d); };
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-nav]"); if (b) nav(+b.dataset.nav); });
   let x0 = null, y0 = 0;
   sl.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, {passive: true});
