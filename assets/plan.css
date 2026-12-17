@@ -580,11 +580,15 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .techp .lset.hr{margin-bottom:0}
 .htext .nb{white-space:nowrap}
 /* Zielzeiten je Strecke beim Lauf */
-.wo-p{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-.wo-p li{display:grid;grid-template-columns:minmax(62px,auto) minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}
-.wo-p b{font:700 17px/1.2 var(--cond);color:#fff}
+.wo-p{list-style:none;margin:14px 0 0;padding:0}
+.wo-p li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}
+.wo-p.rel li{grid-template-columns:minmax(86px,auto) minmax(0,1fr)}
+.wo-p .wo-ph{padding:0 0 7px;font:700 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.wo-ph span:first-child{color:var(--gold)}.wo.run .wo-ph span:first-child{color:var(--ok)}
+.wo-p b{font:700 18px/1.2 var(--cond);color:#fff}
 .wo-p span{color:var(--mut)}
 .wo-p i{font:700 18px/1.2 var(--cond);font-style:normal;color:var(--ok);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wo-p small{font:500 13px/1 var(--sans);color:var(--mut)}
 /* Intervalle einzeln: Nummer (oder Strecke) grau im Feld, nach dem Eintragen klein darüber */
 .wo-iv{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}
 .wo-iv span{position:relative;display:block}
@@ -595,4 +599,5 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 .wo-iv input.pf,.wo-iv input:focus,.wo-iv input:not(:placeholder-shown){padding-top:12px}
 .wo-iv span:has(input.pf) i,.wo-iv span:has(input:focus) i,.wo-iv span:has(input:not(:placeholder-shown)) i{opacity:1}
 .wo-iv + .chk.wide{margin-top:12px}
-.wo-pn{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}
+/* Lauf/WOD: unter der Karte ist etwas Luft bis zum Zahlenfeld. Dort soll keine halbe Überschrift „Notizen“ hervorschauen */
+.daynote label{transition:opacity .15s}body:has(#pad) .ex.wo ~ .daynote label{opacity:0}

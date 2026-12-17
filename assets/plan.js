@@ -323,15 +323,16 @@ function woBlocks(d) {
   return bl.map(b => `<div class="wo-b">${b.h ? `<div class="wo-bh">${esc(b.h)}</div>` : ""}<ul class="wo-l">${b.l.map(x => x.startsWith("—")
     ? `<li class="sep">${esc(x.replace(/^—\s*/, ""))}</li>` : `<li>${qty(x)}</li>`).join("")}</ul></div>`).join("");
 }
-/* Zielzeiten beim Lauf: s.zk = [[Strecke, Meter, von, bis], …] – so viele Sekunden PRO KILOMETER schneller (+) oder langsamer (−) als im 5-km-Tempo.
-   Steht die Zeit vom 5-km-Test drin, rechnet die App daraus die genauen Zeiten für die Strecke. */
+/* Ziel beim Lauf: s.zk = [[Strecke, Meter, von, bis], …] – so viele Sekunden PRO KILOMETER schneller (+) oder langsamer (−) als im 5-km-Tempo.
+   Mit der Zeit vom 5-km-Test rechnet die App daraus Pace und ungefähre Zeit je Strecke. Meter 0 = Strecke ist eine Dauer (10 Min), dann nur die Pace.
+   Ersetzt den Ziel-Text s.z: „5 × 1200 m · 3:45 /km · ca. 4:30“ sagt schon alles (Aarons Wunsch). */
 function paceRows(w, d, e, s) {
-  if (!s.zk) return "";
   const l = lastWorkout(w, d, e, "5-km-Test"), m = l && /^(\d{1,2}):([0-5]\d)$/.exec(String(l.c[0]).trim()), sec = m ? +m[1] * 60 + +m[2] : 0, k = sec >= 720 && sec <= 2700 ? sec / 5 : 0; // k = Sekunden pro Kilometer
-  return `<ul class="wo-p">${s.zk.map(([n, me, a, b]) => {
-    const lo = mmss(Math.round(me / 1000 * (k - Math.max(a, b)))), hi = mmss(Math.round(me / 1000 * (k - Math.min(a, b))));
-    return `<li><b>${esc(n)}</b><span>${a || b ? `${Math.abs(a)}–${Math.abs(b)} Sek/km ${a > 0 ? "schneller" : "langsamer"}` : "genau im 5-km-Tempo"}</span>${k ? `<i>${lo === hi ? lo : lo + "–" + hi}</i>` : ""}</li>`; }).join("")}</ul>
-    <p class="wo-pn">Verglichen mit deinem 5-km-Tempo${k ? ` (${mmss(Math.round(k))} pro km im Test). Rechts steht deine Zeit für die Strecke.` : ". Nach dem 5-km-Test stehen hier deine genauen Zeiten."}</p>`;
+  const x = s.zk.length === 1 && typeof s.iv === "number" ? s.iv + " × " : "", t = s.zk.some(z => z[1]);
+  return `<ul class="wo-p${k ? "" : " rel"}"><li class="wo-ph"><span>Ziel</span>${k ? `<span>Pace</span>${t ? "<span>Zeit</span>" : ""}` : "<span>Verglichen mit 5-km-Test</span>"}</li>${s.zk.map(([n, me, a, b]) => {
+    const p = Math.round(k - (a + b) / 2);
+    return `<li><b>${esc(x + n)}</b>${k ? `<i>${mmss(p)} <small>/km</small></i>${me ? `<i><small>ca.</small> ${mmss(Math.round(me / 1000 * p))}</i>` : ""}`
+      : `<span>${a || b ? `${Math.abs(a)}–${Math.abs(b)} Sek/km ${a > 0 ? "schneller" : "langsamer"}` : "gleich schnell"}</span>`}</li>`; }).join("")}</ul>`;
 }
 /* Intervalle einzeln eintragen: s.iv = Anzahl (10) oder Liste der Strecken (Pyramide). Kleine Felder, die Nummer steht grau drin.
    Der Durchschnitt wird ausgerechnet und ins Ergebnisfeld geschrieben, dort kann man ihn auch weiter selbst eintragen. */
@@ -373,7 +374,7 @@ function renderWorkout(w, d, e, i) {
     ${chip ? `<div class="wo-hd"><span class="wo-f">${esc(chip)}</span></div>` : ""}
     ${e.m === "run" && main.some(x => x.startsWith("Hauptteil")) ? "" : `<h3 class="wo-n">${esc(s.n)}${s.sub ? ` <small>${esc(s.sub)}</small>` : ""}</h3>`}
     ${woBlocks(main)}
-    ${s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}${paceRows(w, d, e, s)}
+    ${s.zk ? paceRows(w, d, e, s) : s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
     ${tbtn}${ivRows(w, d, e, s)}
     ${s.r === "Haken" ? `<button class="chk wide${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}${c[2] ? "Erledigt" : "Abhaken"}</button>` /* nichts zu messen (Deload): nur abhaken */ : `<div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
     <div class="wres${c[2] ? " ok" : ""}">
@@ -653,6 +654,10 @@ function padScroll(inp) { // inp = Übung nur schon passend hinschieben (nach de
     if (a.height <= room) by = a.bottom - lim; // ganze Karte passt
     else if (sets - a.top <= room) by = a.top - top; // ohne „Hinweise“
     else by = Math.max(a.top - top, row_.bottom - lim); // oben anfangen, aber die Zeile muss zu sehen sein
+  }
+  else { // Lauf/WOD: ganze Karte samt „Hinweise“ über dem Zahlenfeld. Sind die lang aufgeklappt, bleiben Feld und Überschrift trotzdem im Bild
+    const wo = sc.closest(".ex.wo"), air = wo && wo.nextElementSibling && wo.nextElementSibling.matches(".ex") ? 0 : 10; // Luft unter der letzten Karte
+    if (wo) by = Math.max(by, Math.min(wo.getBoundingClientRect().bottom + air - lim, row_.top - 44 - top));
   }
   const to = Math.max(0, Math.min(max, from + by)); pad.dy = to - from;
   const id = ++padMove, t0 = performance.now();
