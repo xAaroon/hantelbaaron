@@ -637,7 +637,32 @@ function padRirSet(v) {
 /* Die ganze Übung (Name bis letzter Satz) steht knapp über dem Zahlenfeld, egal wo man sie angetippt hat.
    Ist der Bildschirm dafür zu klein, zählt die Zeile, in die man gerade schreibt.
    Eigene Bewegung statt scrollBy("smooth"): iOS bricht die sonst ab, wenn sich die Seitenhöhe gerade ändert. */
-let padMove = 0;
+let padMove = 0, padVel = 0; // padVel = Tempo der laufenden Bewegung in px/s
+/* Weich zum Ziel gleiten wie eine gedämpfte Feder: sanft anfahren, sanft bremsen. Kommt mittendrin ein neues Ziel, läuft sie ohne Stopp weiter.
+   Verpasst das Handy ein Bild (z. B. weil gerade die Seite neu aufgebaut wird), springt sie nicht hinterher. w = Tempo, größer ist schneller */
+function glide(to, w, end) {
+  const id = ++padMove; let x = window.scrollY, v = padVel, t = 0;
+  if (Math.abs(to - x) < 2) { padVel = 0; if (end) end(); return; }
+  const step = now => {
+    if (id !== padMove) return;
+    if (t) {
+      const dt = Math.min(now - t, 34) / 1000, d = x - to, c = v + w * d, e = Math.exp(-w * dt);
+      x = to + (d + c * dt) * e; padVel = v = (v - w * c * dt) * e;
+      if (Math.abs(x - to) < .5 && Math.abs(v) < 30) { padVel = 0; window.scrollTo(0, to); if (end) end(); return; }
+      window.scrollTo(0, x);
+    }
+    t = now; requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/* Der Platz fürs Zahlenfeld unter der Seite geht erst weg, wenn er nicht mehr zu sehen ist. Sonst springt die Seite bei den letzten Übungen. */
+const padExtra = () => parseFloat(document.body.style.paddingBottom) || 0;
+const pageEnd = () => Math.max(0, document.documentElement.scrollHeight - innerHeight - (pad.el ? 0 : padExtra()));
+function padFree() {
+  if (pad.el || !padExtra()) return;
+  const max = pageEnd(), off = () => { if (!pad.el) document.body.style.paddingBottom = ""; };
+  window.scrollY <= max + 1 ? off() : glide(max, 14, off);
+}
 function padH() { // Höhe des Zahlenfelds beim Gewicht, auch wenn es gerade zu ist
   const t = document.createElement("div"); t.id = "pad"; t.style.visibility = "hidden"; t.innerHTML = `<div class="pk">${"<button></button>".repeat(16)}</div>`;
   document.body.appendChild(t); const h = t.offsetHeight; t.remove(); return h;
@@ -645,7 +670,7 @@ function padH() { // Höhe des Zahlenfelds beim Gewicht, auch wenn es gerade zu 
 function padScroll(inp) { // inp = Übung nur schon passend hinschieben (nach dem letzten Haken der vorigen), das Zahlenfeld bleibt zu
   const h = inp ? padH() : pad.el.offsetHeight, sc = padScope(inp || pad.inp), same = !inp && pad.card === sc.closest(".ex"); if (!inp) pad.card = sc.closest(".ex");
   if (!inp) document.body.style.paddingBottom = h + 72 + "px"; // etwas Reserve, damit auch die letzte Übung hoch genug rutschen kann
-  const from = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  const from = window.scrollY, max = pageEnd();
   const lim = innerHeight - h - 8, // Karten haben 12 px Abstand: so ist die nächste Übung ganz hinter dem Zahlenfeld, auch wenn die RIR-Reihe dazukommt oder wegfällt
     top = Math.max(8, parseFloat(getComputedStyle(document.querySelector(".hd")).paddingTop) - 8); // top = unter der Statusleiste
   const ex = sc.closest(".ex:not(.wo)"), row_ = sc.getBoundingClientRect(); let by = row_.bottom - lim;
@@ -660,17 +685,9 @@ function padScroll(inp) { // inp = Übung nur schon passend hinschieben (nach de
     if (wo) by = Math.max(by, Math.min(wo.getBoundingClientRect().bottom + air - lim, row_.top - 44 - top));
   }
   const to = Math.max(0, Math.min(max, from + by)); pad.dy = to - from;
-  const id = ++padMove, t0 = performance.now();
-  if (Math.abs(to - from) < 2) return;
-  const step = now => {
-    if (id !== padMove || (!inp && !pad.el)) return;
-    const p = Math.min(1, Math.max(0, (now - t0) / (inp ? 380 : same ? 140 : 220)));
-    window.scrollTo(0, from + (to - from) * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  glide(to, inp ? 12 : same ? 20 : 17, padFree);
 }
-["touchstart", "wheel"].forEach(t => document.addEventListener(t, ev => { if (!ev.target.closest || !ev.target.closest("#pad")) padMove++; }, {passive: true})); // selbst scrollen geht vor
+["touchstart", "wheel"].forEach(t => document.addEventListener(t, ev => { if (!ev.target.closest || !ev.target.closest("#pad")) { padMove++; padVel = 0; if (!pad.el && padExtra()) setTimeout(padFree, 700); } }, {passive: true})); // selbst scrollen geht vor
 /* Beim Verlassen des Feldes sauber machen: 1730 → 17:30, „22 + “ → 22, Einheit anhängen */
 function padTidy() {
   const x = pad.inp, k = x && x.dataset.res; if (!x || !x.value || (!k && !/,$/.test(x.value))) return; // Gewicht „102,“ → 102
@@ -683,7 +700,7 @@ function closePad() {
   if (!pad.el) return;
   padTidy();
   if (pad.inp) { pad.inp.classList.remove("pf", "fresh"); padWh(pad.inp, false); }
-  pad.el.remove(); pad.el = pad.inp = pad.card = null; document.body.style.paddingBottom = "";
+  pad.el.remove(); pad.el = pad.inp = pad.card = null; padMove++; padVel = 0; padFree();
 }
 function openPad(x) {
   if (pad.inp === x) return;

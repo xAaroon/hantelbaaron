@@ -31,7 +31,6 @@
 .wk b{display:block;font:700 22px/1 var(--cond);margin-bottom:3px;color:#fff}
 .wk.on{background:#fff;color:var(--navy)}.wk.on b{color:var(--navy)}
 .wk.done{background:rgba(47,196,136,.16);color:#bff0da}.wk.done b{color:var(--ok)}.wk.done.on{background:#fff;color:var(--navy)}.wk.done.on b{color:var(--navy)}
-.wk.done::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .wk.dl{background:rgba(255,255,255,.04)}.wk.dl.on{background:#fff}
 
 .days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px;margin-top:6px}
@@ -419,7 +418,7 @@ button.rir{background:rgba(255,255,255,.045)}
 #intro .rirs .vol b,#intro .rirs .lead b{color:#fff}
 #hist .hclose{width:100%;margin-top:6px}
 /* Eigenes Zahlenfeld im Hantelbaaron-Stil */
-#pad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,var(--navy) 0,var(--navy-d) 100%);border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:12px 12px calc(var(--sab) + 10px);box-shadow:0 -12px 32px rgba(3,10,26,.55);animation:padin .18s ease-out;-webkit-user-select:none;user-select:none}
+#pad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,var(--navy) 0,var(--navy-d) 100%);border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:12px 12px calc(var(--sab) + 10px);box-shadow:0 -12px 32px rgba(3,10,26,.55);animation:padin .26s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none}
 @keyframes padin{from{transform:translateY(40%);opacity:0}}
 #pad .pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:520px;margin:0 auto}
 #pad button{height:49px;border:0;border-radius:13px;background:none;color:#fff;font:600 29px/1 var(--cond);padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
