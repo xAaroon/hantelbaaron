@@ -908,6 +908,7 @@ function pushSend(path, o) {
 }
 function pushAgain() {
   const id = ++pushId, m = pushMsg; pushOk = false; if (!VIB || !vibOn || !m) return;
+  if (!pushSub) pushReady = pushReady.then(() => pushSub ? null : pushInit()).catch(() => {}); // beim Öffnen kein Netz gehabt → jetzt nachholen
   pushReady.then(() => { const sec = (m.at - Date.now()) / 1000; if (id !== pushId || sec < .5) return; pushOut = true; return pushSend("/plan", {in: sec, t: m.t, b: m.b}).then(() => { if (id === pushId) pushOk = true; }); }).catch(() => {});
 }
 function pushPlan(at, t, b) { pushMsg = {at, t, b}; pushAgain(); }
@@ -1062,7 +1063,8 @@ function tickUp() {
 function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   const v = mmss(s), n = $("tt").firstChild; if (n.nodeValue !== v) n.nodeValue = v;
-  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; runBar(); $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; if (Date.now() - tEnd < 2000) beep(); else cancelPlanned(); } // längst vorbei (App war im Hintergrund) → kein Ton mehr
+  if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; runBar(); $("tl").textContent = tName ? "Zeit ist um" : "Weiter!"; if (Date.now() - tEnd < 2000) beep(); else cancelPlanned(); // längst vorbei (App war im Hintergrund) → kein Ton mehr
+    if (!tName) { const end = tEnd; setTimeout(() => { if (tEnd === end && $("timer").classList.contains("end")) $("tstop").click(); }, 4000); } } // Satzpause: „Weiter!“ steht 4 Sekunden da, dann geht die Leiste von selbst zu. Beim Workout bleibt sie stehen
 }
 /* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
 let paused = null;
