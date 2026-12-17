@@ -1215,7 +1215,7 @@ const TECH = [
 const hasTech = (x, k) => x.toLowerCase().includes(k.toLowerCase()); // auch „2 Drop-Sets …“, „30 Sek. statisch halten“
 /* Half-Reps ausführlich (Tutorial und Seite „Der letzte Satz“). Bewusst ohne Nummern: 1, 2, 3 würde man mit RIR verwechseln */
 const HALF_DO = `Geht keine volle Wiederholung mehr, mach direkt mit halben weiter. Nur im gedehnten Teil, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.`;
-const HALF_LOG = n => `Tippe im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe Wiederholungen.`;
+const HALF_LOG = (n, dort = "") => `Tippe ${dort}im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe Wiederholungen.`;
 const halfText = n => `<div class="htext"><p><b>So machst du sie:</b> ${HALF_DO}</p><p><b>So trägst du sie ein:</b> ${HALF_LOG(n)}</p></div>`;
 const HEAVY = "<b>Ausnahme schwere Grundübungen:</b> Bis zum Versagen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> nur, wenn du einen Spotter dabeihast.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
@@ -1289,9 +1289,9 @@ function intro(only) {
     if (window.halfAnim) halfAnim.pre();
     slides.push(`<div class="halfp"><div class="k">Half-Reps</div>
     <h2>Der letzte Satz.</h2>
-    <div class="ha" data-note="${firstTech > 1 ? `Ab Woche ${firstTech} machst du Half-Reps` : "Half-Reps machst du"} bei allen Übungen, deren letzter Satz blau umrahmt ist."></div>
+    <div class="ha"></div>
     <div class="qa"><b>Half-Reps machen</b><p>${HALF_DO}</p></div>
-    <div class="qa"><b>Half-Reps eintragen</b><p>${HALF_LOG(top)}</p>
+    <div class="qa"><b>Half-Reps eintragen</b><p>${firstTech > 1 ? `Ab Woche ${firstTech} ist der letzte Satz meistens` : "Der letzte Satz ist meistens"} blau umrahmt. ${HALF_LOG(top, "dort ")}</p>
       <div class="sets">${exampleRows("Half-Reps", n, 20, top, 0, false).replace("<small>kg</small>", "")}</div></div></div>`);
   } else if (techList.length || ss) slides.push(`<div class="k">${techList.length === 1 && !ss ? esc(techList[0][0]) : "Intensitätstechniken"}</div>
     <h2>Der letzte Satz.</h2>
@@ -1354,7 +1354,7 @@ function intro(only) {
   if (window.ResizeObserver) new ResizeObserver(() => box.isConnected && fit()).observe(sl); // beim ersten Start ist das Fenster kurz zu klein
   const show = dir => {
     sl.innerHTML = `<div class="pane${dir ? (dir > 0 ? " fwd" : " back") : ""}"><div class="fz">${slides[i]}</div></div>`; sl.scrollTop = 0;
-    const ha = sl.querySelector(".ha"); if (ha && window.halfAnim) halfAnim(ha, {note: "<b>Nur Beispiele:</b> " + esc(ha.dataset.note)});
+    const ha = sl.querySelector(".ha"); if (ha && window.halfAnim) halfAnim(ha);
     fit();
     box.querySelectorAll(".segs i").forEach((s, j) => s.className = j < i ? "done" : j === i ? "on" : "");
     box.querySelector('[data-nav="-1"]').style.visibility = i ? "visible" : "hidden";
