@@ -942,7 +942,7 @@ function pushAgain(k = 0) { // k = wievielter neuer Versuch (schlechtes Netz im 
 }
 function pushPlan(at, t, b) { pushMsg = {at, t, b}; pushAgain(); }
 function pushOff() { pushId++; pushMsg = null; pushOk = false; if (pushOut) { pushOut = false; pushSend("/cancel", {}).catch(() => {}); } }
-function showVib() { const b = $("tvib"); b.textContent = vibOn ? "Alarm an" : "Alarm aus"; b.setAttribute("aria-label", "Mitteilung, wenn die Pause vorbei ist: " + (vibOn ? "an" : "aus")); b.setAttribute("aria-pressed", vibOn); b.classList.toggle("off", !vibOn); }
+function showVib() { const b = $("tvib"); b.textContent = vibOn ? "Vibration an" : "Vibration aus"; b.setAttribute("aria-label", "Vibration, wenn die Pause vorbei ist: " + (vibOn ? "an" : "aus")); b.setAttribute("aria-pressed", vibOn); b.classList.toggle("off", !vibOn); }
 if (VIB) {
   showVib();
   if (vibOn) { pushReady = pushInit().catch(() => { document.addEventListener("click", () => { pushReady = pushInit().catch(() => {}); }, {once: true}); }); }
@@ -954,9 +954,9 @@ if (VIB) {
     let p = Notification.permission; if (p !== "granted") try { p = await Notification.requestPermission(); } catch (e) {}
     if (p !== "granted") return say("Mitteilungen sind gesperrt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.");
     say(""); set(true);
-    const t = "Alarm ist an", b = "So meldet sich dein Handy, wenn die Pause vorbei ist. Auch wenn es gesperrt ist.";
+    const t = "Vibration ist an", b = "So meldet sich dein Handy, wenn die Pause vorbei ist. Auch wenn es gesperrt ist.";
     try { pushReady = pushInit(); await pushReady; await pushSend("/plan", {in: 1, t, b}); setTimeout(pushAgain, 3500); } // Probe über den Server, danach die laufende Pause neu bestellen
-    catch (e) { pushReady = Promise.resolve(); say("Der Alarm geht gerade nur bei offener App. Schalte ihn mit Internet nochmal aus und an."); buzz(t, "So meldet sich dein Handy, wenn die Pause vorbei ist.").catch(() => { set(false); say("Der Alarm geht auf diesem Handy nicht."); }); }
+    catch (e) { pushReady = Promise.resolve(); say("Die Vibration geht gerade nur bei offener App. Schalte sie mit Internet nochmal aus und an."); buzz(t, "So meldet sich dein Handy, wenn die Pause vorbei ist.").catch(() => { set(false); say("Die Vibration geht auf diesem Handy nicht."); }); }
   });
 }
 function pushEnd() { // Zeit ist um und die App ist offen: kommt vom Server nichts an, selbst melden
@@ -1294,9 +1294,9 @@ function intro(only) {
       <p>${workouts.length ? "Sie stehen unter jeder Übung und jedem Workout. Bei Übungen findest du dort auch Alternativen." : "Sie stehen unter jeder Übung, zusammen mit den Alternativen."}</p></div>
     <div class="qa"><b>Tutorial nochmal ansehen</b>
       <p>Du findest es jederzeit ganz unten auf der Seite.</p>
-      <div class="qb${SOUND || VIB ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}${VIB ? "<span>Alarm</span>" : ""}</div></div>
-    ${VIB ? `<div class="qa"><b>Alarm am Ende der Pause</b>
-      <p>Schalte unten „Alarm“ ein. Dann meldet sich dein Handy, wenn es weitergeht, auch gesperrt.</p></div>` : ""}
+      <div class="qb${SOUND || VIB ? "" : " two"}" aria-hidden="true"><span class="on">Tutorial</span><span>Verlauf</span>${SOUND ? "<span>Ton an</span>" : ""}${VIB ? "<span>Vibration</span>" : ""}</div></div>
+    ${VIB ? `<div class="qa"><b>Vibration am Ende der Pause</b>
+      <p>Schalte unten „Vibration“ ein. Dann meldet sich dein Handy, wenn es weitergeht, auch gesperrt.</p></div>` : ""}
     ${P.id === "aaron" ? "" : `<div class="qa"><b>Oder schreib mir</b>
       <p>Wenn etwas unklar ist oder nicht passt, melde dich einfach bei mir.</p></div>`}`);
 
