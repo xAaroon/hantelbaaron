@@ -1201,7 +1201,7 @@ const HALF_TEXT = `<div class="htext"><p>Mach volle Wiederholungen, bis keine me
   <p><b>Dann direkt weiter mit halben Wiederholungen:</b> ohne Pause, nur im gedehnten Teil und gern mit etwas Schwung. Schluss ist, wenn sich nichts mehr bewegt.</p></div>`;
 const HALF_LOG = n => `<p><b>So trägst du sie ein:</b> erst die vollen Wiederholungen, dann im Zahlenfeld auf <span class="nb">„Half-Reps“</span> tippen. <span class="nb">„${n} | 5“</span> heißt ${n} volle und 5 halbe.</p>`;
 const halfText = n => HALF_TEXT.replace(/<\/div>$/, HALF_LOG(n) + "</div>");
-const HEAVY = "<b>Ausnahme schwere Grundübungen</b> (Kniebeuge, Schrägbankdrücken, Beinpresse, Ausfallschritte): Schluss, wenn keine mehr geht. Failen und <span style=\"white-space:nowrap\">Half-Reps</span> nur, wenn du einen Spotter dabeihast.";
+const HEAVY = "<b>Ausnahme schwere Grundübungen</b> (Kniebeuge, Schrägbankdrücken, Beinpresse, Ausfallschritte): Schluss, wenn keine mehr geht. Failen und <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u> nur, wenn du einen Spotter dabeihast.";
 const kindOf = x => (TECH.find(([t]) => hasTech(x, t)) || [""])[0];
 /* Beispielzeilen (Tutorial und Seite „Der letzte Satz“): letzter Satz + Zusatz darunter */
 function exampleRows(kind, n, kg, wdh, rir, tag) {
@@ -1252,7 +1252,7 @@ function intro(only) {
         [3, "Locker", "Zum Gewichte finden und im Deload."],
         [2, "Fordernd", "Zwei saubere Wiederholungen wären noch drin."],
         [1, "Sehr hart", "Du hörst eine Wiederholung vor dem Versagen auf."],
-        [0, "Failen", "Du versuchst noch eine, obwohl du weißt, dass du sie nicht mehr schaffst." + (HALF_ALL ? " Dann direkt <span style=\"white-space:nowrap\">Half-Reps</span>." : techList.some(([t]) => t === "Half-Reps") ? " Dann <span style=\"white-space:nowrap\">Half-Reps</span>, wenn sie dabeistehen." : "")]
+        [0, "Failen", "Du versuchst noch eine, obwohl du weißt, dass du sie nicht mehr schaffst." + (HALF_ALL ? " Dann direkt <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u>." : techList.some(([t]) => t === "Half-Reps") ? " Dann <u style=\"white-space:nowrap;text-decoration:none\">Half-Reps</u>, wenn sie dabeistehen." : "")]
       ].map(([v, t, d]) => `<div class="sc v${v}"><span class="sv">${v}</span><div><b>${t}</b><span>${d}</span></div><span class="m">${[0, 1, 2, 3].map(x => `<i class="${x < 4 - v ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
       <p class="vol">${HEAVY}</p></div>`);
     slides.push(`<div class="k">Training eintragen</div>
@@ -1403,7 +1403,7 @@ function techPage(tapped) {
   el.innerHTML = `<div class="hwrap"><div class="hhd"><h2>Der letzte Satz</h2><button class="hx" aria-label="Schließen">✕</button></div>
     <div class="tpb"><div class="tpi">${list.map(x => { const big = hit(x) || list.length === 1; // ausführlich nur die angetippte Technik
       return `<article class="hc${big && list.length > 1 ? " on" : ""}"><h3>${esc(x[0])}</h3>${big && x[0] === "Half-Reps" ? halfText(12) : `<p>${esc(x[1])}</p>`}${big ? `<div class="sets">${exampleRows(x[0], 3, 20, 12, 0, false)}</div>` : ""}</article>`; }).join("")}
-    ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Du hörst eine Wiederholung vor dem Versagen auf.</span><b>0</b><span>Du versuchst noch eine, obwohl du weißt, dass du sie nicht mehr schaffst. Dann direkt <span style="white-space:nowrap">Half-Reps</span>.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
+    ${list.length === 1 ? `<article class="hc"><h3>RIR</h3><div class="rr"><b>1</b><span>Du hörst eine Wiederholung vor dem Versagen auf.</span><b>0</b><span>Du versuchst noch eine, obwohl du weißt, dass du sie nicht mehr schaffst. Dann direkt <u style="white-space:nowrap;text-decoration:none">Half-Reps</u>.</span></div><p>${HEAVY}</p></article>` : ""}</div></div></div>`;
   const fitTech = () => { // so weit verkleinern, bis alles auf den Bildschirm passt
     const box = el.querySelector(".tpb"), inn = el.querySelector(".tpi");
     for (let z = 1; z >= .55; z -= .02) {
