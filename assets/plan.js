@@ -1262,9 +1262,9 @@ function intro(only) {
         <div class="sets"><div class="sh"><span>Satz</span><span>kg <i class="mk">1</i></span><span>Wdh</span><span>RIR <i class="mk">2</i></span><span><i class="mk">3</i></span></div>
         ${row(1, "60", String(top), true)}${row(2, "60", "", false, true)}${n > 2 ? row(3, "", "", false) : ""}</div></div>
       <ol class="legend">
-        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b> Die grauen Zahlen sind vom letzten Mal.</p></li>
+        <li><i class="mk">1</i><p><b>Gewicht und Wiederholungen eintragen.</b></p></li>
         <li><i class="mk">2</i><p><b>RIR ist das Ziel für den Satz.</b> War er leichter oder härter, ändere sie.</p></li>
-        <li><i class="mk">3</i><p><b>Haken setzen.</b> ${SOUND ? "Die Pausenuhr startet von selbst und piept, wenn's weitergeht." : "Die Pausenuhr startet von selbst und wird grün, wenn's weitergeht."} Beim ersten Haken startet auch die Trainingszeit.</p></li>
+        <li><i class="mk">3</i><p><b>Haken setzen.</b> ${SOUND ? "Die Pausenuhr startet von selbst und piept, wenn's weitergeht." : "Die Pausenuhr startet von selbst und wird grün, wenn's weitergeht."}</p></li>
         <li><i class="mk">4</i><p><b>Steht „↑ KG“ neben der Übung, nimm mehr Gewicht.</b> Bei Oberkörper 1–2,5&nbsp;kg und bei Beinen 2,5–5&nbsp;kg.</p></li>
       </ol>`);
   }
