@@ -1262,7 +1262,7 @@ function intro(only) {
     // Erst RIR erklären, dann die Karte, auf der es vorkommt
     slides.push(`<div class="k">RIR</div><div class="rirs">
       <h2>Wie schwer?</h2>
-      <p class="lead"><b>Der Plan hat wenig Volumen, dafür zählt jeder Satz.</b> Geh jeden mit vollem Fokus an und gib Vollgas.</p>
+      <p class="lead">Der Plan hat wenig Volumen, dafür zählt jeder Satz. Geh jeden mit vollem Fokus an und gib Vollgas.</p>
       <p class="lead">Bei jedem Satz steht eine Zahl, die Reps in Reserve&nbsp;(RIR). Sie sagt, wie viele Wiederholungen am Ende noch gegangen wären.</p>
       <div class="scale">${[
         [3, "Locker", "Zum Gewichte finden und im Deload."],
