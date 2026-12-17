@@ -376,7 +376,7 @@ function renderWorkout(w, d, e, i) {
     ${woBlocks(main)}
     ${s.zk ? paceRows(w, d, e, s) : s.z ? `<div class="wo-z"><span>Ziel</span>${esc(s.z)}</div>` : ""}
     ${tbtn}${ivRows(w, d, e, s)}
-    ${s.r === "Haken" ? `<button class="chk wide${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}${c[2] ? "Erledigt" : "Abhaken"}</button>` /* nichts zu messen (Deload): nur abhaken */ : `<div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
+    ${s.r === "Haken" ? `<button class="chk wide${c[2] ? " on" : ""}" aria-label="${esc(s.n)} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="0" data-i="${i}" data-wo="1">${ICON.check}Geschafft</button>` /* nichts zu messen (Deload): nur abhaken */ : `<div class="wres-h" aria-hidden="true"><span>${esc(s.r || "Ergebnis")}</span><span>Gefühl 1–10</span><span></span></div>
     <div class="wres${c[2] ? " ok" : ""}">
       <input inputmode="text" enterkeyhint="next" autocomplete="off" data-res="${resKind(s)}" placeholder="${esc(s.ph || "z. B. 24:30")}" aria-label="${esc(s.n)}, ${esc(s.r || "Ergebnis")}" data-e="${esc(e.n)}" data-j="0" data-f="0" value="${esc(c[0])}">
       <input inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="${esc(s.n)}, wie hart war es von 1 bis 10" data-e="${esc(e.n)}" data-j="0" data-f="1" value="${esc(c[1])}">
