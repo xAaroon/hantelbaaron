@@ -33,10 +33,12 @@
 #intro .ha-tabs button+button{border-left:1px solid var(--line)}
 #intro .ha-tabs button[aria-selected=true]{color:#fff;background:rgba(79,141,255,.16)}
 #intro .ha-tabs i{position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%}
+#intro .ha-n{margin:0;padding:12px 16px 13px;border-top:1px solid var(--line);font-size:16px;line-height:1.4;color:#c9d5ee;text-wrap:pretty}#intro .ha-n b{color:#fff}
 #intro .hx .qa{margin-top:12px;padding:15px 16px}
 #intro .hx .sets{margin:12px 0 0;pointer-events:none}
 #intro .hx .lset{margin-bottom:0!important}
-@media (max-height:790px){#intro .hx h2{font-size:38px;margin:8px 0 10px}#intro .ha-st{height:200px}#intro .ha-st video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}#intro .hx .qa{margin-top:8px!important}#intro .hx .qa p{font-size:15px;line-height:1.35}}
+@media (max-height:790px){#intro .hx h2{font-size:38px;margin:8px 0 10px}#intro .ha-st{height:200px}#intro .ha-st video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}#intro .hx .qa{margin-top:8px!important}#intro .hx .qa p,#intro .ha-n{font-size:15px;line-height:1.35}#intro .ha-n{padding:9px 16px 10px}}
+@media (max-height:600px){#intro .ha-st{height:150px}}
 #intro .hx .fi{height:42px;border-radius:11px;background:#0a1839;display:grid;place-items:center;font:600 17px var(--sans)}
 #intro .hx .fi.wf{grid-template-columns:1fr 1fr}
 #intro .hx .fi.wf i{display:grid;place-items:center;height:100%;font-style:normal}
@@ -51,14 +53,14 @@
     <h2>Der letzte Satz.</h2>
     <div id="anim"></div>
     <div class="qa"><b>Half-Reps machen</b><p>Geht keine volle Wiederholung mehr, mach direkt mit halben weiter. Nur im gedehnten Teil, wenn nötig mit etwas Schwung, bis gar nichts mehr geht.</p></div>
-    <div class="qa"><b>Half-Reps eintragen</b><p>Ab Woche 2 ist der letzte Satz meistens blau umrahmt. Tippe dort im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„12 | 5“</span> heißt 12 volle und 5 halbe Wiederholungen.</p>
+    <div class="qa"><b>Half-Reps eintragen</b><p>Tippe im Zahlenfeld auf <span class="nb">„Half-Reps“</span>. <span class="nb">„12 | 5“</span> heißt 12 volle und 5 halbe Wiederholungen.</p>
       <div class="sets"><div class="lset hr"><div class="set"><span class="n">2</span><span class="fi">20</span><span class="fi wf"><i>12</i><i>5</i></span><span class="rir r-hi">0</span><span class="chk on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div></div></div>
   </div></div></div></div>
   <div class="nv"><button class="btn ghost" type="button">Zurück</button><button class="btn go" type="button">Weiter</button></div>
 </div></div>
-<script src="/assets/half-anim.js?v=1851"></script>
+<script src="/assets/half-anim.js?v=1852"></script>
 <script>
-halfAnim(document.getElementById("anim"));
+halfAnim(document.getElementById("anim"), {note: "<b>Nur Beispiele:</b> Ab Woche 2 machst du Half-Reps bei allen Übungen, deren letzter Satz blau umrahmt ist."});
 // wie im Tutorial: Inhalt so groß, dass er genau auf den Bildschirm passt
 const sl = document.querySelector(".sl"), fz = document.querySelector(".fz");
 function fit() {
