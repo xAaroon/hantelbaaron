@@ -974,7 +974,7 @@ function pushAgain(k = 0) { // k = wievielter neuer Versuch (schlechtes Netz im 
 }
 function pushPlan(at, t, b) { pushMsg = {at, t, b}; pushAgain(); }
 function pushOff() { pushId++; pushMsg = null; pushOk = false; if (pushOut) { pushOut = false; pushSend("/cancel", {}).catch(() => {}); } }
-function showVib() { const b = $("tvib"); const on = vibShow(); b.textContent = on ? "Vibration an" : "Vibration aus"; b.setAttribute("aria-label", "Vibration, wenn die Pause vorbei ist: " + (on ? "an" : "aus")); b.setAttribute("aria-pressed", on); b.classList.toggle("off", !on); }
+function showVib() { const b = $("tvib"); const on = vibShow(); b.textContent = on ? "Mitteilungen an" : "Mitteilungen aus"; b.setAttribute("aria-label", "Mitteilung, wenn die Pause vorbei ist: " + (on ? "an" : "aus")); b.setAttribute("aria-pressed", on); b.classList.toggle("off", !on); }
 if (VIB) {
   showVib();
   if (vibOn) pushStart();
@@ -987,9 +987,9 @@ if (VIB) {
     let p = Notification.permission; if (p !== "granted") try { p = await Notification.requestPermission(); } catch (e) {}
     if (p !== "granted") return say("Mitteilungen sind gesperrt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.");
     say(""); set(true);
-    const t = "Vibration ist an", b = "So meldet sich dein Handy, wenn die Pause vorbei ist.";
+    const t = "Mitteilungen sind an", b = "So meldet sich dein Handy, wenn die Pause vorbei ist.";
     try { pushReady = pushInit(); await pushReady; await pushSend("/plan", {in: 1, t, b}); setTimeout(pushAgain, 3500); } // Probe über den Server, danach die laufende Pause neu bestellen
-    catch (e) { pushReady = Promise.resolve(); say("Die Vibration geht gerade nur bei offener App. Schalte sie mit Internet nochmal aus und an."); buzz(t, "So meldet sich dein Handy, wenn die Pause vorbei ist.").catch(() => { set(false); say("Die Vibration geht auf diesem Handy nicht."); }); }
+    catch (e) { pushReady = Promise.resolve(); say("Die Mitteilungen gehen gerade nur bei offener App. Schalte sie mit Internet nochmal aus und an."); buzz(t, "So meldet sich dein Handy, wenn die Pause vorbei ist.").catch(() => { set(false); say("Mitteilungen gehen auf diesem Handy nicht."); }); }
   });
 }
 function pushEnd() { // Zeit ist um und die App ist offen: kommt vom Server nichts an, selbst melden
