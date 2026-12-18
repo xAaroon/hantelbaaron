@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="218">
+<meta name="hb-version" content="219">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,16 +18,18 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=218">
+<link rel="stylesheet" href="/assets/base.css?v=219">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.c{max-width:1160px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+:root{--gut:max(20px,env(safe-area-inset-left,0px))}
+.c{max-width:1160px;margin:0 auto;padding:0 var(--gut)}
 h1,h2,h3{font-family:var(--cond);margin:0}
-h2{font:800 clamp(38px,5.2vw,64px)/.95 var(--cond);text-transform:uppercase}
-h3{font:700 28px/1.1 var(--cond)}
+h2{font:800 clamp(38px,4.8vw,58px)/1 var(--cond)}
+h3{font:700 27px/1.1 var(--cond)}
+::selection{background:var(--blue);color:#fff}
 p{margin:0}
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:12px;background:var(--blue);color:#fff;font:700 16px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background .15s}
 .cta:hover{background:#155ae0}
@@ -141,39 +143,47 @@ p{margin:0}
 @keyframes dtap{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
 
 /* Abschnitte */
-section{padding:clamp(72px,9vw,128px) 0}
+section{padding:clamp(72px,9vw,120px) 0}
 .band{background:var(--card)}
-.hd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 56px;align-items:end;margin-bottom:clamp(36px,5vw,60px)}
-.hd p{font-size:clamp(18px,1.7vw,20px);color:var(--mut);max-width:30em}
+.hd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px 56px;align-items:end;margin-bottom:clamp(32px,4.5vw,56px)}
+.hd p{font-size:clamp(17px,1.6vw,19px);color:var(--pale);max-width:30em}
 @media (max-width:760px){.hd{grid-template-columns:minmax(0,1fr)}}
 
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 48px}
-.three>div{border-top:1px solid rgba(255,255,255,.16);padding-top:24px}
-.three h3{margin-bottom:12px}
-.three p{color:var(--mut);font-size:17px}
-@media (max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
-
-.goals{list-style:none;margin:0;padding:0;border-bottom:1px solid rgba(255,255,255,.16)}
-.goals li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 56px;align-items:baseline;padding:28px 0;border-top:1px solid rgba(255,255,255,.16)}
-.goals h3{font:800 clamp(30px,3.6vw,44px)/1 var(--cond)}
-.goals p{color:var(--mut);font-size:17px;max-width:30em}
-.where{margin-top:36px;font-size:clamp(18px,1.7vw,20px);max-width:36em}
-@media (max-width:760px){.goals li{grid-template-columns:minmax(0,1fr);padding:22px 0}}
+/* Der Plan: drei echte Bildschirme aus der App, das Handy ragt von unten in die Karte */
+.ways{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.ways li{background:var(--card);border-radius:24px;padding:30px 30px 0;display:flex;flex-direction:column;overflow:hidden}
+.ways h3{margin-bottom:10px}
+.ways p{color:var(--mut);font-size:16px;margin-bottom:30px}
+.ph{width:min(100%,264px);margin:auto auto 0;padding:9px 9px 0;background:#05132f;border:1.5px solid rgba(255,255,255,.13);border-bottom:0;border-radius:40px 40px 0 0;flex:none}
+.ph div{border-radius:31px 31px 0 0;overflow:hidden;aspect-ratio:390/600;background:#07122a}
+.ph img{width:100%;height:auto}
+.dots{display:none}
+@media (max-width:860px){
+ .ways{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut)*-1);padding:0 var(--gut);scroll-padding:0 var(--gut);overscroll-behavior-x:contain}
+ .ways::after{content:"";flex:0 0 8px}
+ .ways li{flex:0 0 min(82vw,340px);scroll-snap-align:start;padding:26px 24px 0}
+ .dots{display:flex;justify-content:center;gap:8px;margin-top:22px}
+ .dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);transition:width .25s,background .25s}
+ .dots i.on{width:22px;background:var(--ink)}
+}
 
 .flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 36px;position:relative}
 .flow::before{content:"";position:absolute;left:0;right:0;top:7px;height:1px;background:rgba(255,255,255,.16)}
 .flow li{position:relative;padding-top:42px}
-.flow li::before{content:"";position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px var(--bg)}
-.flow h3{font-size:25px;margin-bottom:10px}
+.flow li::before{content:"";position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px var(--card)}
+.flow h3{font-size:25px;margin-bottom:8px}
 .flow p{color:var(--mut);font-size:16px}
 @media (max-width:860px){.flow{grid-template-columns:minmax(0,1fr);gap:30px}.flow::before{left:7px;right:auto;top:8px;bottom:8px;width:1px;height:auto}.flow li{padding:0 0 0 44px}.flow li::before{top:5px}}
 
-.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 56px;align-items:start}
-.about .who{display:flex;align-items:center;gap:22px}
-.about .who img{width:76px;height:86px;flex:none}
-.about p{color:var(--mut);font-size:18px;margin-bottom:18px}
-.about p.big{color:var(--ink);font:600 clamp(24px,2.6vw,32px)/1.25 var(--cond);margin:8px 0 0}
-@media (max-width:760px){.about{grid-template-columns:minmax(0,1fr)}.about .who img{width:58px;height:66px}}
+/* Über mich: der Satz zuerst, darunter wer ihn sagt */
+.about{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 72px;align-items:end}
+.say{font:700 clamp(30px,3.7vw,46px)/1.12 var(--cond);margin:0}
+.me{border-top:1px solid rgba(255,255,255,.16);padding-top:26px}
+.me .who{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.me .who img{width:46px;height:52px;flex:none}
+.me h2{font-size:28px}
+.me p{color:var(--mut);font-size:17px}
+@media (max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 
 .faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 56px;align-items:start}
 .faq a{color:var(--acc);font-weight:600}
@@ -223,12 +233,12 @@ footer a{color:var(--pale)}
 footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=218"></script>
+<script src="/assets/update.js?v=219"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
  <a class="logo" href="#top" aria-label="Hantelbaaron – nach oben"><img src="/assets/wappen.svg" alt="" width="30" height="34"><span class="wm"><i>HANTEL</i>BAARON</span></a>
- <ul><li><a href="#angebot">Angebot</a></li><li><a href="#ziele">Ziele</a></li><li><a href="#ablauf">Ablauf</a></li><li><a href="#ueber-mich">Über mich</a></li><li><a href="#faq">FAQ</a></li></ul>
+ <ul><li><a href="#plan">Der Plan</a></li><li><a href="#ablauf">Ablauf</a></li><li><a href="#ueber-mich">Über mich</a></li><li><a href="#faq">Fragen</a></li></ul>
  <a class="cta" href="#anfrage">Plan anfragen</a>
 </div></nav>
 
@@ -283,50 +293,44 @@ footer .logo{font-size:20px}
 </div></header>
 
 <main>
-<section id="angebot"><div class="c">
- <div class="hd"><h2>Was du bekommst</h2><p>Einen Plan, der zu dir passt, und jemanden, der draufschaut.</p></div>
- <div class="three">
-  <div><h3>Dein Plan</h3><p>Passend zu deinem Ziel, deiner Zeit und den Geräten, die du hast. Jede Übung mit Sätzen, Wiederholungen, Pausen und Tipps zur Ausführung.</p></div>
-  <div><h3>Betreuung</h3><p>Bei Fragen schreibst du mir. Ich schau regelmäßig auf deine Einträge, und wenn etwas zwickt oder nicht weitergeht, passen wir den Plan an.</p></div>
-  <div><h3>Als App</h3><p>Dein Plan liegt auf deinem Handy. Dort trägst du ein, siehst deine Werte vom letzten Mal und wann du das Gewicht erhöhen solltest.</p></div>
- </div>
-</div></section>
-
-<section class="band" id="ziele"><div class="c">
- <div class="hd"><h2>Für dein Ziel</h2><p>Hanteln, Laufen oder beides.</p></div>
- <ul class="goals">
-  <li><h3>Muskelaufbau &amp; Kraft</h3><p>Bodybuilding, Kraft oder einfach besser aussehen. Die Gewichte gehen Woche für Woche hoch.</p></li>
-  <li><h3>Laufen</h3><p>Vom ersten 5-km-Lauf bis zum Marathon, mit Zielzeiten aus deinem eigenen Test.</p></li>
-  <li><h3>HYROX &amp; Hybrid</h3><p>Kraft und Ausdauer in einem Plan. Für HYROX oder wenn du rundum fit sein willst.</p></li>
+<section id="plan"><div class="c">
+ <div class="hd"><h2>Kraft, Laufen oder beides.</h2><p>Dein Plan passt zu deinem Ziel, deiner Zeit und den Geräten, die du hast. So sieht er in der App aus.</p></div>
+ <ul class="ways">
+  <li><h3>Muskelaufbau &amp; Kraft</h3><p>Jede Übung mit Sätzen, Gewicht und Pause. Die App zeigt dir, wann du steigern solltest.</p>
+   <div class="ph"><div><img src="/assets/landing/kraft.webp" width="390" height="844" loading="lazy" decoding="async" alt="Krafttraining in der App: Woche 4, Push-Tag, drei Sätze Schrägbankdrücken mit Gewicht und Wiederholungen"></div></div></li>
+  <li><h3>Laufen</h3><p>Vom ersten 5-km-Lauf bis zum Marathon. Deine Tempos kommen aus deinem eigenen Test.</p>
+   <div class="ph"><div><img src="/assets/landing/lauf.webp" width="390" height="844" loading="lazy" decoding="async" alt="Lauftraining in der App: Warm-up, 3 × 10 Minuten an der Schwelle, Cooldown, Ziel-Pace 4:27 pro Kilometer"></div></div></li>
+  <li><h3>HYROX &amp; Hybrid</h3><p>Kraft und Ausdauer in einem Plan. Workouts auf Zeit mit eingebauter Stoppuhr.</p>
+   <div class="ph"><div><img src="/assets/landing/wod.webp" width="390" height="844" loading="lazy" decoding="async" alt="Workout in der App: Helen, 3 Runden auf Zeit mit Laufen, Kettlebell-Swings und Klimmzügen, dazu eine Stoppuhr"></div></div></li>
  </ul>
- <p class="where">Im Studio, zu Hause mit ein paar Kurzhanteln oder nur mit deinem Körpergewicht. Sag mir, was du hast, dann plane ich damit.</p>
+ <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
 </div></section>
 
-<section id="ablauf"><div class="c">
+<section class="band" id="ablauf"><div class="c">
  <div class="hd"><h2>So läuft's ab</h2></div>
  <ol class="flow">
   <li><h3>Du schreibst mir</h3><p>Über das Formular unten: wo du stehst und wo du hinwillst.</p></li>
   <li><h3>Wir sprechen</h3><p>Über dein Ziel, deine Zeit, deine Geräte und alte Verletzungen.</p></li>
   <li><h3>Du bekommst deinen Plan</h3><p>Als Link, den du dir wie eine App auf den Home-Bildschirm legst.</p></li>
-  <li><h3>Wir bleiben dran</h3><p>Du trainierst, ich schau auf deine Einträge und passe den Plan an, wenn es nötig ist.</p></li>
+  <li><h3>Wir bleiben dran</h3><p>Du trainierst und trägst ein. Bei Fragen schreibst du mir, und wenn etwas zwickt oder nicht weitergeht, passen wir den Plan an.</p></li>
  </ol>
 </div></section>
 
-<section class="band" id="ueber-mich"><div class="c about">
- <div class="who"><img src="/assets/wappen.svg" alt="" width="76" height="86"><h2>Ich bin Aaron</h2></div>
- <div>
+<section id="ueber-mich"><div class="c about">
+ <p class="say">Ein Plan bringt nur was, wenn du ihn durchziehst. Deshalb baue ich ihn so, dass er in deinen Alltag passt.</p>
+ <div class="me">
+  <div class="who"><img src="/assets/wappen.svg" alt="" width="46" height="52"><h2>Ich bin Aaron</h2></div>
   <p>Ich trainiere seit über 20 Jahren: vom Turnen über CrossFit, olympisches Gewichtheben und Functional Bodybuilding bis zum klassischen Bodybuilding heute. Laufen gehört für mich auch dazu.</p>
-  <p class="big">Ein Plan bringt nur was, wenn du ihn durchziehst. Deshalb baue ich ihn so, dass er in deinen Alltag passt.</p>
  </div>
 </div></section>
 
-<section id="faq"><div class="c faq">
+<section class="band" id="faq"><div class="c faq">
  <h2>Fragen</h2>
  <div class="qs">
-  <details><summary>Für wen ist das?</summary><p>Für alle, die mit Plan trainieren wollen. Egal ob du gerade anfängst, auf einen Marathon oder HYROX hinarbeitest oder seit Jahren trainierst und nicht mehr weiterkommst.</p></details>
-  <details><summary>Wie bekomme ich meinen Plan?</summary><p>Du bekommst einen persönlichen Link. Den öffnest du auf dem Handy und legst ihn auf den Home-Bildschirm.</p></details>
+  <details><summary>Ich fange gerade erst an. Passt das?</summary><p>Ja. Wir starten da, wo du stehst. Zu jeder Übung gibt es Hinweise zur Ausführung und Alternativen, falls ein Gerät fehlt.</p></details>
   <details><summary>Ich trainiere zu Hause. Geht das?</summary><p>Ja. Ein paar Kurzhanteln, Bänder oder nur dein Körpergewicht reichen. Sag mir, was du hast.</p></details>
   <details><summary>Wie viel Zeit muss ich einplanen?</summary><p>So viel, wie du hast. Wir legen zusammen fest, wie viele Tage pro Woche und wie lange pro Einheit realistisch sind.</p></details>
+  <details><summary>Was ist, wenn ich mal eine Woche ausfalle?</summary><p>Kein Problem. Du machst einfach da weiter, wo du aufgehört hast.</p></details>
  </div>
 </div></section>
 
@@ -397,6 +401,14 @@ document.getElementById("f").addEventListener("submit", ev => {
   location.href = "mailto:kontakt@hantelbaaron.de?subject=" + encodeURIComponent("Trainingsplan-Anfrage von " + name) + "&body=" + encodeURIComponent(body);
 });
 document.getElementById("fn").addEventListener("input", () => document.getElementById("f").classList.remove("inv"));
+// Der Plan am Handy: Punkte unter den Karten zeigen, welche gerade zu sehen ist
+(() => {
+  const w = document.querySelector(".ways"), d = document.querySelectorAll(".dots i"); if (!w || !d.length) return;
+  let raf = 0;
+  const up = () => { raf = 0; const it = w.children, step = it[1].offsetLeft - it[0].offsetLeft, max = w.scrollWidth - w.clientWidth;
+    const n = w.scrollLeft >= max - 4 ? it.length - 1 : Math.round(w.scrollLeft / step); d.forEach((x, i) => x.classList.toggle("on", i === n)); };
+  w.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(up); }, {passive: true});
+})();
 // App-Vorführung: ein Finger trägt einen Satz ein, hakt ab, die Pause läuft. Läuft nur, solange das Handy zu sehen ist.
 (() => {
   const dm = document.getElementById("dm"); if (!dm) return;
