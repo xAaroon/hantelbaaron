@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="223">
+<meta name="hb-version" content="224">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=223">
+<link rel="stylesheet" href="/assets/base.css?v=224">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
@@ -184,7 +184,7 @@ p{margin:0}
 #dm .sw .t small{display:block;font:500 13px/1.3 var(--sans);color:#b9c8ea;white-space:nowrap}
 #dm .sw .bt.ic{width:46px;padding:0}#dm .sw .bt.ic svg{width:22px;height:22px}
 #dm .sw.pre .bt.p{display:none}
-#dm .fg{position:absolute;left:0;top:0;z-index:30;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.45,0,.2,1),opacity .3s}
+#dm .fg{position:absolute;left:0;top:0;z-index:30;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:transform .36s cubic-bezier(.45,0,.2,1),opacity .25s}
 #dm .fg::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.55);opacity:0;transform:scale(.4)}
 #dm .fg.tap::after{animation:dtap .38s ease-out}
 @keyframes dtap{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
@@ -294,7 +294,7 @@ footer a{color:var(--pale)}
 footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=223"></script>
+<script src="/assets/update.js?v=224"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
@@ -539,14 +539,14 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
   const at = el => { const d = dm.getBoundingClientRect(), r = el.getBoundingClientRect(), k = d.width / 390; return [(r.left - d.left + r.width / 2) / k, (r.top - d.top + r.height / 2) / k]; };
   const move = el => { const [x, y] = at(el); fg.style.transform = `translate(${x}px,${y}px)`; };
   async function tap(el, me) {
-    move(el); await wait(560, me);
+    move(el); await wait(390, me);
     fg.classList.remove("tap"); void fg.offsetWidth; fg.classList.add("tap");
-    el.classList.add("pr_"); setTimeout(() => el.classList.remove("pr_"), 160);
-    await wait(170, me);
+    el.classList.add("pr_"); setTimeout(() => el.classList.remove("pr_"), 150);
+    await wait(130, me);
   }
   async function fingerIn(el, me) {
     const [x, y] = at(el); fg.style.transition = "none"; fg.style.transform = `translate(${x + 60}px,${y + 40}px)`; void fg.offsetWidth; fg.style.transition = "";
-    await wait(500, me); fg.style.opacity = 1; await wait(350, me);
+    await wait(250, me); fg.style.opacity = 1; await wait(250, me);
   }
   const key = k => pad.querySelector(`[data-k="${k}"]`), go_ = () => pad.querySelector(".go");
   function avg() { // Lauf: Schnitt aus den Intervallen, wie in der App
@@ -562,7 +562,7 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
     if (f === kg2) kg3.textContent = f.textContent; // Gewicht wandert in die nächsten Sätze mit, wie in der App
   }
   function focus(f) { dm.querySelectorAll(".f.foc").forEach(x => x.classList.remove("foc")); if (f) { f.classList.remove("pf"); f.classList.add("foc"); } fresh = true; }
-  async function typeAll(s, me) { for (const k of s) { await tap(key(k), me); type(k); await wait(90, me); } }
+  async function typeAll(s, me) { for (const k of s) { await tap(key(k), me); type(k); await wait(50, me); } }
   const pop = c => { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); };
   const rParts = () => [run, run.querySelector(".tr"), run.querySelector("small")];
   function runMini(on) { // wie in der App: Leiste wächst/schrumpft fließend, Zeit und Text gleiten an ihren neuen Platz
@@ -584,25 +584,25 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
     run.classList.remove("mini"); run.getAnimations().forEach(a => a.cancel()); fg.style.opacity = 0; step(0);
   }
   function still() { // ohne Bewegung (Systemeinstellung): fertiges Bild
-    reset("k"); s2.classList.add("ok"); kg2.className = kg3.className = "f"; kg2.textContent = kg3.textContent = "82,5"; wd2.textContent = "10"; kg3.classList.add("pf");
+    reset("k"); s2.classList.add("ok"); kg2.className = kg3.className = "f"; kg2.textContent = kg3.textContent = "85"; wd2.textContent = "10"; kg3.classList.add("pf");
     tm.className = "tm on"; q(".tt_").textContent = "1:14"; tm.querySelector(".tb i").style.transform = "scaleX(.38)"; run.classList.add("mini"); step(3);
   }
-  async function end(me) { await wait(1600, me); dm.classList.add("fade"); await wait(450, me); }
+  async function end(me) { await wait(1100, me); dm.classList.add("fade"); await wait(400, me); }
   async function kraft(me) {
     reset("k"); dm.classList.remove("fade");
     await fingerIn(q(".ls .ex:nth-child(3) .set .f"), me);
-    await tap(kg2, me); focus(kg2); pad.className = "pad kg on"; step(1); await wait(420, me);
-    await typeAll("82,5", me);
+    await tap(kg2, me); focus(kg2); pad.className = "pad kg on"; step(1); await wait(280, me);
+    await typeAll("85", me);
     await tap(go_(), me);
-    focus(wd2); pad.className = "pad wd on"; pad.querySelector(".pr .r1").classList.add("on"); kg2.classList.remove("pf"); step(2); await wait(380, me);
+    focus(wd2); pad.className = "pad wd on"; pad.querySelector(".pr .r1").classList.add("on"); kg2.classList.remove("pf"); step(2); await wait(260, me);
     await typeAll("10", me);
     await tap(go_(), me);
     focus(null); pad.classList.remove("on"); s2.classList.add("ok"); pop(s2.querySelector(".chk"));
     step(3); fg.style.opacity = 0;
-    q(".tt_").textContent = "2:00"; tm.classList.add("on"); runMini(true); await wait(350, me);
+    q(".tt_").textContent = "2:00"; tm.classList.add("on"); runMini(true); await wait(250, me);
     const bar = tm.querySelector(".tb i");
-    await frames(3800, me, p => { q(".tt_").textContent = mmss(Math.ceil(120 * (1 - p))); bar.style.transform = `scaleX(${p})`; });
-    tm.classList.add("end"); tm.querySelector("small i").textContent = "Jetzt · Satz 3 von 3"; await wait(1700, me);
+    await frames(2200, me, p => { q(".tt_").textContent = mmss(Math.ceil(120 * (1 - p))); bar.style.transform = `scaleX(${p})`; });
+    tm.classList.add("end"); tm.querySelector("small i").textContent = "Jetzt · Satz 3 von 3"; await wait(1000, me);
     tm.classList.add("out"); await wait(700, me); tm.className = "tm"; tm.querySelector("small i").textContent = "Als Nächstes · Satz 3 von 3"; runMini(false);
     await end(me);
   }
@@ -612,30 +612,25 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
     await tap(wGo, me); step(1); fg.style.opacity = 0;
     // erst der kurze Vorlauf, dann zählt die Stoppuhr hoch (hier im Zeitraffer)
     sw.className = "tm sw pre on"; swL.textContent = "Gleich geht's los"; swX.textContent = "Abbrechen"; runMini(true);
-    await frames(1500, me, p => { swT.textContent = Math.max(1, 3 - Math.floor(p * 3)); swBar.style.transform = `scaleX(${p})`; });
+    await frames(1000, me, p => { swT.textContent = Math.max(1, 3 - Math.floor(p * 3)); swBar.style.transform = `scaleX(${p})`; });
     sw.className = "tm sw on"; swL.textContent = "Helen · Limit 20 Min"; swX.textContent = "Stopp"; swBar.style.transform = "scaleX(0)";
     const fin = 9 * 60 + 41;
-    await frames(2800, me, p => { const t = Math.round(fin * p); swT.textContent = mmss(t); swBar.style.transform = `scaleX(${t / 1200})`; if (p > .45) fg.style.opacity = 1; });
+    await frames(1700, me, p => { const t = Math.round(fin * p); swT.textContent = mmss(t); swBar.style.transform = `scaleX(${t / 1200})`; if (p > .45) fg.style.opacity = 1; });
     await tap(swX, me);
     wTime.textContent = mmss(fin); wTime.classList.remove("nw"); void wTime.offsetWidth; wTime.classList.add("nw"); wCard.classList.add("st"); step(2);
-    sw.classList.add("out"); await wait(700, me); sw.className = "tm sw"; runMini(false); await wait(500, me);
-    await tap(wFeel, me); focus(wFeel); pad.className = "pad n on"; step(3); await wait(400, me);
+    sw.classList.add("out"); await wait(700, me); sw.className = "tm sw"; runMini(false); await wait(200, me);
+    await tap(wFeel, me); focus(wFeel); pad.className = "pad n on"; step(3); await wait(280, me);
     await typeAll("9", me);
     await tap(go_(), me);
     focus(null); pad.classList.remove("on"); wRes.classList.add("ok"); wCard.classList.remove("st"); wCard.classList.add("fin"); pop(wRes.querySelector(".chk")); fg.style.opacity = 0;
     await end(me);
   }
   async function lauf(me) {
-    reset("l"); dm.classList.remove("fade");
-    await fingerIn(lIv[0], me);
-    await tap(lIv[0], me); focus(lIv[0]); pad.className = "pad zt on"; step(1); await wait(420, me);
-    const P = ["425", "427", "423"];
-    for (let j = 0; j < 3; j++) {
-      await typeAll(P[j], me);
-      await tap(go_(), me);
-      if (j < 2) focus(lIv[j + 1]); else { focus(lFeel); pad.className = "pad n on"; }
-      step(j < 2 ? 2 : 3); await wait(260, me);
-    }
+    reset("l"); lIv[0].textContent = "4:25"; lIv[1].textContent = "4:27"; avg(); lAvg.classList.remove("nw"); dm.classList.remove("fade");
+    await fingerIn(lIv[2], me);
+    await tap(lIv[2], me); focus(lIv[2]); pad.className = "pad zt on"; step(1); await wait(280, me);
+    await typeAll("423", me); step(2); await wait(650, me); // der Schnitt springt auf 4:25
+    await tap(go_(), me); focus(lFeel); pad.className = "pad n on"; step(3); await wait(200, me);
     await typeAll("8", me);
     await tap(go_(), me);
     focus(null); pad.classList.remove("on"); lRes.classList.add("ok"); lCard.classList.add("fin"); pop(lRes.querySelector(".chk")); fg.style.opacity = 0;
