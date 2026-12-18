@@ -479,7 +479,9 @@ main.wrap{padding-bottom:var(--barh,0px)}
 #run .wrap{padding-bottom:max(12px,var(--sab))}
 #run.mini .wrap{padding-bottom:max(10px,var(--sab))}
 #run.mini .t{flex-direction:row;align-items:center;justify-content:space-between}
-#run.mini .tr{order:2}#run.mini .tr i{order:-1}
+#run.mini .tr i{order:-1}
+/* In der Satzpause: Gesamtzeit links, „Training · Beine“ rechts */
+#run.mini .t{gap:12px}#run.mini .tr{flex:none}#run.mini small{order:2;min-width:0;text-align:right}
 #timer .wrap{padding-bottom:max(12px,var(--sab))}
 /* Rotes ✕ zum Beenden */
 #run .quit{width:46px;padding:0;display:grid;place-items:center;background:rgba(255,95,95,.18);color:#ff6b6b}
