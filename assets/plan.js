@@ -566,15 +566,23 @@ const runBar_ = document.createElement("div"); runBar_.id = "run"; runBar_.hidde
 runBar_.innerHTML = `<div class="wrap"><div class="t"><div class="tr"><i></i><span class="rt"></span></div><small></small></div><button class="hold"></button><button class="quit" aria-label="Training beenden">${chev("M6 6l12 12M18 6L6 18")}</button></div>`; document.body.appendChild(runBar_);
 runBar_.addEventListener("click", ev => { if (!S._run) return; if (ev.target.closest(".hold")) runHold(); else if (ev.target.closest(".quit")) runSheet("open"); }); // nur die Knöpfe reagieren, nicht die ganze Leiste
 let runSig = "";
+/* Schmal ↔ groß ohne Sprung: Leiste ändert ihre Höhe (wächst nach oben), die Zeit wächst bzw. schrumpft an ihren neuen Platz,
+   „Training · …“ gleitet mit, die Knöpfe blenden beim Großwerden ein. Alles relativ zur Oberkante der Leiste gerechnet. */
+const runParts = () => [runBar_, runBar_.querySelector(".tr"), runBar_.querySelector("small")];
+const runRects = () => runParts().map(e => e.getBoundingClientRect());
+function runMorph(a, grow) {
+  const b = runRects(), [bar, tr, sm] = runParts(), o = {duration: 480, easing: "cubic-bezier(.25,.8,.3,1)"};
+  bar.animate([{height: a[0].height + "px"}, {height: b[0].height + "px"}], o);
+  const mv = (el, ra, rb, sc) => el.animate([{transform: `translate(${(ra.left - a[0].left) - (rb.left - b[0].left)}px,${(ra.top - a[0].top) - (rb.top - b[0].top)}px)` + (sc ? ` scale(${ra.height / rb.height})` : "")}, {transform: "none"}], o);
+  mv(tr, a[1], b[1], true); mv(sm, a[2], b[2]);
+  if (grow) bar.querySelectorAll("button").forEach(x => x.animate([{opacity: 0, transform: "scale(.85)"}, {opacity: 1, transform: "none"}], Object.assign({}, o, {delay: 160, fill: "backwards"})));
+}
 function runFloat() {
   const on = !!S._run, mini = $("timer").classList.contains("show");
-  const h0 = on && !runBar_.hidden && !mini && runBar_.classList.contains("mini") ? runBar_.offsetHeight : 0; // Pausenuhr ist gerade weg → Leiste wächst gleich
+  const morph = on && !runBar_.hidden && runBar_.classList.contains("mini") !== mini && runBar_.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const before = morph ? runRects() : null; // Lage vorher merken, dann umschalten und fließend dorthin verwandeln
   runBar_.hidden = !on; runBar_.classList.toggle("mini", mini);
-  if (h0 && runBar_.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) { // schmal → groß nicht springen, sondern von unten hochwachsen
-    const d = runBar_.offsetHeight - h0, ease = "cubic-bezier(.22,.8,.3,1)";
-    if (d > 0) runBar_.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: 420, easing: ease});
-    runBar_.querySelector(".wrap").animate([{opacity: .25}, {opacity: 1}], {duration: 420, easing: ease});
-  }
+  if (before) runMorph(before, !mini);
   if (on) { const put = (q, t) => { const n = runBar_.querySelector(q); if (n.textContent !== t) n.textContent = t; };
     put(".rt", hms(runSec())); put("small", (S._run.p ? "Angehalten · " : "Training · ") + (days[S._run.k.split("|")[1]] || {}).t); }
   const held = !!(on && S._run.p), hb = runBar_.querySelector(".hold");

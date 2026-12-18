@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="213">
+<meta name="hb-version" content="214">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=213">
+<link rel="stylesheet" href="/assets/base.css?v=214">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
@@ -123,7 +123,7 @@ p{margin:0}
 #dm .tm small{flex:1;min-width:0}#dm .tm small i{display:block;font:500 13px/1.2 var(--sans);font-style:normal;color:#b9c8ea}#dm .tm small b{display:block;margin-top:2px;font:700 17px/1.15 var(--cond)}
 #dm .tm .bt{height:46px;padding:0 13px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;font:600 15px/1 var(--sans)}
 #dm .tm.end{background:#14835a}#dm .tm.end small i{color:#fff}#dm .tm.end .bt{background:#fff;color:#0b4a33}#dm .tm.end .tb i{background:#fff}
-#dm .run{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#0d2c6b;border-top:2px solid #f2c14e;color:#fff;transition:background-color .4s}
+#dm .run{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#0d2c6b;border-top:2px solid #f2c14e;color:#fff;overflow:hidden;transition:background-color .45s,border-color .45s}#dm .run .tr{transform-origin:0 0}
 #dm .run .wr{display:flex;align-items:center;gap:8px;padding:10px 16px 28px}
 #dm .run .t{flex:1;min-width:0}
 #dm .run .tr{display:flex;align-items:center;gap:8px;font:700 36px/1 var(--cond);font-variant-numeric:tabular-nums}
@@ -223,7 +223,7 @@ footer a{color:var(--pale)}
 footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=213"></script>
+<script src="/assets/update.js?v=214"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
@@ -425,6 +425,16 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
     if (f === kg2) kg3.textContent = f.textContent; // Gewicht wandert in die nächsten Sätze mit, wie in der App
   }
   function focus(f) { dm.querySelectorAll(".f.foc").forEach(x => x.classList.remove("foc")); if (f) { f.classList.remove("pf"); f.classList.add("foc"); } fresh = true; }
+  const rParts = () => [run, run.querySelector(".tr"), run.querySelector("small")];
+  function runMini(on) { // wie in der App: Leiste wächst/schrumpft fließend, Zeit und Text gleiten an ihren neuen Platz
+    if (run.classList.contains("mini") === on) return;
+    const a = rParts().map(e => e.getBoundingClientRect()); run.classList.toggle("mini", on);
+    const p = rParts(), b = p.map(e => e.getBoundingClientRect()), k = dm.getBoundingClientRect().width / 390, o = {duration: 480, easing: "cubic-bezier(.25,.8,.3,1)"};
+    run.animate([{height: a[0].height / k + "px"}, {height: b[0].height / k + "px"}], o);
+    const mv = (i, sc) => p[i].animate([{transform: `translate(${((a[i].left - a[0].left) - (b[i].left - b[0].left)) / k}px,${((a[i].top - a[0].top) - (b[i].top - b[0].top)) / k}px)` + (sc ? ` scale(${a[i].height / b[i].height})` : "")}, {transform: "none"}], o);
+    mv(1, true); mv(2);
+    if (!on) run.querySelectorAll(".bt").forEach(x => x.animate([{opacity: 0, transform: "scale(.85)"}, {opacity: 1, transform: "none"}], Object.assign({}, o, {delay: 160, fill: "backwards"})));
+  }
   function reset() {
     s2.classList.remove("ok"); kg2.className = "f pf"; kg2.textContent = "80"; wd2.textContent = ""; kg3.className = "f pf"; kg3.textContent = "80";
     focus(null); pad.className = "pad kg"; pad.querySelectorAll(".pr .on").forEach(x => x.classList.remove("on"));
@@ -447,11 +457,11 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
       await tap(pad.querySelector(".go"), me);
       focus(null); pad.classList.remove("on"); s2.classList.add("ok"); const c = s2.querySelector(".chk"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
       step(3); fg.style.opacity = 0;
-      q(".tt_").textContent = "2:00"; tm.classList.add("on"); run.classList.add("mini"); await wait(350, me);
+      q(".tt_").textContent = "2:00"; tm.classList.add("on"); runMini(true); await wait(350, me);
       const len = 120, dur = 3800, t0 = performance.now(), bar = tm.querySelector(".tb i");
       await new Promise((ok, stop) => { const f = n => { if (me !== id) return stop("aus"); const p = Math.min(1, (n - t0) / dur); q(".tt_").textContent = mmss(Math.ceil(len * (1 - p))); bar.style.transform = `scaleX(${p})`; p < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
       tm.classList.add("end"); tm.querySelector("small i").textContent = "Jetzt · Satz 3 von 3"; await wait(1700, me);
-      tm.classList.add("out"); await wait(700, me); tm.className = "tm"; tm.querySelector("small i").textContent = "Als Nächstes · Satz 3 von 3"; run.classList.remove("mini");
+      tm.classList.add("out"); await wait(700, me); tm.className = "tm"; tm.querySelector("small i").textContent = "Als Nächstes · Satz 3 von 3"; runMini(false);
       await wait(1500, me); dm.classList.add("fade"); await wait(450, me);
     }
   }
