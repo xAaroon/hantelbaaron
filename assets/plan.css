@@ -247,6 +247,7 @@ body.noscroll{overflow:hidden}
 #intro .hint b{color:#fff}
 #intro .hint svg{flex:none;width:22px;height:22px;color:var(--acc)}
 #intro .hint .tag{flex:none;margin-top:1px}
+#intro .hint>div{flex:1;min-width:0} /* Inhalt darf nie breiter als der Kasten werden */
 #intro .hint.gold{background:rgba(242,193,78,.07);border-color:rgba(242,193,78,.25)}#intro .hint.gold svg{color:var(--gold)}
 #intro .techs{display:grid;gap:8px}
 #intro .tc{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
@@ -272,9 +273,9 @@ body.noscroll{overflow:hidden}
 @media (max-width:370px){#intro h2{font-size:40px}#intro .lead{font-size:16px}#intro .sd .dn{font-size:11px}#intro .sd .wd{font-size:10px;letter-spacing:0}#intro .pair{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#intro,#intro .pane{animation:none!important}#intro .mock .set.cur .chk{animation:none}}
 @media (min-width:640px){#intro .sl{margin:0 -28px;padding:20px 28px 12px}}
-#intro .cmp{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-#intro .cmp li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(242,193,78,.08)}
-#intro .cmp b{font:700 17px/1.1 var(--cond);white-space:nowrap}
+#intro .cmp{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#intro .cmp li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;padding:9px 11px;border-radius:10px;background:rgba(242,193,78,.08)} /* passt es nicht, rutschen die Wochen in die nächste Zeile statt über den Rand */
+#intro .cmp b{font:700 17px/1.1 var(--cond);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #intro .cmp span{font:600 14px/1.2 var(--sans);color:var(--gold);white-space:nowrap}
 .status:empty{display:none}
 

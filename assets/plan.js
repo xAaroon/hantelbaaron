@@ -1283,8 +1283,8 @@ function intro(only) {
   }); });
   const techList = TECH.filter(([t]) => [...techs].some(x => hasTech(x, t)));
   const workouts = all.filter(([, e]) => e.m), names = {};
-  workouts.forEach(([w, e]) => { const n = spec(w, e).n; (names[n] = names[n] || []).push(w); });
-  const reps = Object.entries(names).filter(([, ws]) => ws.length > 1);
+  workouts.forEach(([w, e]) => { const n = spec(w, e).n; (names[n] = names[n] || new Set()).add(w); });
+  const reps = Object.entries(names).map(([n, ws]) => [n, [...ws].sort((a, b) => a - b)]).filter(([, ws]) => ws.length === 2); // nur echte Vergleiche; was fast jede Woche kommt (z. B. lockerer Lauf), gehört nicht in die Liste
   const liftDay = sched.map(([, d]) => d).find(d => d && !isWorkoutDay(1, d));
   const ex0 = liftDay && exs(1, liftDay).find(e => !e.m);
   const deload = P.weeks.findIndex(x => x.r === "deload") + 1;
