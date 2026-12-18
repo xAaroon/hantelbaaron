@@ -567,8 +567,14 @@ runBar_.innerHTML = `<div class="wrap"><div class="t"><div class="tr"><i></i><sp
 runBar_.addEventListener("click", ev => { if (!S._run) return; if (ev.target.closest(".hold")) runHold(); else if (ev.target.closest(".quit")) runSheet("open"); }); // nur die Knöpfe reagieren, nicht die ganze Leiste
 let runSig = "";
 function runFloat() {
-  const on = !!S._run; runBar_.hidden = !on;
-  runBar_.classList.toggle("mini", $("timer").classList.contains("show"));
+  const on = !!S._run, mini = $("timer").classList.contains("show");
+  const h0 = on && !runBar_.hidden && !mini && runBar_.classList.contains("mini") ? runBar_.offsetHeight : 0; // Pausenuhr ist gerade weg → Leiste wächst gleich
+  runBar_.hidden = !on; runBar_.classList.toggle("mini", mini);
+  if (h0 && runBar_.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) { // schmal → groß nicht springen, sondern von unten hochwachsen
+    const d = runBar_.offsetHeight - h0, ease = "cubic-bezier(.22,.8,.3,1)";
+    if (d > 0) runBar_.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: 420, easing: ease});
+    runBar_.querySelector(".wrap").animate([{opacity: .25}, {opacity: 1}], {duration: 420, easing: ease});
+  }
   if (on) { const put = (q, t) => { const n = runBar_.querySelector(q); if (n.textContent !== t) n.textContent = t; };
     put(".rt", hms(runSec())); put("small", (S._run.p ? "Angehalten · " : "Training · ") + (days[S._run.k.split("|")[1]] || {}).t); }
   const held = !!(on && S._run.p), hb = runBar_.querySelector(".hold");
@@ -1169,9 +1175,15 @@ $("tpause").addEventListener("click", () => {
   }
   woKeep();
 });
+let tOut = 0;
 $("tstop").addEventListener("click", () => {
   const was = !!wo; woStop(); // Workout-Zeit speichern, bevor die Uhr zugeht
-  paused = null; tUp = null; stopPre(); clearInterval(tInt); $("timer").className = ""; cancelPlanned(); pushOff();
+  paused = null; tUp = null; stopPre(); clearInterval(tInt); cancelPlanned(); pushOff();
+  const t = $("timer"); clearTimeout(tOut);
+  if (t.classList.contains("show") && t.classList.contains("end") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Abgelaufene Pause: bleibt grün und gleitet sanft nach unten weg, erst danach wird sie zurückgesetzt
+    if (!t.classList.contains("out")) { t.classList.add("out"); tOut = setTimeout(() => { if (t.classList.contains("out")) t.className = ""; }, 700); }
+  } else t.className = "";
   if (was) reRender();
 });
 

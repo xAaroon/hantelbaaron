@@ -119,8 +119,8 @@ details.more p{margin:0 0 10px;font-size:15px}
 .foot b{color:var(--ink)}
 
 /* Pausen-Timer */
-#timer{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;transform:translateY(110%);transition:transform .25s;z-index:5;box-shadow:0 -8px 24px rgba(5,19,47,.25)}
-#timer.show{transform:none}
+#timer{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;transform:translateY(110%);opacity:0;transition:transform .25s,opacity .25s;z-index:5;box-shadow:0 -8px 24px rgba(5,19,47,.25)}
+#timer.show{transform:none;opacity:1}
 #timer .tb{height:4px;background:rgba(255,255,255,.12)}
 #timer .tb i{display:block;height:100%;background:var(--gold);width:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
 #timer .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:calc(var(--sab) + 10px)}
@@ -457,6 +457,10 @@ button.dur.go{align-self:center;margin-top:0;min-height:44px;padding:0 14px 0 12
 main.wrap{padding-bottom:var(--barh,0px)}
 .running #timer{bottom:calc(var(--runh) - 1px);transform:translateY(calc(110% + var(--runh)))}
 .running #timer.show{transform:none}
+/* Abgelaufene Pause geht sanft: bleibt grün, gleitet langsam nach unten (hinter die Trainingszeit-Leiste) und blendet dabei aus */
+#timer.show.out{transform:translateY(110%);opacity:0;transition:transform .65s cubic-bezier(.55,0,.35,1),opacity .55s ease-in .1s}
+.running #timer.show.out{transform:translateY(calc(110% + var(--runh)))}
+#run{transition:background-color .4s}
 .running #timer .wrap{padding-bottom:10px}
 .botbtns .snd{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
 .botbtns .snd svg{width:19px;height:19px;flex:none}
