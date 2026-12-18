@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="225">
+<meta name="hb-version" content="226">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=225">
+<link rel="stylesheet" href="/assets/base.css?v=226">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
@@ -280,8 +280,6 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
 .pills span{display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:15px;background:var(--card);transition:background .15s,border-color .15s}
 .pills input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
 .pills input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
-.chkl{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px}
-.chkl input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc);flex:none}
 form .cta{width:100%;min-height:54px;font-size:17px}
 .fine{font-size:13px;color:var(--mut);margin:-6px 0 0;text-align:center}
 .err{color:#d93a3a;font-size:14px;font-weight:600;margin:6px 0 0;display:none}
@@ -294,7 +292,7 @@ footer a{color:var(--pale)}
 footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=225"></script>
+<script src="/assets/update.js?v=226"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
@@ -413,7 +411,7 @@ footer .logo{font-size:20px}
  <ol class="flow">
   <li><h3>Du schreibst mir</h3><p>Über das Formular unten: wo du stehst und wo du hinwillst.</p></li>
   <li><h3>Wir sprechen</h3><p>Über dein Ziel, deine Zeit, deine Geräte und alte Verletzungen.</p></li>
-  <li><h3>Du bekommst deinen Plan</h3><p>Als Link, den du dir wie eine App auf den Home-Bildschirm legst.</p></li>
+  <li><h3>Du bekommst deinen Plan</h3><p>Als App auf deinem Handy.</p></li>
   <li><h3>Wir bleiben dran</h3><p>Du trainierst und trägst ein. Bei Fragen schreibst du mir, und wenn etwas zwickt oder nicht weitergeht, passen wir den Plan an.</p></li>
  </ol>
 </div></section>
@@ -429,7 +427,7 @@ footer .logo{font-size:20px}
 <section class="band" id="faq"><div class="c faq">
  <h2>Fragen</h2>
  <div class="qs">
-  <details><summary>Ich fange gerade erst an. Passt das?</summary><p>Ja. Wir starten da, wo du stehst. Zu jeder Übung gibt es Hinweise zur Ausführung und Alternativen, falls ein Gerät fehlt.</p></details>
+  <details><summary>Ich fange gerade erst an. Passt das?</summary><p>Ja. Wir starten da, wo du stehst. Zu jeder Übung gibt es Hinweise zur Ausführung und Alternativen, falls ein Gerät fehlt. Wenn du willst, treffen wir uns auch und gehen die Übungen und Bewegungsabläufe zusammen durch.</p></details>
   <details><summary>Ich trainiere zu Hause. Geht das?</summary><p>Ja. Ein paar Kurzhanteln, Bänder oder nur dein Körpergewicht reichen. Sag mir, was du hast.</p></details>
   <details><summary>Wie viel Zeit muss ich einplanen?</summary><p>So viel, wie du hast. Wir legen zusammen fest, wie viele Tage pro Woche und wie lange pro Einheit realistisch sind.</p></details>
   <details><summary>Was ist, wenn ich mal eine Woche ausfalle?</summary><p>Kein Problem. Du machst einfach da weiter, wo du aufgehört hast.</p></details>
@@ -467,7 +465,6 @@ footer .logo{font-size:20px}
    <label><input type="radio" name="ort" value="Draußen / Laufen"><span>Draußen</span></label>
    <label><input type="radio" name="ort" value="Unterschiedlich"><span>Unterschiedlich</span></label>
   </div></fieldset>
-  <label class="chkl"><input type="checkbox" name="betreuung" id="fb" checked> Ich interessiere mich auch für persönliche Betreuung</label>
   <div><label class="l" for="fm">Was sollte ich noch wissen? <small>(optional)</small></label>
    <textarea id="fm" name="nachricht" placeholder="z. B. alte Verletzungen, Lieblingsübungen, wie viel Zeit pro Einheit …"></textarea></div>
   <button class="cta" type="submit">Anfrage per E-Mail senden</button>
@@ -496,7 +493,6 @@ document.getElementById("f").addEventListener("submit", ev => {
     "Erfahrung: " + v("erfahrung"),
     "Trainingstage pro Woche: " + v("tage"),
     "Trainingsort: " + f.elements.ort.value,
-    "Betreuung: " + (f.elements.betreuung.checked ? "ja, interessiert mich" : "erstmal nur der Plan"),
     v("nachricht") ? "\nNoch wichtig:\n" + v("nachricht") : null,
     "", "Viele Grüße", name
   ].filter(l => l !== null).join("\n");
