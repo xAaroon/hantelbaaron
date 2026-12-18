@@ -34,7 +34,7 @@ const tech = (w, e) => week(w).x && e.x ? e.x : "";
 const rirFor = (w, e, n) => {
   if (Array.isArray(e.q)) return e.q.filter(x => x != null && x !== "").concat(Array(n).fill("–")).slice(0, n); // RIR pro Satz fest vorgegeben
   if (week(w).r === "intro" && Array.isArray(e.qi)) return e.qi.slice(-n); // eigene RIR nur für die Einstiegswoche
-  const b = RIR[week(w).r][e.t], q = n < 3 ? b.slice(-n) : b.slice();
+  const b = RIR[week(w).r][e.t], q = n <= b.length ? b.slice(-n) : Array(n - b.length).fill(b[0]).concat(b); // mehr als 3 Sätze: vorne mit dem ersten Wert auffüllen
   if (tech(w, e) || (P.last0 && week(w).r === "mid")) q[q.length - 1] = 0; // Technik im letzten Satz heißt: erst bis nichts mehr geht. P.last0 (Rudi): auch Grundübungen schon in den normalen Wochen
   return q;
 };
@@ -607,10 +607,10 @@ new MutationObserver(runFloat).observe($("timer"), {attributes: true, attributeF
    und wir blenden ein eigenes Feld ein. Freitext (WOD-/Lauf-Ergebnis, Notizen) behält die normale Tastatur. */
 const PAD = matchMedia("(pointer:coarse)").matches;
 /* Ergebnis bei Lauf und WOD: Art der Eingabe → Sondertaste im Zahlenfeld. Leer = Freitext (z. B. „lief gut“), dafür bleibt die normale Tastatur */
-const SEP = {rw: "+", km: ","}; // rd = nur Runden: reine Zahl. Skalierung gehört in die Notizen
+const SEP = {rw: "+", km: ","}; // rd = nur Runden oder Wdh (z. B. Klimmzug-Test): reine Zahl. Skalierung gehört in die Notizen
 function resKind(s) {
   const a = s.r || "Zeit", b = s.ph || "24:30";
-  return /Notiz/.test(a) ? "" : /Runden \+/.test(a) ? "rw" : /Runden/.test(a) ? "rd" : /\d:\d\d \/km/.test(b) ? "pace" : /\d:\d\d/.test(b) ? "zt" : /\d km/.test(b) ? "km" : "";
+  return /Notiz/.test(a) ? "" : /Runden \+/.test(a) ? "rw" : /Runden|^Wdh/.test(a) ? "rd" : /\d:\d\d \/km/.test(b) ? "pace" : /\d:\d\d/.test(b) ? "zt" : /\d km/.test(b) ? "km" : "";
 }
 /* Zeiten tippt man ohne Doppelpunkt: 123 → 1:23, 5534 → 55:34, 10234 → 1:02:34 */
 const TIME = {zt: 6, pace: 4}; // so viele Ziffern höchstens
@@ -1288,7 +1288,7 @@ function intro(only) {
   const liftDay = sched.map(([, d]) => d).find(d => d && !isWorkoutDay(1, d));
   const ex0 = liftDay && exs(1, liftDay).find(e => !e.m);
   const deload = P.weeks.findIndex(x => x.r === "deload") + 1;
-  const perWeek = sched.filter(([, d]) => d).length;
+  const perWeek = sched.reduce((n, [, d]) => n + (!d ? 0 : isWorkoutDay(1, d) ? 1 : 1 + exs(1, d).filter(e => e.m).length), 0); // Doppeltag (Kraft + Lauf) zählt als zwei Einheiten
 
   const slides = [];
   slides.push(`<div class="k">${esc(P.title)}</div>
@@ -1389,6 +1389,9 @@ function intro(only) {
     const tall = z => { fz.style.width = 100 / z + "%"; return fz.offsetHeight * z; };
     let lo = 0.64, hi = 1.3;
     if (tall(hi) > room) { for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; if (tall(m) <= room) lo = m; else hi = m; } hi = lo; }
+    tall(hi); // Tagesnamen im Wochenstreifen (z. B. „Beine A“): passt einer nicht, werden alle gleich etwas kleiner statt abgeschnitten
+    const dn = [...fz.querySelectorAll(".strip .dn")]; dn.forEach(x => x.style.fontSize = "");
+    for (let f = dn.length ? parseFloat(getComputedStyle(dn[0]).fontSize) : 0; f > 8 && dn.some(x => x.scrollWidth > x.clientWidth + .5); ) { f -= .5; dn.forEach(x => x.style.fontSize = f + "px"); }
     const h = tall(hi) / hi;
     fz.style.transform = `scale(${hi})`; fz.parentNode.style.height = h * hi + "px";
   };
