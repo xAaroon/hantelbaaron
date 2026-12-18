@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="219">
+<meta name="hb-version" content="220">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=219">
+<link rel="stylesheet" href="/assets/base.css?v=220">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
@@ -158,6 +158,20 @@ section{padding:clamp(72px,9vw,120px) 0}
 .ph div{border-radius:31px 31px 0 0;overflow:hidden;aspect-ratio:390/600;background:#07122a}
 .ph img{width:100%;height:auto}
 .dots{display:none}
+/* Beispielwoche: Farbe = Art des Trainings */
+.week{margin-bottom:clamp(36px,4.5vw,52px)}
+.week ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week li{border-radius:14px;padding:14px 16px 16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.week small{display:block;font:600 12px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.week b{display:block;font:700 22px/1 var(--cond);color:var(--mut)}
+.week li.k{background:rgba(79,141,255,.16);box-shadow:none}.week li.k b{color:#8fb6ff}
+.week li.w{background:rgba(242,193,78,.14);box-shadow:none}.week li.w b{color:#f2c14e}
+.week li.l{background:rgba(47,196,136,.15);box-shadow:none}.week li.l b{color:#43d398}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:15px;color:var(--pale)}
+.key span{display:flex;align-items:center;gap:8px}
+.key span::before{content:"";width:12px;height:12px;border-radius:4px}
+.key .k::before{background:#4f8dff}.key .w::before{background:#f2c14e}.key .l::before{background:#2fc488}
+@media (max-width:860px){.week ol{gap:5px}.week li{padding:11px 0 12px;text-align:center;border-radius:11px}.week small{font-size:10.5px;letter-spacing:.02em;margin-bottom:6px}.week b{font-size:15px}}
 @media (max-width:860px){
  .ways{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut)*-1);padding:0 var(--gut);scroll-padding:0 var(--gut);overscroll-behavior-x:contain}
  .ways::after{content:"";flex:0 0 8px}
@@ -233,7 +247,7 @@ footer a{color:var(--pale)}
 footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=219"></script>
+<script src="/assets/update.js?v=220"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
@@ -294,14 +308,26 @@ footer .logo{font-size:20px}
 
 <main>
 <section id="plan"><div class="c">
- <div class="hd"><h2>Kraft, Laufen oder beides.</h2><p>Dein Plan passt zu deinem Ziel, deiner Zeit und den Geräten, die du hast. So sieht er in der App aus.</p></div>
+ <div class="hd"><h2>Kraft, Workouts und Laufen in einem Plan.</h2><p>Oder nur eins davon. So kann eine Woche aussehen:</p></div>
+ <div class="week">
+  <ol aria-label="Beispielwoche">
+   <li class="k"><small>Tag 1</small><b>Beine</b></li>
+   <li class="k"><small>Tag 2</small><b>Pull</b></li>
+   <li><small>Tag 3</small><b>Pause</b></li>
+   <li class="w"><small>Tag 4</small><b>WOD</b></li>
+   <li class="k"><small>Tag 5</small><b>Push</b></li>
+   <li class="l"><small>Tag 6</small><b>Lauf</b></li>
+   <li><small>Tag 7</small><b>Pause</b></li>
+  </ol>
+  <p class="key"><span class="k">Kraft</span><span class="w">Workout</span><span class="l">Laufen</span></p>
+ </div>
  <ul class="ways">
   <li><h3>Muskelaufbau &amp; Kraft</h3><p>Jede Übung mit Sätzen, Gewicht und Pause. Die App zeigt dir, wann du steigern solltest.</p>
    <div class="ph"><div><img src="/assets/landing/kraft.webp" width="390" height="844" loading="lazy" decoding="async" alt="Krafttraining in der App: Woche 4, Push-Tag, drei Sätze Schrägbankdrücken mit Gewicht und Wiederholungen"></div></div></li>
+  <li><h3>Workouts &amp; HYROX</h3><p>Workouts auf Zeit mit eingebauter Stoppuhr. Für HYROX oder wenn du rundum fit sein willst.</p>
+   <div class="ph"><div><img src="/assets/landing/wod.webp" width="390" height="844" loading="lazy" decoding="async" alt="Workout in der App: Helen, 3 Runden auf Zeit mit Laufen, Kettlebell-Swings und Klimmzügen, dazu eine Stoppuhr"></div></div></li>
   <li><h3>Laufen</h3><p>Vom ersten 5-km-Lauf bis zum Marathon. Deine Tempos kommen aus deinem eigenen Test.</p>
    <div class="ph"><div><img src="/assets/landing/lauf.webp" width="390" height="844" loading="lazy" decoding="async" alt="Lauftraining in der App: Warm-up, 3 × 10 Minuten an der Schwelle, Cooldown, Ziel-Pace 4:27 pro Kilometer"></div></div></li>
-  <li><h3>HYROX &amp; Hybrid</h3><p>Kraft und Ausdauer in einem Plan. Workouts auf Zeit mit eingebauter Stoppuhr.</p>
-   <div class="ph"><div><img src="/assets/landing/wod.webp" width="390" height="844" loading="lazy" decoding="async" alt="Workout in der App: Helen, 3 Runden auf Zeit mit Laufen, Kettlebell-Swings und Klimmzügen, dazu eine Stoppuhr"></div></div></li>
  </ul>
  <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
 </div></section>
