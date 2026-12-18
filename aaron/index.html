@@ -5,12 +5,12 @@
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mein Plan · Hantelbaaron</title>
-<meta name="hb-version" content="208">
+<meta name="hb-version" content="209">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Hantelbaaron">
+<meta name="apple-mobile-web-app-title" content="⠀">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hantelbaaron">
 <meta property="og:title" content="Aarons Trainingsplan">
@@ -34,7 +34,7 @@ if (/Android/.test(navigator.userAgent)) document.head.insertAdjacentHTML("befor
 <link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/start/1170x2532.png">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/start/1125x2436.png">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/assets/start/750x1334.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/assets/sw-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Privater Plan: Inhalt kommt mit dem persönlichen Code aus der Datenbank -->
 <script>window.PLAN = {"id": "aaron", "remote": true};</script>
@@ -61,8 +61,8 @@ if (/Android/.test(navigator.userAgent)) document.head.insertAdjacentHTML("befor
   const el = (t, o) => document.head.appendChild(Object.assign(document.createElement(t), o));
   const go = () => {
     if (ran) return; ran = true;
-    const css = ["/assets/base.css?v=208", "/assets/plan.css?v=208"].map(href => new Promise(ok => el("link", {rel: "stylesheet", href, onload: ok, onerror: ok})));
-    const js = ["/assets/update.js?v=208", "/assets/hb-config.js?v=208", "/assets/half-anim.js?v=208", "/assets/plan.js?v=208"];
+    const css = ["/assets/base.css?v=209", "/assets/plan.css?v=209"].map(href => new Promise(ok => el("link", {rel: "stylesheet", href, onload: ok, onerror: ok})));
+    const js = ["/assets/update.js?v=209", "/assets/hb-config.js?v=209", "/assets/half-anim.js?v=209", "/assets/plan.js?v=209"];
     js.forEach(href => el("link", {rel: "preload", as: "script", href}));
     Promise.all(css).then(() => js.forEach(src => el("script", {src, async: false})));
   };
