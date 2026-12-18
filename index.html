@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="212">
+<meta name="hb-version" content="213">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=212">
+<link rel="stylesheet" href="/assets/base.css?v=213">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
@@ -61,6 +61,7 @@ p{margin:0}
 .dcap span{font:700 21px/1 var(--cond)}
 .dcap.sw b,.dcap.sw span{animation:dcap .35s ease-out}
 @keyframes dcap{from{opacity:0;transform:translateY(5px)}}
+@media (min-width:861px) and (max-height:820px){.hero .c{padding-top:28px;padding-bottom:36px}.phone{width:262px}}
 @media (max-width:860px){.hero .c{grid-template-columns:minmax(0,1fr);padding-top:44px;padding-bottom:52px;gap:44px}.hero .lead{margin-bottom:28px}}
 #dm{position:absolute;left:0;top:0;width:390px;height:828px;transform-origin:0 0;background:#07122a;color:#e8eefb;font:16px/1.55 var(--sans);overflow:hidden;transition:opacity .35s}
 #dm.fade{opacity:0}
@@ -196,7 +197,7 @@ form{background:var(--card);color:var(--ink);border-radius:20px;padding:28px;dis
 .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:560px){.row{grid-template-columns:1fr}form{padding:22px 18px}}
 label.l,legend{display:block;font:700 14px/1 var(--sans);margin:0 0 9px;padding:0}
-label.l small,legend small{font-weight:500;color:var(--mut)}
+label.l small,legend small{font-weight:500;font-size:13px;color:var(--mut)}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 input[type=text],select,textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--inp);padding:0 14px;font-size:16px}
 textarea{padding:12px 14px;min-height:110px;resize:vertical;line-height:1.45}
@@ -219,9 +220,10 @@ form .cta{width:100%;min-height:54px;font-size:17px}
 footer{background:var(--navy-dd);color:var(--pale);padding:36px 0 calc(36px + env(safe-area-inset-bottom));font-size:14px}
 footer .c{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
 footer a{color:var(--pale)}
+footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=212"></script>
+<script src="/assets/update.js?v=213"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
