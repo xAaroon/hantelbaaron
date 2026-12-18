@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="222">
+<meta name="hb-version" content="223">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=222">
+<link rel="stylesheet" href="/assets/base.css?v=223">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
@@ -56,11 +56,11 @@ p{margin:0}
 .demo{margin:0;display:grid;justify-items:center;gap:20px}
 .phone{width:290px;border-radius:46px;background:#05132f;padding:11px;box-shadow:0 0 0 1.5px rgba(255,255,255,.14),0 34px 60px -26px rgba(0,0,0,.7)}
 .screen{border-radius:35px;overflow:hidden;position:relative;aspect-ratio:390/828;background:#07122a}
-.dcap{display:flex;align-items:center;gap:12px;min-height:34px;opacity:.5;transition:opacity .3s}
+.dcap{width:0;min-width:100%;justify-content:center;white-space:nowrap;display:flex;align-items:center;gap:10px;min-height:34px;opacity:.5;transition:opacity .3s}
 .dcap.on{opacity:1}
-.dcap b{width:32px;height:32px;border-radius:10px;background:var(--accs);color:var(--acc);display:grid;place-items:center;font:800 18px/1 var(--cond);transition:background .3s,color .3s}
-.dcap.on b{background:var(--blue);color:#fff}
-.dcap span{font:700 21px/1 var(--cond)}
+.dcap b{height:30px;padding:0 10px;border-radius:9px;display:grid;place-items:center;font:700 17px/1 var(--cond);background:rgba(79,141,255,.16);color:#8fb6ff}
+.dcap b.w{background:rgba(242,193,78,.14);color:#f2c14e}.dcap b.l{background:rgba(47,196,136,.15);color:#43d398}
+.dcap span{font:700 20px/1 var(--cond)}
 .dcap.sw b,.dcap.sw span{animation:dcap .35s ease-out}
 @keyframes dcap{from{opacity:0;transform:translateY(5px)}}
 @media (min-width:861px) and (max-height:820px){.hero .c{padding-top:28px;padding-bottom:36px}.phone{width:262px}}
@@ -89,7 +89,7 @@ p{margin:0}
 #dm .f{height:46px;border-radius:11px;background:#132a59;display:grid;place-items:center;font:600 18px/1 var(--sans);transition:box-shadow .15s,background .15s}
 #dm .f:empty::after{content:attr(data-ph);color:#97a7c6;opacity:.6;font-weight:500}
 #dm .f.pf,#dm .ok .f{background:#0e1f44;box-shadow:inset 0 0 0 1px #1e3260}
-#dm .f.foc{background:#0e1f44;box-shadow:inset 0 0 0 2px #f2c14e}
+#dm .f.foc{background:#0e1f44;box-shadow:inset 0 0 0 2px #f2c14e}#dm .f.foc:empty::after{opacity:0}
 #dm .rir{height:46px;border-radius:11px;background:rgba(255,255,255,.043);display:grid;place-items:center;font:700 17px/1 var(--cond)}
 #dm .r-hi{color:#ff5f5f}#dm .r-mid{color:#ff9f43}
 #dm .chk{width:46px;height:46px;border-radius:12px;box-shadow:inset 0 0 0 2px #1e3260;display:grid;place-items:center;color:transparent}
@@ -101,8 +101,8 @@ p{margin:0}
 #dm .more::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);margin-right:4px}
 #dm .pad{position:absolute;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,#0d2c6b 0,#081d4a 100%);border-top:2px solid #f2c14e;border-radius:20px 20px 0 0;padding:12px 12px 30px;box-shadow:0 -12px 32px rgba(3,10,26,.55);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #dm .pad.on{transform:none}
-#dm .pr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:-4px 0 8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.14)}
-#dm .pad.kg .pr{display:none}
+#dm .pr{display:none;grid-template-columns:repeat(6,minmax(0,1fr));margin:-4px 0 8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.14)}
+#dm .pad.wd .pr{display:grid}
 #dm .pr span{height:44px;display:grid;place-items:center}
 #dm .pr i{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 var(--cond);font-style:normal;color:#fff}
 #dm .pr .r0 i,#dm .pr .r1 i{background:#d92b3a}#dm .pr .r2 i{background:#ff9f43;color:#2b1600}#dm .pr .r3 i,#dm .pr .r4 i{background:#17845a}#dm .pr .rq i{background:rgba(255,255,255,.14);color:#b9c8ea}
@@ -114,7 +114,7 @@ p{margin:0}
 #dm .pk .c1{grid-area:1/4}#dm .pk .c2{grid-area:2/4}#dm .pk .c3{grid-area:3/4}#dm .pk .k0{grid-area:4/2}
 #dm .pad:not(.kg) .c2{grid-row:2/span 2;height:auto}#dm .pad:not(.kg) .c3{display:none}
 #dm .pk .go{grid-area:4/4;background:#fff;color:#081d4a;font-size:20px}
-#dm .pk .go svg{width:31px;height:31px}#dm .pad.kg .go svg,#dm .pad:not(.kg) .go b{display:none}
+#dm .pk .go svg{width:31px;height:31px}#dm .pad.kg .go svg,#dm .pad.zt .go svg,#dm .pad.wd .go b,#dm .pad.n .go b{display:none}
 #dm .pk span.pr_{background:rgba(255,255,255,.16)}#dm .pk .go.pr_{filter:brightness(.85)}
 #dm .tm{position:absolute;left:0;right:0;bottom:56px;z-index:5;background:#0d2c6b;color:#fff;box-shadow:0 -8px 24px rgba(5,19,47,.25);transform:translateY(calc(110% + 56px));opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
 #dm .tm.on{transform:none;opacity:1}
@@ -137,6 +137,53 @@ p{margin:0}
 #dm .run.mini .wr{padding:9px 16px 24px}
 #dm .run.mini .t{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #dm .run.mini .tr{font-size:20px}#dm .run.mini .bt{display:none}
+#dm .ls,#dm .sc{display:none}#dm[data-s=k] .ls,#dm[data-s=w] #dw,#dm[data-s=l] #dl{display:block}
+#dm .sc{position:absolute;left:16px;right:16px}#dm #dw{top:-39px}#dm #dl{top:-106px}
+#dm .wo{padding:16px 16px 8px;position:relative;overflow:hidden;margin:0}
+#dm .wo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);transition:background .3s}
+#dm .wo.lf::before,#dm .wo.fin::before{background:var(--ok)}
+#dm .wo-wu{margin-bottom:18px}
+#dm .wo-b{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:12px 14px 2px;margin:12px 0 0}
+#dm .wo-wu .wo-b{margin-top:0}
+#dm .wo-bh{font:800 18px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:4px}
+#dm .wo-l{list-style:none;margin:0;padding:0}
+#dm .wo-l li{padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35;color:#c9d5ee}
+#dm .wo-l li:last-child{border-bottom:0}
+#dm .wo-l b{font:700 20px/1 var(--cond);color:#fff;margin-right:3px}
+#dm .wo-n{font:800 34px/.95 var(--cond);text-transform:uppercase;letter-spacing:.01em;margin:10px 0 4px}
+#dm .wo-z{display:flex;gap:12px;align-items:baseline;margin:14px 0 0;font-size:15px;line-height:1.4}
+#dm .wo-z span{flex:none;font:700 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+#dm .wo-t{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin:14px 0 2px;border-radius:13px;border:1px solid var(--line);background:var(--accs);color:#fff;font:600 15px var(--sans);transition:filter .15s}
+#dm .wo-t svg{width:20px;height:20px;color:var(--gold)}#dm .wo-t small{color:var(--pale);font:500 13px var(--sans)}
+#dm .wo-t.pr_{filter:brightness(1.35)}
+#dm .wo-2{display:none;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin:14px 0 2px}
+#dm .wo-2 .wo-t{margin:0;font-variant-numeric:tabular-nums}#dm .wo-2 .wo-t svg{width:16px;height:16px}#dm .wo-2 .wo-t:last-child{background:transparent;color:var(--acc)}
+#dm .st .wo-2{display:grid}#dm .st .wo-t.one{display:none}
+#dm .wo-p{list-style:none;margin:14px 0 0;padding:0}
+#dm .wo-p li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}
+#dm .wo-p .wo-ph{padding:0 0 7px;font:700 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+#dm .wo-ph span:first-child{color:var(--ok)}
+#dm .wo-p b{font:700 18px/1.2 var(--cond);color:#fff}
+#dm .wo-p i{font:700 18px/1.2 var(--cond);font-style:normal;color:var(--ok)}#dm .wo-p small{font:500 13px/1 var(--sans);color:var(--mut)}
+#dm .wrh,#dm .wres{display:grid;grid-template-columns:minmax(0,1fr) 96px 46px;gap:8px;align-items:center}
+#dm .wrh{font:600 11px/1 var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 6px}
+#dm .wrh span:not(:first-child){text-align:center}#dm .wrh.ivh{display:block}
+#dm .wres .chk{width:42px;height:42px;justify-self:center;box-shadow:inset 0 0 0 2px #38549a}
+#dm .wres .f.nw{animation:dnew .9s ease-out}
+@keyframes dnew{0%{color:#f2c14e}100%{color:#e8eefb}}
+#dm .iv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#dm .ivc{position:relative}
+#dm .ivc i{position:absolute;left:0;right:0;top:6px;z-index:1;text-align:center;font:600 10px/1 var(--sans);font-style:normal;color:var(--mut);opacity:0}
+#dm .ivc .f{font-size:16px}
+#dm .ivc .f.foc,#dm .ivc .f:not(:empty){padding-top:12px}
+#dm .ivc:has(.f.foc) i,#dm .ivc:has(.f:not(:empty)) i{opacity:1}
+#dm .nt{margin:18px 0 0}#dm .nt small{display:block;font:600 11px/1 var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px 2px}
+#dm .nt span{display:block;height:84px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;color:var(--mut);opacity:.7}
+/* Stoppuhr-Leiste beim Workout */
+#dm .sw .wr{gap:8px}#dm .sw .t{display:block;flex:1;min-width:0}
+#dm .sw .t small{display:block;font:500 13px/1.3 var(--sans);color:#b9c8ea;white-space:nowrap}
+#dm .sw .bt.ic{width:46px;padding:0}#dm .sw .bt.ic svg{width:22px;height:22px}
+#dm .sw.pre .bt.p{display:none}
 #dm .fg{position:absolute;left:0;top:0;z-index:30;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.45,0,.2,1),opacity .3s}
 #dm .fg::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.55);opacity:0;transform:scale(.4)}
 #dm .fg.tap::after{animation:dtap .38s ease-out}
@@ -247,7 +294,7 @@ footer a{color:var(--pale)}
 footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=222"></script>
+<script src="/assets/update.js?v=223"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
@@ -263,8 +310,8 @@ footer .logo{font-size:20px}
   <div class="btns"><a class="cta" href="#anfrage">Plan anfragen</a><a class="cta gh" href="#ablauf">So läuft's ab</a></div>
  </div>
  <figure class="demo">
-  <div class="phone" role="img" aria-label="Die App in Aktion: Gewicht und Wiederholungen eintragen, Satz abhaken, die Pause startet von selbst">
-   <div class="screen" aria-hidden="true"><div id="dm">
+  <div class="phone" role="img" aria-label="Die App in Aktion: beim Krafttraining Gewicht und Wiederholungen eintragen, beim Workout die Stoppuhr laufen lassen, beim Lauf die Pace pro Intervall eintragen">
+   <div class="screen" aria-hidden="true"><div id="dm" data-s="k">
    <div class="sb"><span>9:41</span><svg viewBox="0 0 64 14"><g fill="#fff"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="4.5" y="6.5" width="3" height="6.5" rx="1"/><rect x="9" y="4" width="3" height="9" rx="1"/><rect x="13.5" y="1.5" width="3" height="11.5" rx="1"/></g><path d="M23.5 5.2a8.5 8.5 0 0 1 11 0M25.6 7.8a5.3 5.3 0 0 1 6.8 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="29" cy="11" r="1.5" fill="#fff"/><rect x="40.5" y="1.5" width="21" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="42.5" y="3.5" width="15" height="7" rx="1.8" fill="#fff"/><path d="M63.2 5.5v3" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round"/></svg></div>
    <div class="ls">
     <div class="ex fin">
@@ -289,6 +336,35 @@ footer .logo{font-size:20px}
       <div class="set"><span class="n">2</span><span class="f" data-ph="kg"></span><span class="f" data-ph="Wdh"></span><span class="rir r-hi">1</span><span class="chk"></span></div></div>
     </div>
    </div>
+   <div class="sc" id="dw">
+    <div class="ex wo wod">
+     <div class="wo-wu"><div class="wo-b"><div class="wo-bh">Warm-up</div><ul class="wo-l"><li><b>15–20 Min</b> aufwärmen</li><li>Kurz vor dem Start Puls hochbringen, z. B. 1–2 Min zügig Rad oder Rudern</li></ul></div></div>
+     <h3 class="wo-n">Helen</h3>
+     <div class="wo-b"><div class="wo-bh">3 Runden For Time</div><ul class="wo-l"><li><b>400 m</b> Laufen</li><li><b>21</b> Kettlebell-Swings (24 kg)</li><li><b>12</b> Klimmzüge</li></ul></div>
+     <div class="wo-z"><span>Ziel</span>Unter 10 Min. Kommt in Woche 10 nochmal.</div>
+     <div class="wo-t one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Stoppuhr starten <small>Limit 20 Min</small></div>
+     <div class="wo-2"><span class="wo-t"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Weiter ab 9:41</span><span class="wo-t">Neu starten</span></div>
+     <div class="wrh"><span>Zeit</span><span>Gefühl 1–10</span><span></span></div>
+     <div class="wres"><span class="f" data-ph="z. B. 9:30"></span><span class="f" data-ph="–"></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+     <div class="more">Hinweise</div>
+    </div>
+    <div class="nt"><small>Notizen</small><span>z. B. ab Runde 3 skaliert</span></div>
+   </div>
+   <div class="sc" id="dl">
+    <div class="ex wo lf">
+     <div class="wo-wu"><div class="wo-b"><div class="wo-bh">Warm-up</div><ul class="wo-l"><li><b>12 Min</b> locker einlaufen</li><li><b>4 × 80 m</b> von Joggen bis fast Sprint steigern</li></ul></div></div>
+     <div class="wo-b"><div class="wo-bh">Hauptteil · Schwelle</div><ul class="wo-l"><li><b>3 × 10 Min</b> an der Schwelle</li><li><b>2 Min</b> Trabpause</li></ul></div>
+     <div class="wo-b"><div class="wo-bh">Cooldown</div><ul class="wo-l"><li><b>10 Min</b> auslaufen</li></ul></div>
+     <ul class="wo-p"><li class="wo-ph"><span>Ziel</span><span>Pace</span></li><li><b>3 × 10 Min</b><i>4:27 <small>/km</small></i></li></ul>
+     <div class="wrh ivh">Pace pro Intervall</div>
+     <div class="iv"><span class="ivc"><i>1</i><span class="f" data-ph="1"></span></span><span class="ivc"><i>2</i><span class="f" data-ph="2"></span></span><span class="ivc"><i>3</i><span class="f" data-ph="3"></span></span></div>
+     <div class="wrh"><span>Ø Pace</span><span>Gefühl 1–10</span><span></span></div>
+     <div class="wres"><span class="f" data-ph="z. B. 4:15 /km"></span><span class="f" data-ph="–"></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+     <div class="more">Hinweise</div>
+    </div>
+    <div class="nt"><small>Notizen</small><span>z. B. Gegenwind, letzte 2 km schwer</span></div>
+   </div>
+   <div class="tm sw"><div class="tb"><i></i></div><div class="wr"><div class="t"><span class="swt">3</span><small>Gleich geht's los</small></div><span class="bt ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span><span class="bt p">Pause</span><span class="bt s">Abbrechen</span></div></div>
    <div class="tm"><div class="tb"><i></i></div><div class="wr"><div class="t"><span class="tt_">2:00</span><small><i>Als Nächstes · Satz 3 von 3</i><b>Brustpresse</b></small></div><span class="bt">Fertig</span></div></div>
    <div class="run"><div class="wr"><div class="t"><div class="tr"><i></i><span class="rt">24:18</span></div><small>Training · Push</small></div><span class="bt"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span class="bt x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div></div>
    <div class="pad kg">
@@ -302,7 +378,7 @@ footer .logo{font-size:20px}
    <div class="hi"></div>
   </div></div>
   </div>
-  <figcaption class="dcap"><b>1</b><span>Gewicht eintragen</span></figcaption>
+  <figcaption class="dcap"><b class="k">Kraft</b><span>Gewicht eintragen</span></figcaption>
  </figure>
 </div></header>
 
@@ -435,18 +511,31 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
     const n = w.scrollLeft >= max - 4 ? it.length - 1 : Math.round(w.scrollLeft / step); d.forEach((x, i) => x.classList.toggle("on", i === n)); };
   w.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(up); }, {passive: true});
 })();
-// App-Vorführung: ein Finger trägt einen Satz ein, hakt ab, die Pause läuft. Läuft nur, solange das Handy zu sehen ist.
+// App-Vorführung: ein Finger bedient die App, nacheinander Kraft, Workout und Lauf. Läuft nur, solange das Handy zu sehen ist.
 (() => {
   const dm = document.getElementById("dm"); if (!dm) return;
-  const scr = dm.parentNode, q = s => dm.querySelector(s), cap = document.querySelector(".dcap"), TX = ["Gewicht eintragen", "Wiederholungen eintragen", "Abhaken, die Pause läuft"];
-  const s2 = q("#ds2"), s3 = q("#ds3"), kg2 = s2.children[1], wd2 = s2.children[2], kg3 = s3.children[1], pad = q(".pad"), tm = q(".tm"), run = q(".run"), fg = q(".fg");
+  const scr = dm.parentNode, q = s => dm.querySelector(s), cap = document.querySelector(".dcap");
+  const SC = {
+    k: ["Kraft", "Push", ["Gewicht eintragen", "Wiederholungen eintragen", "Abhaken, die Pause läuft"]],
+    w: ["Workout", "WOD", ["Stoppuhr starten", "Stopp, Zeit steht drin", "Gefühl eintragen"]],
+    l: ["Lauf", "Lauf", ["Pace eintragen", "Schnitt rechnet die App", "Gefühl eintragen"]]
+  };
+  const s2 = q("#ds2"), s3 = q("#ds3"), kg2 = s2.children[1], wd2 = s2.children[2], kg3 = s3.children[1], pad = q(".pad"), tm = q(".tm:not(.sw)"), run = q(".run"), fg = q(".fg");
+  const sw = q(".sw"), swT = sw.querySelector(".swt"), swL = sw.querySelector("small"), swX = sw.querySelector(".bt.s"), swBar = sw.querySelector(".tb i");
+  const wCard = q("#dw .ex"), wGo = q("#dw .wo-t.one"), wRes = q("#dw .wres"), [wTime, wFeel] = wRes.querySelectorAll(".f");
+  const lCard = q("#dl .ex"), lIv = [...dm.querySelectorAll("#dl .iv .f")], lRes = q("#dl .wres"), [lAvg, lFeel] = lRes.querySelectorAll(".f");
   const fit = () => { dm.style.transform = "scale(" + scr.clientWidth / 390 + ")"; };
   fit(); addEventListener("resize", fit);
-  const step = n => { cap.classList.toggle("on", n > 0); const i = Math.max(1, n) - 1, b = cap.querySelector("b"); if (b.textContent === String(i + 1)) return;
-    b.textContent = i + 1; cap.querySelector("span").textContent = TX[i]; cap.classList.remove("sw"); void cap.offsetWidth; cap.classList.add("sw"); };
+  let cur = "k";
+  const step = n => { cap.classList.toggle("on", n > 0); const b = cap.querySelector("b"), sp = cap.querySelector("span"), t = SC[cur][2][Math.max(1, n) - 1];
+    if (sp.textContent === t && b.textContent === SC[cur][0]) return;
+    b.textContent = SC[cur][0]; b.className = cur; sp.textContent = t; cap.classList.remove("sw"); void cap.offsetWidth; cap.classList.add("sw"); };
   let id = 0, fresh = false, tSec = 24 * 60 + 18;
   const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const asTime = z => z.length > 2 ? z.slice(0, -2) + ":" + z.slice(-2) : z; // wie in der App: 425 → 4:25
+  const toSec = t => /^\d+:\d\d$/.test(t) ? +t.split(":")[0] * 60 + +t.split(":")[1] : 0;
   const wait = (ms, me) => new Promise((ok, stop) => setTimeout(() => me === id ? ok() : stop("aus"), ms));
+  const frames = (dur, me, f) => new Promise((ok, stop) => { const t0 = performance.now(), g = n => { if (me !== id) return stop("aus"); const p = Math.min(1, (n - t0) / dur); f(p); p < 1 ? requestAnimationFrame(g) : ok(); }; requestAnimationFrame(g); });
   const at = el => { const d = dm.getBoundingClientRect(), r = el.getBoundingClientRect(), k = d.width / 390; return [(r.left - d.left + r.width / 2) / k, (r.top - d.top + r.height / 2) / k]; };
   const move = el => { const [x, y] = at(el); fg.style.transform = `translate(${x}px,${y}px)`; };
   async function tap(el, me) {
@@ -455,12 +544,26 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
     el.classList.add("pr_"); setTimeout(() => el.classList.remove("pr_"), 160);
     await wait(170, me);
   }
-  const key = k => pad.querySelector(`[data-k="${k}"]`);
+  async function fingerIn(el, me) {
+    const [x, y] = at(el); fg.style.transition = "none"; fg.style.transform = `translate(${x + 60}px,${y + 40}px)`; void fg.offsetWidth; fg.style.transition = "";
+    await wait(500, me); fg.style.opacity = 1; await wait(350, me);
+  }
+  const key = k => pad.querySelector(`[data-k="${k}"]`), go_ = () => pad.querySelector(".go");
+  function avg() { // Lauf: Schnitt aus den Intervallen, wie in der App
+    const z = lIv.map(f => toSec(f.textContent)).filter(Boolean); if (!z.length) return;
+    const t = mmss(Math.round(z.reduce((a, b) => a + b, 0) / z.length)) + " /km"; if (lAvg.textContent === t) return;
+    lAvg.textContent = t; lAvg.classList.remove("nw"); void lAvg.offsetWidth; lAvg.classList.add("nw");
+  }
   function type(k) {
-    const f = q(".f.foc"); f.textContent = fresh ? k : f.textContent + k; fresh = false;
+    const f = q(".f.foc");
+    if (lIv.includes(f)) { f.textContent = asTime((fresh ? "" : f.textContent.replace(/\D/g, "")) + k); avg(); }
+    else f.textContent = fresh ? k : f.textContent + k;
+    fresh = false;
     if (f === kg2) kg3.textContent = f.textContent; // Gewicht wandert in die nächsten Sätze mit, wie in der App
   }
   function focus(f) { dm.querySelectorAll(".f.foc").forEach(x => x.classList.remove("foc")); if (f) { f.classList.remove("pf"); f.classList.add("foc"); } fresh = true; }
+  async function typeAll(s, me) { for (const k of s) { await tap(key(k), me); type(k); await wait(90, me); } }
+  const pop = c => { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); };
   const rParts = () => [run, run.querySelector(".tr"), run.querySelector("small")];
   function runMini(on) { // wie in der App: Leiste wächst/schrumpft fließend, Zeit und Text gleiten an ihren neuen Platz
     if (run.classList.contains("mini") === on) return;
@@ -471,39 +574,77 @@ document.getElementById("fn").addEventListener("input", () => document.getElemen
     mv(1, true); mv(2);
     if (!on) run.querySelectorAll(".bt").forEach(x => x.animate([{opacity: 0, transform: "scale(.85)"}, {opacity: 1, transform: "none"}], Object.assign({}, o, {delay: 160, fill: "backwards"})));
   }
-  function reset() {
+  function reset(s) { // alles auf Anfang, dann die gewünschte Szene zeigen
+    cur = s; dm.dataset.s = s; run.querySelector("small").textContent = "Training · " + SC[s][1];
     s2.classList.remove("ok"); kg2.className = "f pf"; kg2.textContent = "80"; wd2.textContent = ""; kg3.className = "f pf"; kg3.textContent = "80";
-    focus(null); pad.className = "pad kg"; pad.querySelectorAll(".pr .on").forEach(x => x.classList.remove("on"));
-    tm.className = "tm"; tm.querySelector(".tb i").style.transform = "scaleX(0)"; run.classList.remove("mini"); fg.style.opacity = 0; step(0);
+    focus(null); pad.className = "pad"; pad.querySelectorAll(".pr .on").forEach(x => x.classList.remove("on"));
+    tm.className = "tm"; tm.querySelector(".tb i").style.transform = "scaleX(0)"; sw.className = "tm sw"; swBar.style.transform = "scaleX(0)";
+    wCard.classList.remove("fin", "st"); wRes.classList.remove("ok"); wTime.textContent = wFeel.textContent = "";
+    lCard.classList.remove("fin"); lRes.classList.remove("ok"); lIv.forEach(f => f.textContent = ""); lAvg.textContent = lFeel.textContent = "";
+    run.classList.remove("mini"); run.getAnimations().forEach(a => a.cancel()); fg.style.opacity = 0; step(0);
   }
   function still() { // ohne Bewegung (Systemeinstellung): fertiges Bild
-    reset(); s2.classList.add("ok"); kg2.className = kg3.className = "f"; kg2.textContent = kg3.textContent = "82,5"; wd2.textContent = "10"; kg3.classList.add("pf");
+    reset("k"); s2.classList.add("ok"); kg2.className = kg3.className = "f"; kg2.textContent = kg3.textContent = "82,5"; wd2.textContent = "10"; kg3.classList.add("pf");
     tm.className = "tm on"; q(".tt_").textContent = "1:14"; tm.querySelector(".tb i").style.transform = "scaleX(.38)"; run.classList.add("mini"); step(3);
   }
-  async function loop(me) {
-    for (;;) {
-      reset(); dm.classList.remove("fade");
-      const [x, y] = at(q(".ex:nth-child(3) .set .f")); fg.style.transition = "none"; fg.style.transform = `translate(${x + 60}px,${y + 40}px)`; void fg.offsetWidth; fg.style.transition = "";
-      await wait(500, me); fg.style.opacity = 1; await wait(350, me);
-      await tap(kg2, me); focus(kg2); pad.classList.add("on"); step(1); await wait(420, me);
-      for (const k of ["8", "2", ",", "5"]) { await tap(key(k), me); type(k); await wait(90, me); }
-      await tap(pad.querySelector(".go"), me);
-      focus(wd2); pad.classList.remove("kg"); pad.querySelector(".pr .r1").classList.add("on"); kg2.classList.remove("pf"); step(2); await wait(380, me);
-      for (const k of ["1", "0"]) { await tap(key(k), me); type(k); await wait(90, me); }
-      await tap(pad.querySelector(".go"), me);
-      focus(null); pad.classList.remove("on"); s2.classList.add("ok"); const c = s2.querySelector(".chk"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
-      step(3); fg.style.opacity = 0;
-      q(".tt_").textContent = "2:00"; tm.classList.add("on"); runMini(true); await wait(350, me);
-      const len = 120, dur = 3800, t0 = performance.now(), bar = tm.querySelector(".tb i");
-      await new Promise((ok, stop) => { const f = n => { if (me !== id) return stop("aus"); const p = Math.min(1, (n - t0) / dur); q(".tt_").textContent = mmss(Math.ceil(len * (1 - p))); bar.style.transform = `scaleX(${p})`; p < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
-      tm.classList.add("end"); tm.querySelector("small i").textContent = "Jetzt · Satz 3 von 3"; await wait(1700, me);
-      tm.classList.add("out"); await wait(700, me); tm.className = "tm"; tm.querySelector("small i").textContent = "Als Nächstes · Satz 3 von 3"; runMini(false);
-      await wait(1500, me); dm.classList.add("fade"); await wait(450, me);
-    }
+  async function end(me) { await wait(1600, me); dm.classList.add("fade"); await wait(450, me); }
+  async function kraft(me) {
+    reset("k"); dm.classList.remove("fade");
+    await fingerIn(q(".ls .ex:nth-child(3) .set .f"), me);
+    await tap(kg2, me); focus(kg2); pad.className = "pad kg on"; step(1); await wait(420, me);
+    await typeAll("82,5", me);
+    await tap(go_(), me);
+    focus(wd2); pad.className = "pad wd on"; pad.querySelector(".pr .r1").classList.add("on"); kg2.classList.remove("pf"); step(2); await wait(380, me);
+    await typeAll("10", me);
+    await tap(go_(), me);
+    focus(null); pad.classList.remove("on"); s2.classList.add("ok"); pop(s2.querySelector(".chk"));
+    step(3); fg.style.opacity = 0;
+    q(".tt_").textContent = "2:00"; tm.classList.add("on"); runMini(true); await wait(350, me);
+    const bar = tm.querySelector(".tb i");
+    await frames(3800, me, p => { q(".tt_").textContent = mmss(Math.ceil(120 * (1 - p))); bar.style.transform = `scaleX(${p})`; });
+    tm.classList.add("end"); tm.querySelector("small i").textContent = "Jetzt · Satz 3 von 3"; await wait(1700, me);
+    tm.classList.add("out"); await wait(700, me); tm.className = "tm"; tm.querySelector("small i").textContent = "Als Nächstes · Satz 3 von 3"; runMini(false);
+    await end(me);
   }
+  async function workout(me) {
+    reset("w"); dm.classList.remove("fade");
+    await fingerIn(wGo, me);
+    await tap(wGo, me); step(1); fg.style.opacity = 0;
+    // erst der kurze Vorlauf, dann zählt die Stoppuhr hoch (hier im Zeitraffer)
+    sw.className = "tm sw pre on"; swL.textContent = "Gleich geht's los"; swX.textContent = "Abbrechen"; runMini(true);
+    await frames(1500, me, p => { swT.textContent = Math.max(1, 3 - Math.floor(p * 3)); swBar.style.transform = `scaleX(${p})`; });
+    sw.className = "tm sw on"; swL.textContent = "Helen · Limit 20 Min"; swX.textContent = "Stopp"; swBar.style.transform = "scaleX(0)";
+    const fin = 9 * 60 + 41;
+    await frames(2800, me, p => { const t = Math.round(fin * p); swT.textContent = mmss(t); swBar.style.transform = `scaleX(${t / 1200})`; if (p > .45) fg.style.opacity = 1; });
+    await tap(swX, me);
+    wTime.textContent = mmss(fin); wTime.classList.remove("nw"); void wTime.offsetWidth; wTime.classList.add("nw"); wCard.classList.add("st"); step(2);
+    sw.classList.add("out"); await wait(700, me); sw.className = "tm sw"; runMini(false); await wait(500, me);
+    await tap(wFeel, me); focus(wFeel); pad.className = "pad n on"; step(3); await wait(400, me);
+    await typeAll("9", me);
+    await tap(go_(), me);
+    focus(null); pad.classList.remove("on"); wRes.classList.add("ok"); wCard.classList.remove("st"); wCard.classList.add("fin"); pop(wRes.querySelector(".chk")); fg.style.opacity = 0;
+    await end(me);
+  }
+  async function lauf(me) {
+    reset("l"); dm.classList.remove("fade");
+    await fingerIn(lIv[0], me);
+    await tap(lIv[0], me); focus(lIv[0]); pad.className = "pad zt on"; step(1); await wait(420, me);
+    const P = ["425", "427", "423"];
+    for (let j = 0; j < 3; j++) {
+      await typeAll(P[j], me);
+      await tap(go_(), me);
+      if (j < 2) focus(lIv[j + 1]); else { focus(lFeel); pad.className = "pad n on"; }
+      step(j < 2 ? 2 : 3); await wait(260, me);
+    }
+    await typeAll("8", me);
+    await tap(go_(), me);
+    focus(null); pad.classList.remove("on"); lRes.classList.add("ok"); lCard.classList.add("fin"); pop(lRes.querySelector(".chk")); fg.style.opacity = 0;
+    await end(me);
+  }
+  async function loop(me) { for (;;) { await kraft(me); await workout(me); await lauf(me); } }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return still();
   let seen = false;
-  const go = () => { const on = seen && !document.hidden; if (on && !go.on) { go.on = true; loop(++id).catch(() => {}); } else if (!on && go.on) { go.on = false; id++; } };
+  const go = () => { const on = seen && !document.hidden; if (on && !go.on) { go.on = true; loop(++id).catch(e => { if (e !== "aus") setTimeout(() => { throw e; }); }); } else if (!on && go.on) { go.on = false; id++; } };
   setInterval(() => { if (go.on) q(".rt").textContent = mmss(++tSec); }, 1000);
   document.addEventListener("visibilitychange", go);
   if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; go(); }, {threshold: .35}).observe(scr);
