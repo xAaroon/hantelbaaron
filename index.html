@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="210">
+<meta name="hb-version" content="211">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=210">
+<link rel="stylesheet" href="/assets/base.css?v=211">
 <style>
 /* VOICE: selbstbewusst, persönlich, auf Augenhöhe – wie ein guter Coach, kein Fitness-Geschrei.
    IDEA: „Dein Plan, kein Standard“ – das Produkt (der Plan als App) zeigt sich selbst.
@@ -129,7 +129,7 @@ section{padding:96px 0}
 .goal h3{font:700 26px/1.05 var(--cond);margin-bottom:8px}
 .goal p{margin:0;color:var(--mut);font-size:15px}
 @media (max-width:900px){.goals{grid-template-columns:1fr;max-width:560px}}
-.feat a,.faq a{color:var(--acc);font-weight:600}
+.faq a{color:var(--acc);font-weight:600}
 @media (max-width:900px){.offer{grid-template-columns:1fr;max-width:560px}}
 
 .fa{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;background:var(--accs);border-radius:28px;padding:44px}
@@ -142,13 +142,94 @@ section{padding:96px 0}
 .env p{margin:0;color:var(--mut);font-size:15px}
 @media (max-width:860px){.fa{grid-template-columns:1fr;padding:30px 22px;gap:26px}}
 .app{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 32px}
-.feat div{display:grid;grid-template-columns:44px 1fr;gap:4px 16px}
-.feat svg{width:44px;height:44px;padding:10px;border-radius:13px;background:var(--accs);color:var(--acc)}
-.feat h3{font:700 21px/1.15 var(--cond);align-self:center}
-.feat p{grid-column:2;margin:0;color:var(--mut);font-size:15px}
-@media (max-width:900px){.feat{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.feat{grid-template-columns:1fr;gap:26px}}
+
+/* App-Vorführung: Handy, in dem ein Finger einen Satz einträgt (Maße wie in der echten App, per scale verkleinert) */
+.demo{display:grid;grid-template-columns:auto minmax(0,520px);justify-content:center;gap:88px;align-items:center}
+.demo .sh{margin-bottom:34px}
+.demo .phone{transform:none}
+.dsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.dsteps li{display:flex;align-items:center;gap:16px;opacity:.45;transition:opacity .35s}
+.dsteps li::before{content:attr(data-n);flex:none;width:44px;height:44px;border-radius:13px;background:var(--accs);color:var(--acc);display:grid;place-items:center;font:800 22px/1 var(--cond);transition:background .35s,color .35s}
+.dsteps li.on{opacity:1}.dsteps li.on::before{background:var(--blue);color:#fff}
+.dsteps h3{font:700 24px/1.15 var(--cond)}
+@media (max-width:860px){.demo{grid-template-columns:1fr;gap:22px}.dtx{display:contents}.demo .phone{grid-row:3}.demo .sh{margin-bottom:0}.dsteps{grid-row:2;min-height:44px}.dsteps li{display:none;opacity:1}.dsteps li.on,.dsteps:not(:has(.on)) li:first-child{display:flex;animation:dcap .35s ease-out}.dsteps:not(:has(.on)) li:first-child{opacity:.45}.dsteps h3{font-size:22px}.dsteps li::before{width:38px;height:38px;font-size:19px}}
+@keyframes dcap{from{opacity:0;transform:translateY(6px)}}
+#dm{position:absolute;left:0;top:0;width:390px;height:828px;transform-origin:0 0;background:#07122a;color:#e8eefb;font:16px/1.55 var(--sans);overflow:hidden;transition:opacity .35s}
+#dm.fade{opacity:0}
+#dm .sb{position:absolute;left:0;right:0;top:0;height:50px;z-index:8;background:#07122a;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;font:600 16px/1 var(--sans);color:#fff}
+#dm .sb svg{width:64px;height:14px}
+#dm .hi{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#fff;z-index:40;opacity:.9}
+#dm .ls{position:absolute;left:16px;right:16px;top:-121px}
+#dm .ex{padding:14px 14px 8px;margin:12px 0;border:1px solid #1e3260;border-radius:18px;background:#0e1f44}
+#dm .ex.fin{border-color:#2fc488}
+#dm .top{display:flex;gap:12px;align-items:flex-start}
+#dm .num{flex:none;width:32px;height:32px;border-radius:10px;background:#15306b;color:#4f8dff;display:grid;place-items:center;font:700 17px/1 var(--cond)}
+#dm .fin .num{background:#2fc488;color:#fff}
+#dm .tt{flex:1;min-width:0}
+#dm h4{margin:3px 0 0;font:700 21px/1.15 var(--cond)}
+#dm .tgt{margin-top:4px;font-size:12.9px;line-height:1.55;color:#97a7c6}#dm .tgt b{color:#e8eefb;font-weight:600}
+#dm .rest{flex:none;height:40px;padding:0 10px;border:1px solid #1e3260;border-radius:10px;color:#4f8dff;font:600 14px/1 var(--sans);display:flex;align-items:center;gap:5px}
+#dm .rest svg{width:16px;height:16px}
+#dm .sets{margin-top:12px;display:grid;gap:6px}
+#dm .shd,#dm .set{display:grid;grid-template-columns:30px 94px 94px 40px 46px;gap:6px;align-items:center;text-align:center}
+#dm .shd{font:600 11px/1 var(--sans);letter-spacing:.66px;text-transform:uppercase;color:#97a7c6;padding-bottom:2px}
+#dm .set{height:46px}
+#dm .n{font:700 17px/1 var(--cond);color:#97a7c6}
+#dm .f{height:46px;border-radius:11px;background:#132a59;display:grid;place-items:center;font:600 18px/1 var(--sans);transition:box-shadow .15s,background .15s}
+#dm .f:empty::after{content:attr(data-ph);color:#97a7c6;opacity:.6;font-weight:500}
+#dm .f.pf,#dm .ok .f{background:#0e1f44;box-shadow:inset 0 0 0 1px #1e3260}
+#dm .f.foc{background:#0e1f44;box-shadow:inset 0 0 0 2px #f2c14e}
+#dm .rir{height:46px;border-radius:11px;background:rgba(255,255,255,.043);display:grid;place-items:center;font:700 17px/1 var(--cond)}
+#dm .r-hi{color:#ff5f5f}#dm .r-mid{color:#ff9f43}
+#dm .chk{width:46px;height:46px;border-radius:12px;box-shadow:inset 0 0 0 2px #1e3260;display:grid;place-items:center;color:transparent}
+#dm .chk svg{width:22px;height:22px}
+#dm .ok .chk{background:#2fc488;box-shadow:none;color:#fff}
+#dm .ok .chk.pop{animation:dpop .35s cubic-bezier(.2,.8,.3,1.3)}
+@keyframes dpop{0%{transform:scale(.8)}100%{transform:none}}
+#dm .more{margin-top:8px;border-top:1px solid #1e3260;min-height:42px;display:flex;align-items:center;justify-content:space-between;color:#4f8dff;font:600 14px/1 var(--sans)}
+#dm .more::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);margin-right:4px}
+#dm .pad{position:absolute;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(180deg,#0d2c6b 0,#081d4a 100%);border-top:2px solid #f2c14e;border-radius:20px 20px 0 0;padding:12px 12px 30px;box-shadow:0 -12px 32px rgba(3,10,26,.55);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#dm .pad.on{transform:none}
+#dm .pr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:-4px 0 8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.14)}
+#dm .pad.kg .pr{display:none}
+#dm .pr span{height:44px;display:grid;place-items:center}
+#dm .pr i{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 var(--cond);font-style:normal;color:#fff}
+#dm .pr .r0 i,#dm .pr .r1 i{background:#d92b3a}#dm .pr .r2 i{background:#ff9f43;color:#2b1600}#dm .pr .r3 i,#dm .pr .r4 i{background:#17845a}#dm .pr .rq i{background:rgba(255,255,255,.14);color:#b9c8ea}
+#dm .pr .on i{box-shadow:0 0 0 4px #fff}
+#dm .pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#dm .pk span{height:49px;border-radius:13px;display:grid;place-items:center;font:600 29px/1 var(--cond);color:#fff;transition:background .12s}
+#dm .pk .fn{background:rgba(255,255,255,.1)}
+#dm .pk svg{width:27px;height:27px}
+#dm .pk .c1{grid-area:1/4}#dm .pk .c2{grid-area:2/4}#dm .pk .c3{grid-area:3/4}#dm .pk .k0{grid-area:4/2}
+#dm .pad:not(.kg) .c2{grid-row:2/span 2;height:auto}#dm .pad:not(.kg) .c3{display:none}
+#dm .pk .go{grid-area:4/4;background:#fff;color:#081d4a;font-size:20px}
+#dm .pk .go svg{width:31px;height:31px}#dm .pad.kg .go svg,#dm .pad:not(.kg) .go b{display:none}
+#dm .pk span.pr_{background:rgba(255,255,255,.16)}#dm .pk .go.pr_{filter:brightness(.85)}
+#dm .tm{position:absolute;left:0;right:0;bottom:56px;z-index:5;background:#0d2c6b;color:#fff;box-shadow:0 -8px 24px rgba(5,19,47,.25);transform:translateY(calc(110% + 56px));opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#dm .tm.on{transform:none;opacity:1}
+#dm .tm.out{transform:translateY(calc(110% + 56px));opacity:0;transition:transform .65s cubic-bezier(.55,0,.35,1),opacity .55s ease-in .1s}
+#dm .tm .tb{height:4px;background:rgba(255,255,255,.12)}#dm .tm .tb i{display:block;height:100%;background:#f2c14e;transform:scaleX(0);transform-origin:0 50%}
+#dm .tm .wr{display:flex;align-items:center;gap:14px;padding:10px 16px}
+#dm .tm .t{flex:1;min-width:0;display:flex;align-items:center;gap:14px;font:700 36px/1 var(--cond);font-variant-numeric:tabular-nums}
+#dm .tm small{flex:1;min-width:0}#dm .tm small i{display:block;font:500 13px/1.2 var(--sans);font-style:normal;color:#b9c8ea}#dm .tm small b{display:block;margin-top:2px;font:700 17px/1.15 var(--cond)}
+#dm .tm .bt{height:46px;padding:0 13px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;font:600 15px/1 var(--sans)}
+#dm .tm.end{background:#14835a}#dm .tm.end small i{color:#fff}#dm .tm.end .bt{background:#fff;color:#0b4a33}#dm .tm.end .tb i{background:#fff}
+#dm .run{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#0d2c6b;border-top:2px solid #f2c14e;color:#fff;transition:background-color .4s}
+#dm .run .wr{display:flex;align-items:center;gap:8px;padding:10px 16px 28px}
+#dm .run .t{flex:1;min-width:0}
+#dm .run .tr{display:flex;align-items:center;gap:8px;font:700 36px/1 var(--cond);font-variant-numeric:tabular-nums}
+#dm .run .tr i{width:8px;height:8px;border-radius:50%;background:#f2c14e}
+#dm .run small{display:block;font:500 13px/1.3 var(--sans);color:#b9c8ea}
+#dm .run .bt{width:46px;height:46px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center}#dm .run .bt svg{width:22px;height:22px}
+#dm .run .bt.x{background:rgba(255,95,95,.18);color:#ff6b6b}
+#dm .run.mini{background:#081d4a;border-top-color:#081d4a}
+#dm .run.mini .wr{padding:9px 16px 24px}
+#dm .run.mini .t{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#dm .run.mini .tr{font-size:20px}#dm .run.mini .bt{display:none}
+#dm .fg{position:absolute;left:0;top:0;z-index:30;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.45,0,.2,1),opacity .3s}
+#dm .fg::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.55);opacity:0;transform:scale(.4)}
+#dm .fg.tap::after{animation:dtap .38s ease-out}
+@keyframes dtap{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
 
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:s;list-style:none;padding:0;margin:0}
 .steps li{position:relative;padding-top:66px}
@@ -218,7 +299,7 @@ footer .logo{font-size:20px}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style>
-<script src="/assets/update.js?v=210"></script>
+<script src="/assets/update.js?v=211"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -306,12 +387,12 @@ footer .logo{font-size:20px}
   <article class="card rv">
    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
    <h3>Dein Plan als App</h3>
-   <p>Dein Plan ist eine eigene Webseite, die du dir wie eine App auf den Home-Bildschirm legst.</p>
+   <p>Alles, was du im Training brauchst, auf deinem Handy.</p>
    <ul>
     <li><svg><use href="#i-ok"/></svg>Gewichte &amp; Wiederholungen direkt eintragen</li>
     <li><svg><use href="#i-ok"/></svg>Automatischer Pausen-Timer</li>
     <li><svg><use href="#i-ok"/></svg>Werte vom letzten Mal immer im Blick</li>
-    <li><svg><use href="#i-ok"/></svg>Einträge online gespeichert</li>
+    <li><svg><use href="#i-ok"/></svg>Alternativen, wenn ein Gerät besetzt ist</li>
    </ul>
   </article>
  </div>
@@ -341,17 +422,52 @@ footer .logo{font-size:20px}
  </div>
 </div></section>
 
-<section class="app" id="app"><div class="c">
- <div class="sh rv"><div class="ey">Die App</div><h2>Dein Plan immer dabei</h2><p>Gemacht fürs Handy zwischen zwei Sätzen.</p></div>
- <div class="feat">
-  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Woche für Woche</h3><p>Jede Woche und jeder Trainingstag mit einem Tipp.</p></div>
-  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><h3>Fortschritt sichtbar</h3><p>Deine Werte vom letzten Mal stehen schon im Feld. Bleibt es gleich, reicht ein Haken.</p></div>
-  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><h3>Wann steigern?</h3><p>Schaffst du überall das obere Ende, zeigt die App „↑ KG“.</p></div>
-  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><h3>Pausen-Timer</h3><p>Startet nach jedem Satz von selbst und wird grün, wenn's weitergeht.</p></div>
-  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/></svg><h3>Gerät besetzt?</h3><p>Zu jeder Übung gibt es Alternativen.</p></div>
-  <div class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v6M9 10h6"/></svg><h3>Wie eine echte App</h3><p>Liegt auf dem Home-Bildschirm, ohne App Store. <a href="/howto/">So geht’s</a></p></div>
+<section class="app" id="app"><div class="c"><div class="demo">
+ <div class="phone" role="img" aria-label="Vorführung der App: Gewicht und Wiederholungen eintragen, Satz abhaken, die Pause startet von selbst">
+  <div class="screen" aria-hidden="true"><div id="dm">
+   <div class="sb"><span>9:41</span><svg viewBox="0 0 64 14"><g fill="#fff"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="4.5" y="6.5" width="3" height="6.5" rx="1"/><rect x="9" y="4" width="3" height="9" rx="1"/><rect x="13.5" y="1.5" width="3" height="11.5" rx="1"/></g><path d="M23.5 5.2a8.5 8.5 0 0 1 11 0M25.6 7.8a5.3 5.3 0 0 1 6.8 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="29" cy="11" r="1.5" fill="#fff"/><rect x="40.5" y="1.5" width="21" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="42.5" y="3.5" width="15" height="7" rx="1.8" fill="#fff"/><path d="M63.2 5.5v3" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+   <div class="ls">
+    <div class="ex fin">
+     <div class="top"><span class="num">1</span><div class="tt"><h4>Schrägbankdrücken (KH)</h4><div class="tgt"><b>2 × 6–8 Wdh</b> · 2 Aufwärmsätze</div></div><span class="rest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>3′</span></div>
+     <div class="sets"><div class="shd"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span></div>
+      <div class="set ok"><span class="n">1</span><span class="f">32,5</span><span class="f">8</span><span class="rir r-mid">2</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+      <div class="set ok"><span class="n">2</span><span class="f">32,5</span><span class="f">7</span><span class="rir r-hi">1</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>
+     <div class="more">Hinweise &amp; Alternativen</div>
+    </div>
+    <div class="ex">
+     <div class="top"><span class="num">2</span><div class="tt"><h4>Brustpresse</h4><div class="tgt"><b>3 × 8–10 Wdh</b> · 1 Aufwärmsatz</div></div><span class="rest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>2′</span></div>
+     <div class="sets"><div class="shd"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span></div>
+      <div class="set ok"><span class="n">1</span><span class="f">80</span><span class="f">10</span><span class="rir r-mid">2</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+      <div class="set" id="ds2"><span class="n">2</span><span class="f pf" data-ph="kg"></span><span class="f" data-ph="Wdh"></span><span class="rir r-hi">1</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+      <div class="set" id="ds3"><span class="n">3</span><span class="f pf" data-ph="kg"></span><span class="f" data-ph="Wdh"></span><span class="rir r-hi">0</span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>
+     <div class="more">Hinweise &amp; Alternativen</div>
+    </div>
+    <div class="ex">
+     <div class="top"><span class="num">3</span><div class="tt"><h4>Seitheben am Kabel</h4><div class="tgt"><b>3 × 12–15 Wdh</b></div></div><span class="rest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>1–2′</span></div>
+     <div class="sets"><div class="shd"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span></div>
+      <div class="set"><span class="n">1</span><span class="f" data-ph="kg"></span><span class="f" data-ph="Wdh"></span><span class="rir r-mid">2</span><span class="chk"></span></div>
+      <div class="set"><span class="n">2</span><span class="f" data-ph="kg"></span><span class="f" data-ph="Wdh"></span><span class="rir r-hi">1</span><span class="chk"></span></div></div>
+    </div>
+   </div>
+   <div class="tm"><div class="tb"><i></i></div><div class="wr"><div class="t"><span class="tt_">2:00</span><small><i>Als Nächstes · Satz 3 von 3</i><b>Brustpresse</b></small></div><span class="bt">Fertig</span></div></div>
+   <div class="run"><div class="wr"><div class="t"><div class="tr"><i></i><span class="rt">24:18</span></div><small>Training · Push</small></div><span class="bt"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span class="bt x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div></div>
+   <div class="pad kg">
+    <div class="pr"><span class="r0"><i>0</i></span><span class="r1"><i>1</i></span><span class="r2"><i>2</i></span><span class="r3"><i>3</i></span><span class="r4"><i>4+</i></span><span class="rq"><i>?</i></span></div>
+    <div class="pk"><span data-k="1">1</span><span data-k="2">2</span><span data-k="3">3</span><span class="fn c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13V5A1.5 1.5 0 0 1 4 3.5zM6.5 7.2h.01M10.2 7.2h.01M13.8 7.2h.01M17.5 7.2h.01M8 10.9h8M9 18.2l3 3 3-3"/></svg></span>
+     <span data-k="4">4</span><span data-k="5">5</span><span data-k="6">6</span><span class="fn c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></span>
+     <span data-k="7">7</span><span data-k="8">8</span><span data-k="9">9</span><span class="fn c3" data-k=",">,</span>
+     <span class="k0" data-k="0">0</span><span class="go"><b>Weiter</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+   </div>
+   <div class="fg"></div>
+   <div class="hi"></div>
+  </div></div>
  </div>
-</div></section>
+ <div class="dtx">
+  <div class="sh rv"><div class="ey">Die App</div><h2>Eintragen in Sekunden</h2></div>
+  <ol class="dsteps"><li data-n="1"><h3>Gewicht eintragen</h3></li><li data-n="2"><h3>Wiederholungen eintragen</h3></li><li data-n="3"><h3>Abhaken, die Pause läuft</h3></li></ol>
+ </div>
+</div></div></section>
+
 
 <section id="ablauf"><div class="c">
  <div class="sh rv"><div class="ey">Ablauf</div><h2>So läuft's ab</h2></div>
@@ -456,6 +572,69 @@ document.getElementById("f").addEventListener("submit", ev => {
   location.href = "mailto:kontakt@hantelbaaron.de?subject=" + encodeURIComponent("Trainingsplan-Anfrage von " + name) + "&body=" + encodeURIComponent(body);
 });
 document.getElementById("fn").addEventListener("input", () => document.getElementById("f").classList.remove("inv"));
+// App-Vorführung: ein Finger trägt einen Satz ein, hakt ab, die Pause läuft. Läuft nur, solange das Handy zu sehen ist.
+(() => {
+  const dm = document.getElementById("dm"); if (!dm) return;
+  const scr = dm.parentNode, q = s => dm.querySelector(s), steps = [...document.querySelectorAll(".dsteps li")];
+  const s2 = q("#ds2"), s3 = q("#ds3"), kg2 = s2.children[1], wd2 = s2.children[2], kg3 = s3.children[1], pad = q(".pad"), tm = q(".tm"), run = q(".run"), fg = q(".fg");
+  const fit = () => { dm.style.transform = "scale(" + scr.clientWidth / 390 + ")"; };
+  fit(); addEventListener("resize", fit);
+  const step = n => steps.forEach((li, i) => li.classList.toggle("on", i === n - 1));
+  let id = 0, fresh = false, tSec = 24 * 60 + 18;
+  const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const wait = (ms, me) => new Promise((ok, stop) => setTimeout(() => me === id ? ok() : stop("aus"), ms));
+  const at = el => { const d = dm.getBoundingClientRect(), r = el.getBoundingClientRect(), k = d.width / 390; return [(r.left - d.left + r.width / 2) / k, (r.top - d.top + r.height / 2) / k]; };
+  const move = el => { const [x, y] = at(el); fg.style.transform = `translate(${x}px,${y}px)`; };
+  async function tap(el, me) {
+    move(el); await wait(560, me);
+    fg.classList.remove("tap"); void fg.offsetWidth; fg.classList.add("tap");
+    el.classList.add("pr_"); setTimeout(() => el.classList.remove("pr_"), 160);
+    await wait(170, me);
+  }
+  const key = k => pad.querySelector(`[data-k="${k}"]`);
+  function type(k) {
+    const f = q(".f.foc"); f.textContent = fresh ? k : f.textContent + k; fresh = false;
+    if (f === kg2) kg3.textContent = f.textContent; // Gewicht wandert in die nächsten Sätze mit, wie in der App
+  }
+  function focus(f) { dm.querySelectorAll(".f.foc").forEach(x => x.classList.remove("foc")); if (f) { f.classList.remove("pf"); f.classList.add("foc"); } fresh = true; }
+  function reset() {
+    s2.classList.remove("ok"); kg2.className = "f pf"; kg2.textContent = "80"; wd2.textContent = ""; kg3.className = "f pf"; kg3.textContent = "80";
+    focus(null); pad.className = "pad kg"; pad.querySelectorAll(".pr .on").forEach(x => x.classList.remove("on"));
+    tm.className = "tm"; tm.querySelector(".tb i").style.transform = "scaleX(0)"; run.classList.remove("mini"); fg.style.opacity = 0; step(0);
+  }
+  function still() { // ohne Bewegung (Systemeinstellung): fertiges Bild
+    reset(); s2.classList.add("ok"); kg2.className = kg3.className = "f"; kg2.textContent = kg3.textContent = "82,5"; wd2.textContent = "10"; kg3.classList.add("pf");
+    tm.className = "tm on"; q(".tt_").textContent = "1:14"; tm.querySelector(".tb i").style.transform = "scaleX(.38)"; run.classList.add("mini"); steps.forEach(li => li.classList.add("on"));
+  }
+  async function loop(me) {
+    for (;;) {
+      reset(); dm.classList.remove("fade");
+      const [x, y] = at(q(".ex:nth-child(3) .set .f")); fg.style.transition = "none"; fg.style.transform = `translate(${x + 60}px,${y + 40}px)`; void fg.offsetWidth; fg.style.transition = "";
+      await wait(500, me); fg.style.opacity = 1; await wait(350, me);
+      await tap(kg2, me); focus(kg2); pad.classList.add("on"); step(1); await wait(420, me);
+      for (const k of ["8", "2", ",", "5"]) { await tap(key(k), me); type(k); await wait(90, me); }
+      await tap(pad.querySelector(".go"), me);
+      focus(wd2); pad.classList.remove("kg"); pad.querySelector(".pr .r1").classList.add("on"); kg2.classList.remove("pf"); step(2); await wait(380, me);
+      for (const k of ["1", "0"]) { await tap(key(k), me); type(k); await wait(90, me); }
+      await tap(pad.querySelector(".go"), me);
+      focus(null); pad.classList.remove("on"); s2.classList.add("ok"); const c = s2.querySelector(".chk"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+      step(3); fg.style.opacity = 0;
+      q(".tt_").textContent = "2:00"; tm.classList.add("on"); run.classList.add("mini"); await wait(350, me);
+      const len = 120, dur = 3800, t0 = performance.now(), bar = tm.querySelector(".tb i");
+      await new Promise((ok, stop) => { const f = n => { if (me !== id) return stop("aus"); const p = Math.min(1, (n - t0) / dur); q(".tt_").textContent = mmss(Math.ceil(len * (1 - p))); bar.style.transform = `scaleX(${p})`; p < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
+      tm.classList.add("end"); tm.querySelector("small i").textContent = "Jetzt · Satz 3 von 3"; await wait(1700, me);
+      tm.classList.add("out"); await wait(700, me); tm.className = "tm"; tm.querySelector("small i").textContent = "Als Nächstes · Satz 3 von 3"; run.classList.remove("mini");
+      await wait(1500, me); dm.classList.add("fade"); await wait(450, me);
+    }
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return still();
+  let seen = false;
+  const go = () => { const on = seen && !document.hidden; if (on && !go.on) { go.on = true; loop(++id).catch(() => {}); } else if (!on && go.on) { go.on = false; id++; } };
+  setInterval(() => { if (go.on) q(".rt").textContent = mmss(++tSec); }, 1000);
+  document.addEventListener("visibilitychange", go);
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; go(); }, {threshold: .35}).observe(scr);
+  else { seen = true; go(); }
+})();
 // Abschnitte sanft einblenden
 if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -8% 0px"});
