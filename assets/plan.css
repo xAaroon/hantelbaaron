@@ -269,7 +269,7 @@ body.noscroll{overflow:hidden}
 #intro .nv .btn{margin:0;min-height:54px;border-radius:15px;font-size:16px}
 #intro .nv .ghost{flex:none;padding:0 20px;color:var(--ink)}
 #intro .nv .go{flex:1;background:#fff;color:var(--navy-d);font-weight:700}
-@media (max-width:370px){#intro h2{font-size:40px}#intro .lead{font-size:16px}#intro .sd .dn{font-size:11px}#intro .pair{grid-template-columns:1fr}}
+@media (max-width:370px){#intro h2{font-size:40px}#intro .lead{font-size:16px}#intro .sd .dn{font-size:11px}#intro .sd .wd{font-size:10px;letter-spacing:0}#intro .pair{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#intro,#intro .pane{animation:none!important}#intro .mock .set.cur .chk{animation:none}}
 @media (min-width:640px){#intro .sl{margin:0 -28px;padding:20px 28px 12px}}
 #intro .cmp{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
