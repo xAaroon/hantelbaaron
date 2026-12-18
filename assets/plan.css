@@ -622,3 +622,11 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 #intro .halfp .fi.wf{grid-template-columns:1fr 1fr}
 #intro .halfp .fi.wf i{display:grid;place-items:center;height:100%;font-style:normal}
 #intro .halfp .chk{width:42px;height:42px;justify-self:center}
+
+/* Hinweis vor der Apple-Abfrage für Mitteilungen (vibAsk) – gleiche Optik wie die Blätter #rirs */
+#vibask{position:fixed;inset:0;z-index:60;background:rgba(3,10,26,.65);display:flex;align-items:flex-end;justify-content:center;animation:ifade .15s ease}
+#vibask .rs{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 16px calc(var(--sab) + 20px)}
+#vibask h3{font:700 22px/1.15 var(--cond);margin:0 0 10px;text-align:center;color:#fff}
+#vibask p{font:400 16px/1.45 var(--sans);color:#c9d5ee;text-align:center;margin:0 0 18px}
+#vibask .rb{display:grid}
+#vibask .rb button{height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px/1 var(--sans);cursor:pointer}

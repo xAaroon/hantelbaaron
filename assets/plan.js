@@ -65,7 +65,7 @@ for (let w = 1; w <= W; w++) sched.forEach(([, d]) => { if (d) sessions.push([w,
    Zurückholen: hier true setzen – und den Satz zum Timer auf der Startseite (index.html) anpassen. */
 const SOUND = false;
 /* Vibration am Pausenende. Android: navigator.vibrate, immer an. iPhone: Webseiten dürfen nicht vibrieren, nur eine Mitteilung löst es aus
-   (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis). Auf Aarons Wunsch von Anfang an eingeschaltet: Die Erlaubnis fragt vibAsk() beim
+   (geht nur in der App vom Home-Bildschirm und erst nach Erlaubnis). Auf Aarons Wunsch von Anfang an eingeschaltet: Die Erlaubnis fragt vibAsk() (erst eigenes Hinweisfenster, dann Apple) beim
    ersten passenden Tippen ab („Training starten“ oder erster Haken), der Knopf unten schaltet nur noch aus und wieder an.
    Seit 17.12.2026 für alle Pläne. */
 const VIB = /iPhone|iPad|iPod/.test(navigator.userAgent) && !!navigator.standalone && "Notification" in window && "serviceWorker" in navigator;
@@ -945,11 +945,24 @@ const VIB_KEY = "hb-vib", VIB_TAG = "hb-pause";
 const vibNo = () => { try { return localStorage.getItem(VIB_KEY) === "0"; } catch (e) { return false; } }; // selbst ausgeschaltet
 let vibOn = VIB && !vibNo() && Notification.permission === "granted", vibAsked = false; // vibOn = darf wirklich vibrieren
 const vibShow = () => vibOn || (VIB && !vibNo() && Notification.permission === "default"); // steht auf „an“, die Erlaubnis fehlt vielleicht noch
-async function vibAsk() { // iOS erlaubt die Frage nur direkt beim Tippen
-  if (!VIB || vibOn || vibAsked || vibNo() || Notification.permission !== "default") return;
-  vibAsked = true; let p = "default"; try { p = await Notification.requestPermission(); } catch (e) {}
-  if (p === "granted") { vibOn = true; pushStart(); pushAgain(); } // pushAgain: die Pause, die schon läuft
-  showVib();
+/* Vor der Apple-Abfrage erklärt ein eigenes Fenster, was die Mitteilung macht (Apples Text ist fest und spricht von Tönen).
+   „Weiter“ ist selbst ein Tippen, deshalb darf iOS danach fragen. Daneben tippen = diesmal nicht, beim nächsten Öffnen der App wieder. */
+function vibAsk() {
+  if (!VIB || vibOn || vibAsked || vibNo() || Notification.permission !== "default" || $("vibask")) return;
+  vibAsked = true;
+  const el = document.createElement("div");
+  el.id = "vibask"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Mitteilungen");
+  el.innerHTML = `<div class="rs"><h3>Mitteilungen</h3><p>Ist die Pause vorbei, meldet sich dein Handy mit einer Mitteilung. Im Stummmodus nur per Vibration.</p>
+    <div class="rb"><button data-a="ok">Weiter</button></div></div>`;
+  el.addEventListener("click", async ev => {
+    const ok = ev.target.closest('[data-a="ok"]');
+    if (!ok && ev.target.closest(".rs")) return;
+    el.remove(); if (!ok) return;
+    let p = "default"; try { p = await Notification.requestPermission(); } catch (e) {}
+    if (p === "granted") { vibOn = true; pushStart(); pushAgain(); } // pushAgain: die Pause, die schon läuft
+    showVib();
+  });
+  setTimeout(() => document.body.appendChild(el), 0); // erst nach dem Tippen auf Start/Haken, sonst schließt derselbe Klick es gleich wieder
 }
 const pushStart = () => { pushReady = pushInit().catch(() => { document.addEventListener("click", () => { pushReady = pushInit().catch(() => {}); }, {once: true}); }); };
 const vibClear = () => navigator.serviceWorker.ready.then(r => r.getNotifications({tag: VIB_TAG})).then(l => l.forEach(n => n.close())).catch(() => {});
