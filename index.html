@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hantelbaaron · Individuelle Trainingspläne &amp; Betreuung</title>
 <meta name="description" content="Individuelle Trainingspläne für Kraft und Ausdauer. Persönlich erstellt, mit Betreuung und als App fürs Handy.">
-<meta name="hb-version" content="220">
+<meta name="hb-version" content="221">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07122a">
 <meta property="og:title" content="Hantelbaaron · Individuelle Trainingspläne">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/base.css?v=220">
+<link rel="stylesheet" href="/assets/base.css?v=221">
 <style>
 /* Hantelbaaron Landing Page. Navy wie die App, Gold nur im Wappen, Barlow Condensed für Überschriften.
    Keine Kästen mit Symbolen, keine Mini-Überschriften über den Abschnitten: Inhalt steht in Linien und Spalten. */
@@ -247,7 +247,7 @@ footer a{color:var(--pale)}
 footer span a{display:inline-block;padding:12px 0}
 footer .logo{font-size:20px}
 </style>
-<script src="/assets/update.js?v=220"></script>
+<script src="/assets/update.js?v=221"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Hauptnavigation"><div class="c">
@@ -371,13 +371,13 @@ footer .logo{font-size:20px}
    <div><label class="l" for="fn">Vorname</label><input type="text" id="fn" name="name" autocomplete="given-name" required><p class="err" id="fe">Bitte gib deinen Namen an.</p></div>
    <div><label class="l" for="fa">Alter <small>(optional)</small></label><input type="text" id="fa" name="alter" inputmode="numeric" autocomplete="off"></div>
   </div>
-  <fieldset><legend>Dein Ziel</legend><div class="pills">
-   <label><input type="radio" name="ziel" value="Muskelaufbau" checked><span>Muskelaufbau</span></label>
-   <label><input type="radio" name="ziel" value="Kraft"><span>Kraft</span></label>
-   <label><input type="radio" name="ziel" value="Fettabbau / Definition"><span>Fettabbau</span></label>
-   <label><input type="radio" name="ziel" value="Laufen / Ausdauer"><span>Laufen &amp; Ausdauer</span></label>
-   <label><input type="radio" name="ziel" value="HYROX / Hybrid"><span>HYROX</span></label>
-   <label><input type="radio" name="ziel" value="Allgemein fitter werden"><span>Fitter werden</span></label>
+  <fieldset><legend>Dein Ziel <small>(mehrere möglich)</small></legend><div class="pills">
+   <label><input type="checkbox" name="ziel" value="Muskelaufbau" checked><span>Muskelaufbau</span></label>
+   <label><input type="checkbox" name="ziel" value="Kraft"><span>Kraft</span></label>
+   <label><input type="checkbox" name="ziel" value="Fettabbau / Definition"><span>Fettabbau</span></label>
+   <label><input type="checkbox" name="ziel" value="Laufen / Ausdauer"><span>Laufen &amp; Ausdauer</span></label>
+   <label><input type="checkbox" name="ziel" value="HYROX / Hybrid"><span>HYROX</span></label>
+   <label><input type="checkbox" name="ziel" value="Allgemein fitter werden"><span>Fitter werden</span></label>
   </div></fieldset>
   <div class="row">
    <div><label class="l" for="fx">Trainingserfahrung</label><select id="fx" name="erfahrung">
@@ -416,7 +416,7 @@ document.getElementById("f").addEventListener("submit", ev => {
     "Hallo Aaron,", "", "ich interessiere mich für einen Trainingsplan.", "",
     "Name: " + name,
     v("alter") ? "Alter: " + v("alter") : null,
-    "Ziel: " + f.elements.ziel.value,
+    "Ziel: " + ([...f.querySelectorAll("input[name=ziel]:checked")].map(x => x.value).join(", ") || "noch offen"),
     "Erfahrung: " + v("erfahrung"),
     "Trainingstage pro Woche: " + v("tage"),
     "Trainingsort: " + f.elements.ort.value,
