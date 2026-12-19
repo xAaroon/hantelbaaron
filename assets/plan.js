@@ -858,9 +858,10 @@ $("view").addEventListener("click", ev => {
   if (c) {
     const name = c.dataset.e, j = +c.dataset.j, [, d] = sched[ui.i], now = !cell(ui.w, d, name, j)[2];
     if (now && !c.dataset.wo) { // leere Felder mit den Werten vom letzten Mal füllen
-      const row = c.closest(".set"), [kg, rp] = row.querySelectorAll("input"), noHalf = rp.value !== "" || rp.placeholder === "Wdh";
-      if (!kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
-      if (!rp.value && rp.placeholder !== "Wdh") setCell(name, j, 1, rp.placeholder);
+      const row = c.closest(".set"), zt = row.classList.contains("zt"), ins = row.querySelectorAll("input"), kg = zt ? null : ins[0], rp = zt ? ins[0] : ins[1]; // Zeit-Übung: nur ein Feld
+      const ph = zt ? "Zeit" : "Wdh", noHalf = rp.value !== "" || rp.placeholder === ph;
+      if (kg && !kg.value && kg.placeholder !== "kg") setCell(name, j, 0, kg.placeholder);
+      if (!rp.value && rp.placeholder !== ph) setCell(name, j, 1, rp.placeholder);
       const hf = row.querySelector(".half[data-j]"); if (hf && !hf.value && hf.dataset.pv && !noHalf) setCell(name, j, 4, hf.dataset.pv);
       const box = c.closest(".lset"); // Zusatz zum letzten Satz genauso. Half-Reps nur, wenn auch die vollen Wdh vom letzten Mal kommen: selbst eingetragen heißt, es gab keine
       if (box) box.querySelectorAll("[data-x]").forEach(x => { if (!x.value && x.dataset.pv && !(noHalf && isHalf(x))) setExtra(name, +x.dataset.x, +x.dataset.f, x.dataset.pv, x.dataset.kind); });
