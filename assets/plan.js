@@ -469,8 +469,12 @@ function renderSession() {
     const ss = e.ss ? (list[i + 1] && list[i + 1].ss === e.ss ? 1 : 2) : 0;
     const rs = restSec(e.p);
     let fin = true; const half = kindOf(tq) === "Half-Reps";
+    const zt = e.zeit; // reine Zeit-Übung (z. B. Dead Hang): nur ein Zeitfeld, kein kg, keine RIR; Zeit steht in s[satz][1]
     const rowL = Array.from({length: n}, (_, j) => {
       const c = cell(w, d, e.n, j), prev = lt && lt.sets[j]; if (!c[2]) fin = false;
+      if (zt) return `<div class="set zt${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
+        <input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Zeit"}" aria-label="${esc(label)}, Satz ${j + 1}, Zeit" data-e="${esc(e.n)}" data-j="${j}" data-f="1" data-res="zt" value="${esc(c[1])}">
+        <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
       const reps = `<input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">`;
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
         <input inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[0] ? esc(prev[0]) : "kg"}" aria-label="${esc(label)}, Satz ${j + 1}, Gewicht in kg" data-e="${esc(e.n)}" data-j="${j}" data-f="0" value="${esc(c[0])}">
@@ -478,20 +482,20 @@ function renderSession() {
         ${rirBtn(e.n, j, r[j], c[3])}
         <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
     });
-    if (half) rowL.push(`<div class="lset hr">${rowL.pop()}${HALF_TAG}</div>`);
+    if (zt) {} else if (half) rowL.push(`<div class="lset hr">${rowL.pop()}${HALF_TAG}</div>`);
     else if (tq) rowL.push(`<div class="lset">${rowL.pop()}${extraRows(w, d, e, tq, n, label, lt, cell(w, d, e.n, n - 1)[2])}</div>`);
     const rows = rowL.join("");
-    const up = lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
+    const up = !zt && lt && lt.sets.length >= n && lt.sets.slice(0, n).every(c => Number(String(c[1]).replace(",", ".")) >= topRep(e.r));
     const tags = [
       ss ? `<span class="tag ss">Supersatz</span>` : "",
     ].join("");
     return `<article class="ex${fin ? " fin" : ""}${ss === 1 ? " ss1" : ss === 2 ? " ss2" : ""}">
       <div class="top"><span class="num">${i + 1}</span><div class="tt">
         <h3>${esc(label)}${up && wk.r !== "deload" ? ` <span class="tag up" aria-label="Gewicht erhöhen">↑ KG</span>` : ""}${label !== e.n ? `<small>statt ${esc(e.n)}</small>` : ""}</h3>
-        <div class="tgt"><b>${n} × ${dash(e.r)} Wdh</b>${e.side ? " pro Seite" : ""}${wuLabel(e)}</div>
+        <div class="tgt"><b>${zt ? `${n} × so lange wie möglich` : `${n} × ${dash(e.r)} Wdh`}</b>${e.side ? " pro Seite" : ""}${zt ? "" : wuLabel(e)}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
-      <div class="sets"><div class="sh" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span></div>${rows}</div>
+      <div class="sets"><div class="sh${zt ? " zt" : ""}" aria-hidden="true">${zt ? "<span>Satz</span><span>Zeit</span><span></span>" : "<span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span>"}</div>${rows}</div>
       <details class="more"><summary>Hinweise &amp; Alternativen</summary>
         <p>${esc(e.h)}</p>
         <div class="alts">
@@ -509,7 +513,7 @@ function render() {
   renderNav();
   sched[ui.i][1] ? renderSession() : renderRest();
   if (PAD) $("view").querySelectorAll('input[inputmode="decimal"],input[inputmode="numeric"]').forEach(x => { x.dataset.pad = x.inputMode === "decimal" ? "kg" : "n"; x.readOnly = true; x.inputMode = "none"; });
-  if (PAD) $("view").querySelectorAll(".wres input[data-res],.wo-iv input").forEach(x => { if (x.dataset.res) { x.dataset.pad = x.dataset.res; x.readOnly = true; x.inputMode = "none"; } });
+  if (PAD) $("view").querySelectorAll(".wres input[data-res],.wo-iv input,.set.zt input[data-res]").forEach(x => { if (x.dataset.res) { x.dataset.pad = x.dataset.res; x.readOnly = true; x.inputMode = "none"; } });
 }
 
 /* ---------- Trainingszeit (Krafttage) ----------
@@ -1443,7 +1447,7 @@ function showHistory() {
       if (!en) continue;
       const sets = (en.s || []).filter(didSet);
       if (!sets.length) continue;
-      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => (c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`) + (c[4] ? ` +&nbsp;${esc(c[4])}&nbsp;Half-Reps` : "") + (c[3] ? ` (RIR&nbsp;${esc(c[3])})` : "")).concat(extraText(en)).join(" · ")}</span></li>`);
+      rows.push(`<li><b>${esc(en.v || e.n)}</b><span>${sets.map(c => (e.zeit ? `${esc(c[1])}${/:/.test(c[1]) ? "" : "&nbsp;Sek."}` : c[0] ? `${esc(c[0])}&nbsp;kg × ${esc(c[1] || "–")}` : `${esc(c[1])} Wdh`) + (c[4] ? ` +&nbsp;${esc(c[4])}&nbsp;Half-Reps` : "") + (c[3] ? ` (RIR&nbsp;${esc(c[3])})` : "")).concat(extraText(en)).join(" · ")}</span></li>`);
     }
     const note = ((S._notes || {})[k(w, d)] || "").trim();
     if (!rows.length && !note) continue;

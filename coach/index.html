@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Coach · Hantelbaaron</title>
-<meta name="hb-version" content="232">
+<meta name="hb-version" content="233">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07122a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/start/1125x2436.png">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/assets/start/750x1334.png">
 <link rel="apple-touch-icon" href="/assets/coach-icon.png?b=2">
-<link rel="stylesheet" href="/assets/base.css?v=232">
+<link rel="stylesheet" href="/assets/base.css?v=233">
 <style>
 /* Coach-Bereich: Übersicht aller Kunden, Einträge ansehen, Pläne bearbeiten, Kunden anlegen */
 .w{max-width:760px;margin:0 auto;padding:0 16px}
@@ -103,7 +103,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .wkt{width:100%;border-collapse:collapse}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#05132f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;display:none}
 </style>
-<script src="/assets/update.js?v=232"></script>
+<script src="/assets/update.js?v=233"></script>
 </head>
 <body>
 <header class="hd"><div class="w">
@@ -112,7 +112,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </div></header>
 <main class="w" id="app"><p class="mut">Lädt …</p></main>
 <div class="toast" id="toast"></div>
-<script src="/assets/hb-config.js?v=232"></script>
+<script src="/assets/hb-config.js?v=233"></script>
 <script>
 "use strict";
 const C = window.HB_CONFIG, KEY = "hb-coach-code";
@@ -259,7 +259,7 @@ function renderLog(c) {
          return `<div class="exr"><b>${esc(sp.n || e.n)}</b> <span class="mut sm">${e.m === "run" ? "Lauf" : "WOD"}${sp.f ? " · " + esc(sp.f) : ""}</span>
           <div class="s">${c[0] || c[1] ? `<span class="${c[2] ? "d" : ""}">${esc(sp.r || "Ergebnis")}: ${esc(c[0] || "–")} · Gefühl ${esc(c[1] || "–")}</span>` : c[2] ? '<span class="d">erledigt</span>' : iv.length ? "" : '<span class="mut">–</span>'}${iv.length ? `<span class="x">Intervalle: ${esc(iv.join(" · "))}</span>` : ""}</div></div>`; }
        return `<div class="exr"><b>${esc((en && en.v) || e.n)}</b> <span class="mut sm">${e.s} × ${esc(e.r)}</span>
-        <div class="s">${sets.length ? sets.map(s => s ? `<span class="${s[2] ? "d" : ""}">${esc(s[0] || "–")} kg × ${esc(s[1] || "–")}${s[4] ? ` + ${esc(s[4])} Half-Reps` : ""}${s[3] ? ` · RIR ${esc(s[3])}` : ""}</span>` : "").join("") + (en.t || []).filter(t => t && (t[0] || t[1])).map(t => `<span class="x">${t[2] === "Drop-Set" ? `Drop-Set: ${esc(t[0] || "–")} kg × ${esc(t[1] || "–")}` : t[2] === "Statisch halten" ? `${esc(t[1])} Sek. gehalten` : `${esc(t[1])} ${esc(t[2] || "Wdh")}`}</span>`).join("") : '<span class="mut">–</span>'}</div></div>`;
+        <div class="s">${sets.length ? sets.map(s => s ? `<span class="${s[2] ? "d" : ""}">${e.zeit ? esc(s[1] || "–") + (/:/.test(s[1]) ? "" : " Sek.") : `${esc(s[0] || "–")} kg × ${esc(s[1] || "–")}`}${s[4] ? ` + ${esc(s[4])} Half-Reps` : ""}${s[3] ? ` · RIR ${esc(s[3])}` : ""}</span>` : "").join("") + (en.t || []).filter(t => t && (t[0] || t[1])).map(t => `<span class="x">${t[2] === "Drop-Set" ? `Drop-Set: ${esc(t[0] || "–")} kg × ${esc(t[1] || "–")}` : t[2] === "Statisch halten" ? `${esc(t[1])} Sek. gehalten` : `${esc(t[1])} ${esc(t[2] || "Wdh")}`}</span>`).join("") : '<span class="mut">–</span>'}</div></div>`;
      }).join("")}${(S._notes || {})[w + "|" + d] ? `<div class="pv" style="white-space:pre-wrap">Notiz: ${esc(S._notes[w + "|" + d])}</div>` : ""}</div>`;
    }).join("")}`;
   pane.querySelector("#wk").onclick = ev => { const b = ev.target.closest("[data-w]"); if (b) { view.w = +b.dataset.w; renderLog(c); } };

@@ -637,3 +637,7 @@ html:has(>.boot:not(.out)) body{visibility:hidden} /* solange das Logo steht, da
 #vibask p{font:400 16px/1.45 var(--sans);color:#c9d5ee;text-align:center;margin:0 0 18px}
 #vibask .rb{display:grid}
 #vibask .rb button{height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 17px/1 var(--sans);cursor:pointer}
+
+/* Reine Zeit-Übung (Dead Hang): Zeitfeld über kg, Wdh und RIR */
+.sh.zt,.set.zt{grid-template-columns:30px minmax(0,1fr) 46px}
+@media (max-width:380px){.sh.zt,.set.zt{grid-template-columns:24px minmax(0,1fr) 44px}}
