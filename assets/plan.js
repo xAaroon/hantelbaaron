@@ -469,11 +469,12 @@ function renderSession() {
     const ss = e.ss ? (list[i + 1] && list[i + 1].ss === e.ss ? 1 : 2) : 0;
     const rs = restSec(e.p);
     let fin = true; const half = kindOf(tq) === "Half-Reps";
-    const zt = e.zeit; // reine Zeit-Übung (z. B. Dead Hang): nur ein Zeitfeld, kein kg, keine RIR; Zeit steht in s[satz][1]
+    const zt = e.zeit; // reine Zeit-Übung (z. B. Dead Hang): Zeitfeld statt kg + Wdh, RIR bleibt (Aaron: muss RIR 0 sein, max geben); Zeit steht in s[satz][1]
     const rowL = Array.from({length: n}, (_, j) => {
       const c = cell(w, d, e.n, j), prev = lt && lt.sets[j]; if (!c[2]) fin = false;
       if (zt) return `<div class="set zt${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
         <input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Zeit"}" aria-label="${esc(label)}, Satz ${j + 1}, Zeit" data-e="${esc(e.n)}" data-j="${j}" data-f="1" data-res="zt" value="${esc(c[1])}">
+        ${rirBtn(e.n, j, r[j], c[3])}
         <button class="chk${c[2] ? " on" : ""}" aria-label="Satz ${j + 1} erledigt" aria-pressed="${!!c[2]}" data-e="${esc(e.n)}" data-j="${j}" data-i="${i}">${ICON.check}</button></div>`;
       const reps = `<input inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="${prev && prev[1] ? esc(prev[1]) : "Wdh"}" aria-label="${esc(label)}, Satz ${j + 1}, Wiederholungen" data-e="${esc(e.n)}" data-j="${j}" data-f="1" value="${esc(c[1])}">`;
       return `<div class="set${c[2] ? " ok" : ""}"><span class="n">${j + 1}</span>
@@ -495,7 +496,7 @@ function renderSession() {
         <div class="tgt"><b>${zt ? `${n} × so lange wie möglich` : `${n} × ${dash(e.r)} Wdh`}</b>${e.side ? " pro Seite" : ""}${zt ? "" : wuLabel(e)}</div>
         ${tags ? `<div class="tags">${tags}</div>` : ""}</div>
         ${rs ? `<button class="rest" data-rest="${rs}" data-name="${esc(label)}" aria-label="Pausen-Timer starten">${ICON.clock}${restLabel(e.p)}</button>` : ""}</div>
-      <div class="sets"><div class="sh${zt ? " zt" : ""}" aria-hidden="true">${zt ? "<span>Satz</span><span>Zeit</span><span></span>" : "<span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span>"}</div>${rows}</div>
+      <div class="sets"><div class="sh${zt ? " zt" : ""}" aria-hidden="true">${zt ? "<span>Satz</span><span>Zeit</span><span>RIR</span><span></span>" : "<span>Satz</span><span>kg</span><span>Wdh</span><span>RIR</span><span></span>"}</div>${rows}</div>
       <details class="more"><summary>Hinweise &amp; Alternativen</summary>
         <p>${esc(e.h)}</p>
         <div class="alts">
