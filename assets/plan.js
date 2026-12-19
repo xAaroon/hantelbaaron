@@ -537,7 +537,7 @@ function runEnd() { const x = runSec(); (S._dur = S._dur || {})[S._run.k] = Math
 function runHold() { // Training anhalten / weiterlaufen lassen
   const x = S._run; if (!x) return;
   if (x.p) { x.t += Date.now() - x.p; delete x.p; }
-  else { x.p = Date.now(); if (!tUp && $("timer").classList.contains("show")) $("tstop").click(); } // laufende Satzpause geht mit aus
+  else { x.p = Date.now(); if (!tUp && $("timer").classList.contains("show")) timerClose(); } // laufende Satzpause geht mit aus
   save(true); runFloat();
 }
 const runTitle = () => { const d = S._run.k.split("|")[1]; return `Training Tag ${sched.findIndex(([, x]) => x === d) + 1} · ${esc((days[d] || {}).t || d)}${S._run.p ? "<small>Angehalten</small>" : ""}`; };
@@ -866,10 +866,10 @@ $("view").addEventListener("click", ev => {
     const auto = now && !c.dataset.wo && pr[0] === 1 && pr[1] > 1 && !S._run && !(S._dur || {})[key];
     if (auto) { S._run = {k: key, t: Date.now(), a: 1}; save(true); }
     let end = now && S._run && S._run.k === key && pr[0] === pr[1]; // letzter Haken beendet sie
-    if (end && S._run.a && runSec() < 300) { delete S._run; save(true); end = false; $("tstop").click(); } // nur nachgetragen, nicht trainiert → keine Zeit speichern
+    if (end && S._run.a && runSec() < 300) { delete S._run; save(true); end = false; timerClose(); } // nur nachgetragen, nicht trainiert → keine Zeit speichern
     if (end) runEnd();
     const y = window.scrollY; render(); window.scrollTo({top: y}); runFloat();
-    if (end) { $("tstop").click(); runFloat(); runSheet("end"); } // alles abgehakt: Trainingszeit und laufende Pause sofort aus
+    if (end) { timerClose(); runFloat(); runSheet("end"); } // alles abgehakt: Trainingszeit und laufende Pause sofort aus
     if (now && !c.dataset.wo) {
       const card = $("view").querySelectorAll(".ex")[+c.dataset.i], r = card && card.querySelector(".rest");
       const [ok, tot] = progress(ui.w, d);
@@ -1168,7 +1168,7 @@ function tick() {
   const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
   const v = mmss(s), n = $("tt").firstChild; if (n.nodeValue !== v) n.nodeValue = v;
   if (s === 0) { clearInterval(tInt); $("timer").className = "show end"; runBar(); if (tName) $("tl").textContent = "Zeit ist um"; else restShow(); if (Date.now() - tEnd < 2000) beep(); else cancelPlanned(); // längst vorbei (App war im Hintergrund) → kein Ton mehr
-    if (!tName) { const end = tEnd; setTimeout(() => { if (tEnd === end && $("timer").classList.contains("end")) $("tstop").click(); }, 4000); } } // Satzpause: „Weiter!“ steht 4 Sekunden da, dann geht die Leiste von selbst zu. Beim Workout bleibt sie stehen
+    if (!tName) { const end = tEnd; setTimeout(() => { if (tEnd === end && $("timer").classList.contains("end")) timerClose(); }, 4000); } } // Satzpause: „Weiter!“ steht 4 Sekunden da, dann geht die Leiste von selbst zu. Beim Workout bleibt sie stehen
 }
 /* WOD-Uhr anhalten und weiterlaufen lassen, ohne sie zu schließen */
 let paused = null;
@@ -1185,7 +1185,10 @@ $("tpause").addEventListener("click", () => {
   woKeep();
 });
 let tOut = 0;
-$("tstop").addEventListener("click", () => {
+$("tstop").addEventListener("click", () => timerClose());
+/* Uhr zu. Die App ruft das direkt auf, nie per tstop.click(): bei offenem Zahlenfeld fängt der „Tippen daneben“-Wächter den Klick ab
+   → Zahlenfeld ging zu, die grüne Pause blieb stehen (Aaron, 19.12., v232) */
+function timerClose() {
   const was = !!wo; woStop(); // Workout-Zeit speichern, bevor die Uhr zugeht
   paused = null; tUp = null; stopPre(); clearInterval(tInt); cancelPlanned(); pushOff();
   const t = $("timer"); clearTimeout(tOut);
@@ -1194,7 +1197,7 @@ $("tstop").addEventListener("click", () => {
     if (!t.classList.contains("out")) { t.classList.add("out"); tOut = setTimeout(() => { if (t.classList.contains("out")) t.className = ""; }, 700); }
   } else t.className = "";
   if (was) reRender();
-});
+}
 
 /* ---------- Workout-Timer bildschirmfüllend ----------
    Spiegelt nur die Leiste unten (Ziffern, Zustand, Knöpfe). Dreht man das Handy, richtet sich die Anzeige danach. */
@@ -1234,7 +1237,7 @@ function bigTimer() {
   };
   el.addEventListener("click", ev => {
     const b = ev.target.closest("[data-b]"); if (!b) return;
-    if (b.dataset.b === "min") close(); else if (b.dataset.b === "pause") $("tpause").click(); else { close(); $("tstop").click(); }
+    if (b.dataset.b === "min") close(); else if (b.dataset.b === "pause") $("tpause").click(); else { close(); timerClose(); }
   });
   el.addEventListener("touchmove", ev => ev.preventDefault(), {passive: false});
   addEventListener("resize", layout); document.addEventListener("keydown", key); document.documentElement.style.overflow = "hidden";
