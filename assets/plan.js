@@ -572,7 +572,7 @@ const runParts = () => [runBar_, runBar_.querySelector(".tr"), runBar_.querySele
 const runRects = () => runParts().map(e => e.getBoundingClientRect());
 function runMorph(a, grow) {
   const b = runRects(), [bar, tr, sm] = runParts(), o = {duration: 480, easing: "cubic-bezier(.25,.8,.3,1)"};
-  bar.animate([{height: a[0].height + "px"}, {height: b[0].height + "px"}], o);
+  bar.animate([{height: a[0].height + "px"}, {height: b[0].height + "px"}], o).onfinish = () => { runSig = ""; runFloat(); }; // danach sicherheitshalber neu messen
   const mv = (el, ra, rb, sc) => el.animate([{transform: `translate(${(ra.left - a[0].left) - (rb.left - b[0].left)}px,${(ra.top - a[0].top) - (rb.top - b[0].top)}px)` + (sc ? ` scale(${ra.height / rb.height})` : "")}, {transform: "none"}], o);
   mv(tr, a[1], b[1], true); mv(sm, a[2], b[2]);
   if (grow) bar.querySelectorAll("button").forEach(x => x.animate([{opacity: 0, transform: "scale(.85)"}, {opacity: 1, transform: "none"}], Object.assign({}, o, {delay: 160, fill: "backwards"})));
@@ -582,6 +582,7 @@ function runFloat() {
   const morph = on && !runBar_.hidden && runBar_.classList.contains("mini") !== mini && runBar_.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const before = morph ? runRects() : null; // Lage vorher merken, dann umschalten und fließend dorthin verwandeln
   runBar_.hidden = !on; runBar_.classList.toggle("mini", mini);
+  const rh = on ? runBar_.offsetHeight : 0; // Endhöhe VOR der Verwandlung messen (währenddessen liefert offsetHeight die animierte Höhe → Spalt unter der Pausenleiste)
   if (before) runMorph(before, !mini);
   if (on) { const put = (q, t) => { const n = runBar_.querySelector(q); if (n.textContent !== t) n.textContent = t; };
     put(".rt", hms(runSec())); put("small", (S._run.p ? "Angehalten · " : "Training · ") + (days[S._run.k.split("|")[1]] || {}).t); }
@@ -590,8 +591,8 @@ function runFloat() {
   if (hb.dataset.p !== String(held)) { hb.dataset.p = held; hb.innerHTML = held ? PLAY : PAUSE; hb.setAttribute("aria-label", held ? "Training fortsetzen" : "Training anhalten"); }
   const sig = [on, $("timer").className, innerWidth, innerHeight].join("|"); if (sig === runSig) return; runSig = sig; // sonst würde jede Sekunde die ganze Seite neu berechnet
   document.documentElement.classList.toggle("running", on);
-  document.documentElement.style.setProperty("--runh", on ? runBar_.offsetHeight + "px" : "0px");
-  document.documentElement.style.setProperty("--barh", (on ? runBar_.offsetHeight : 0) + ($("timer").classList.contains("show") ? $("timer").offsetHeight : 0) + "px"); // Platz unter dem Inhalt
+  document.documentElement.style.setProperty("--runh", rh + "px");
+  document.documentElement.style.setProperty("--barh", rh + ($("timer").classList.contains("show") ? $("timer").offsetHeight : 0) + "px"); // Platz unter dem Inhalt
 }
 function runTick() {
   if (S._run && S._run.p && Date.now() - S._run.p > 4 * 36e5) { runEnd(); if (!pad.el) reRender(); } // angehalten und vergessen → Zeit bis dahin zählt
